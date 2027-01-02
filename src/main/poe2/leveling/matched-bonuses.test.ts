@@ -60,6 +60,40 @@ it('is told once for the character: another build of theirs takes it along', asy
   expect(await bonuses.carry()).toBe(false)
 })
 
+it('has the newest answer in every build of theirs, whichever one they played', async () => {
+  const { files, bonuses, play } = pretend()
+  await bonuses.keep(FOUND)
+  play('ana', 'second')
+  await bonuses.carry()
+  await bonuses.keep({ ...FOUND, bonuses: { 'fim-spirit': true }, fits: ['spirit'] })
+  expect(files.get('first')).toMatchObject({
+    steps: { 'bonus/a3-fogo': true, 'bonus/fim-spirit': true },
+    matched: ['fire', 'cold', 'spirit']
+  })
+  play('ana', 'first')
+  expect(await bonuses.carry()).toBe(false)
+  // One that could not be written then takes the newest when it is played.
+  const old = files.get('first')!
+  files.set('first', { ...old, steps: { 'bonus/a3-fogo': false }, matchedAt: { level: 70, at: 1 } })
+  expect(await bonuses.carry()).toBe(true)
+  expect(files.get('first')!.steps).toMatchObject({
+    'bonus/a3-fogo': true,
+    'bonus/fim-spirit': true
+  })
+})
+
+it('knows what they marked by hand in any build, and the one in play first', async () => {
+  const { files, bonuses, play } = pretend()
+  const whose = pileOf('ana')
+  const steps = { 'bonus/a3-fogo': true, 'bonus/a1-frio': true }
+  files.set('second', { ...NO_MARKS, whose, steps })
+  files.set('first', { ...NO_MARKS, whose, steps: { 'bonus/a1-frio': false } })
+  play('ana', 'first')
+  expect((await bonuses.said()).byHand).toEqual({ 'a3-fogo': true, 'a1-frio': false })
+  await bonuses.keep(FOUND)
+  expect((await bonuses.said()).byMatch).toEqual({ 'a3-fogo': true, 'a4-tat-frio': 'cold' })
+})
+
 it('is never of another character', async () => {
   const { files, bonuses, play } = pretend()
   await bonuses.keep(FOUND)

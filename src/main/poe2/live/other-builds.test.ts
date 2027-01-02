@@ -102,6 +102,7 @@ let xmls: Map<string, string>
 let kept: Poe2KeptBuild[]
 let characters: LiveOption[]
 let opened: string[]
+let counted: number[]
 let order: string[]
 let pieces: Map<string, { slot: 'Weapon 1'; text: string }[]>
 let whileAsked: () => void
@@ -186,7 +187,11 @@ function others() {
     },
     played: async () => ({ who: { is: 'open' }, kept: mine, saved: null }) as unknown as Played,
     pieces: { textsOf: async (key) => pieces.get(key) ?? [] },
-    rewardsOf: rewardsKnown(() => ({ character: null })),
+    rewardsOf: async (...asked) => {
+      const rewards = await rewardsKnown(() => ({ character: null }))(...asked)
+      counted.push(rewards().has.length)
+      return rewards
+    },
     measured: () => {}
   })
   const copyInGame = (): Promise<unknown> =>
@@ -212,6 +217,7 @@ beforeEach(() => {
   characters = []
   opened = []
   order = []
+  counted = []
   pieces = new Map()
   found.pieces.clear()
   found.only = []
@@ -289,6 +295,18 @@ it('calls it theirs only with their level, their points and all their pieces', a
   expect(await after(tried.find(wand(), now()))).toEqual({ ...life, ready: true })
   // What they wear already is not news.
   expect(await after(tried.find(wand(1, 1, 'My Song'), now()))).toBeNull()
+})
+
+it('counts the bonuses of the campaign of another character by their level, as when they are played', async () => {
+  keep('Lich', 1)
+  found.pieces.set('Lich', DAMAGE)
+  // The log has nothing of how far this one got.
+  characters = [{ id: 'ana', className: 'lich', level: 90 }] as LiveOption[]
+  await after(others().tried.find(wand(), now()))
+  const inPlay = rewardsKnown(() => ({ character: { level: 90 } as never }))
+  const mine = (await inPlay({ kept: null, who: { is: 'open' } } as never))().has.length
+  expect(mine).toBeGreaterThan(8)
+  expect(counted).toEqual([mine])
 })
 
 it('goes by the pieces kept for a build the game never told the character of', async () => {

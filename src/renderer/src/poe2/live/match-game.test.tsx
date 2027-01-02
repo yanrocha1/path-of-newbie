@@ -9,6 +9,7 @@ import { pretendStats } from '../playing/pretend-build.fixture-data'
 import { numbersPart } from '../playing/shown-panel'
 import { usePoe2Preferences } from '../preferences/preferences-store'
 import { DialogProvider } from '../shell/dialog'
+import { shownGame } from '../../../../shared/poe2/leveling/match-game'
 import { OwnBonuses } from './MatchGame'
 import { useOwnPieces } from './own-pieces-store'
 
@@ -73,30 +74,127 @@ it('says in sight that the bonuses are in the numbers, and that sockets have no 
   })
 })
 
-it('sends at once all that the game shows, with what was already there', async () => {
-  matchGame.mockResolvedValue({ unfit: [] })
+const field = (label: Parameters<typeof t>[0]): HTMLInputElement =>
+  screen.getByLabelText(t(label)) as HTMLInputElement
+const write = (label: Parameters<typeof t>[0], value: string): void =>
+  void fireEvent.change(field(label), { target: { value } })
+const opened = async (): Promise<void> => {
   show()
   await press(t('matchGame'))
-  const cold = screen.getByLabelText(t('cold')) as HTMLInputElement
+}
+const alerts = (): string =>
+  screen
+    .queryAllByRole('alert', { hidden: true })
+    .map(({ textContent }) => textContent)
+    .join(' ')
+const isOff = (): boolean => screen.getByText(t('matchKeep')).closest('button')!.disabled
+const SHOWN = { ...shownGame(KNOWN.stats) }
+const SAME = { is: 'matched', unfit: [], capped: [], now: SHOWN } as const
+
+it('sends at once all that the game shows, with what the app showed beside it', async () => {
+  matchGame.mockResolvedValue(SAME)
+  await opened()
   // Without the cap, as the game writes it.
-  expect((screen.getByLabelText(t('fire')) as HTMLInputElement).value).toBe('79')
-  expect(cold.value).toBe('60')
-  fireEvent.change(cold, { target: { value: '65%' } })
+  expect([field('fire').value, field('cold').value]).toEqual(['79', '60'])
+  write('cold', '65%')
   await press(t('matchKeep'))
-  const [said, character, weaponSet] = matchGame.mock.calls[0]!
-  expect([character, weaponSet]).toEqual(['ana', 1])
-  expect(said).toMatchObject({ fire: 79, cold: 65, lightning: 61 })
+  const said = { ...SHOWN, cold: 65 }
+  expect(matchGame.mock.calls).toEqual([[{ said, from: SHOWN, picks: [] }, 'ana', 1]])
   expect(screen.queryByLabelText(t('cold'))).toBeNull()
 })
 
-it('says which number is of something else', async () => {
-  matchGame.mockResolvedValue({ unfit: ['energyShield'] })
-  show()
-  await press(t('matchGame'))
+it('begins at the first number, ready to be written over', async () => {
+  await opened()
+  const first = field('strength')
+  expect(document.activeElement).toBe(first)
+  expect([first.selectionStart, first.selectionEnd]).toEqual([0, first.value.length])
+})
+
+it('says which number is of something else, and which was typed with its cap', async () => {
+  matchGame.mockResolvedValue({ ...SAME, unfit: ['energyShield'], capped: ['fire'] })
+  await opened()
   await press(t('matchKeep'))
-  expect(screen.getByRole('alert', { hidden: true }).textContent).toBe(
-    t('matchUnfit', { what: t('shield') })
-  )
+  expect(alerts()).toContain(t('matchUnfit', { what: t('shield') }))
+  expect(alerts()).toContain('No jogo, use o número entre parênteses: Fogo')
+})
+
+it('goes along with new numbers where they wrote nothing, and asks to check again', async () => {
+  matchGame.mockResolvedValueOnce({ is: 'moved', now: { ...SHOWN, cold: 70, mana: 900 } })
+  matchGame.mockResolvedValue(SAME)
+  await opened()
+  write('mana', '950')
+  await press(t('matchKeep'))
+  expect([field('cold').value, field('mana').value]).toEqual(['70', '950'])
+  expect(alerts()).toContain(t('matchMoved'))
+  await press(t('matchKeep'))
+  const from = { ...SHOWN, cold: 70, mana: 900 }
+  expect(matchGame.mock.lastCall![0]).toEqual({ said: { ...from, mana: 950 }, from, picks: [] })
+})
+
+it('says at once why a number does not serve, and takes the one in parentheses', async () => {
+  matchGame.mockResolvedValue(SAME)
+  await opened()
+  write('cold', '65,5')
+  expect([isOff(), alerts()]).toEqual([true, t('matchWholeOnly')])
+  write('cold', '75% (90%)')
+  write('mana', '1.234')
+  expect([isOff(), alerts()]).toEqual([false, ''])
+  await press(t('matchKeep'))
+  expect(matchGame.mock.lastCall![0].said).toMatchObject({ cold: 90, mana: 1234 })
+})
+
+it('leaves out an empty one and says so, and waits for at least one', async () => {
+  matchGame.mockResolvedValue(SAME)
+  await opened()
+  write('cold', '')
+  expect(screen.getByText(t('matchEmpty'))).toBeTruthy()
+  await press(t('matchKeep'))
+  expect(matchGame.mock.lastCall![0].said).toMatchObject({ cold: null, fire: 79 })
+  cleanup()
+  await opened()
+  for (const box of screen.getAllByRole('textbox', { hidden: true })) {
+    fireEvent.change(box, { target: { value: ' ' } })
+  }
+  expect([isOff(), screen.queryByText(t('matchWriteOne')) !== null]).toEqual([true, true])
+})
+
+it('lets them say which bonuses are theirs before anything is kept', async () => {
+  const question = {
+    why: 'which',
+    options: [
+      { key: 'a', bonuses: { 'a4-tat-fogo': 'fire', 'a4-tat-frio': 'cold' } },
+      { key: 'b', bonuses: { 'fim-res': true } }
+    ]
+  } as const
+  const marked = {
+    why: 'marked',
+    options: [
+      { key: 'c', bonuses: { 'a1-spirit': false, 'a4-tat-raio': false } },
+      { key: 'd', bonuses: null }
+    ]
+  } as const
+  matchGame.mockResolvedValueOnce({ is: 'ask', question })
+  matchGame.mockResolvedValueOnce({ is: 'ask', question: marked })
+  matchGame.mockResolvedValue(SAME)
+  await opened()
+  await press(t('matchKeep'))
+  expect(screen.queryByText(t('matchKeep'))).toBeNull()
+  expect(alerts()).toBe(t('matchWhich'))
+  expect(
+    screen.getByText(
+      'Escolhi +5% de resistência a dano de fogo, +5% de resistência a dano de frio (ato 4)'
+    )
+  ).toBeTruthy()
+  await press('Peguei +5% de resistência a dano de fogo, frio e elétrico (depois da campanha)')
+  expect(alerts()).toBe(t('matchMarked'))
+  expect(
+    screen.getByText(
+      'Não peguei +30 de Spirit (ato 1); Não escolhi +5% de resistência a dano elétrico (ato 4)'
+    )
+  ).toBeTruthy()
+  await press(t('matchLeave'))
+  expect(matchGame.mock.calls.map(([{ picks }]) => picks)).toEqual([[], ['b'], ['b', 'd']])
+  expect(screen.queryByLabelText(t('cold'))).toBeNull()
 })
 
 it('has no mark once they are the same, and still lets them be told again', () => {

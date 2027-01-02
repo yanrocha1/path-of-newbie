@@ -1,11 +1,13 @@
-import { useState } from 'react'
-import type { Poe2Attributes } from '../../../../shared/poe2/engine'
+import { useEffect, useRef, useState } from 'react'
+import type { MatchedNumber } from '../../../../shared/poe2/leveling/leveling-saved'
 import {
-  MATCHED_NUMBERS,
-  type MatchedNumber
-} from '../../../../shared/poe2/leveling/leveling-saved'
-import { gameNumbersOf } from '../../../../shared/poe2/leveling/match-game'
-import type { LastOwnNumbers, WeaponSet } from '../../../../shared/poe2/live'
+  SAID_NUMBERS,
+  shownGame,
+  type MatchQuestion,
+  type SaidGame,
+  type SaidNumber
+} from '../../../../shared/poe2/leveling/match-game'
+import type { WeaponSet } from '../../../../shared/poe2/live'
 import type { TextKey } from '../i18n/texts'
 import { useText } from '../i18n/use-text'
 import { useDialog } from '../shell/dialog'
@@ -13,14 +15,15 @@ import { openTab } from '../shell/shell-place'
 import { Button } from '../system/Button'
 import { Field } from '../system/Field'
 import { bonusesNote, canMatchGame, socketsNote } from './live-words'
+import { sayBonuses } from './match-words'
 import { useOwnMeasuring } from './own-numbers-store'
 import { useOwnPieces } from './own-pieces-store'
+import { typedNumber } from './typed-number'
 
-type NumberId = keyof Poe2Attributes | MatchedNumber
-type Written = Readonly<Partial<Record<NumberId, string>>>
+type Written = Readonly<Record<SaidNumber, string>>
 
 /** In the order of the game's own panel. */
-const ROWS: readonly (readonly (readonly [NumberId, TextKey])[])[] = [
+const ROWS: readonly (readonly (readonly [SaidNumber, TextKey])[])[] = [
   [
     ['str', 'strength'],
     ['dex', 'dexterity'],
@@ -37,67 +40,95 @@ const ROWS: readonly (readonly (readonly [NumberId, TextKey])[])[] = [
     ['lightning', 'lightning']
   ]
 ]
-const LABELS = Object.fromEntries(ROWS.flat()) as Readonly<Record<NumberId, TextKey>>
-const ATTRIBUTES = ['str', 'dex', 'int'] as const
-const MOST_DIGITS = 6
+const LABELS = Object.fromEntries(ROWS.flat()) as Readonly<Record<SaidNumber, TextKey>>
+const HAS_CAP: readonly SaidNumber[] = ['fire', 'cold', 'lightning']
+const LONGEST = 20
 
+const eachNumber = <T,>(of: (id: SaidNumber) => T): Record<SaidNumber, T> =>
+  Object.fromEntries(SAID_NUMBERS.map((id) => [id, of(id)])) as Record<SaidNumber, T>
 /** What the app works out now, to be changed only where the game shows another number. */
-function startOf({ stats }: LastOwnNumbers): Written {
-  const all = { ...stats.attributes, ...gameNumbersOf(stats) }
-  return Object.fromEntries(
-    ROWS.flat().flatMap(([id]) => (all[id] === null ? [] : [[id, `${Math.round(all[id])}`]]))
-  )
-}
+const writtenOf = (start: SaidGame): Written => eachNumber((id) => `${start[id] ?? ''}`)
 
-const isNumber = (written: string | undefined): boolean => /^-?\d+$/.test(written ?? '')
+type State =
+  | { readonly is: 'open' | 'waiting' | 'failed' | 'moved' }
+  | { readonly is: 'ask'; readonly question: MatchQuestion }
+  | {
+      readonly is: 'left'
+      readonly unfit: readonly SaidNumber[]
+      readonly capped: readonly MatchedNumber[]
+    }
 
 function MatchForm(props: {
-  start: Written
+  start: SaidGame
   character: string
   weaponSet: WeaponSet
 }): React.JSX.Element {
-  const { start, character, weaponSet } = props
-  const { t } = useText()
+  const { character, weaponSet } = props
+  const texts = useText()
+  const { t } = texts
   const { close } = useDialog()
-  const [written, setWritten] = useState(start)
-  const [state, setState] = useState<'open' | 'waiting' | 'failed' | readonly MatchedNumber[]>(
-    'open'
-  )
-  const ids = Object.keys(start) as readonly NumberId[]
-  const isWhole = ids.every((id) => isNumber(written[id]))
-  const valueOf = (id: NumberId): number | null => (ids.includes(id) ? Number(written[id]) : null)
-  const say = async (): Promise<void> => {
-    setState('waiting')
-    const [str, dex, int] = ATTRIBUTES.map(valueOf)
-    const numbers = Object.fromEntries(
-      MATCHED_NUMBERS.map((id) => [id, valueOf(id)] as const)
-    ) as Record<MatchedNumber, number | null>
+  const [start, setStart] = useState(props.start)
+  const [written, setWritten] = useState(() => writtenOf(start))
+  const [picks, setPicks] = useState<readonly string[]>([])
+  const [state, setState] = useState<State>({ is: 'open' })
+  const first = useRef<HTMLInputElement>(null)
+  // The box opens on its button to close: what the person came for is the first number.
+  useEffect(() => {
+    first.current?.focus()
+    first.current?.select()
+  }, [])
+
+  const isShown = (id: SaidNumber): boolean => start[id] !== null
+  const typed = eachNumber((id) => typedNumber(written[id], HAS_CAP.includes(id)))
+  const shown = SAID_NUMBERS.filter(isShown)
+  const isWrong = shown.some((id) => typed[id].is === 'wrong')
+  const isBlank = shown.every((id) => typed[id].is === 'empty')
+  const hasEmpty = shown.some((id) => typed[id].is === 'empty')
+  /** The app has other numbers by now: those the person did not touch go along. */
+  const goAlong = (now: SaidGame): void => {
+    const [before, after] = [writtenOf(start), writtenOf(now)]
+    setWritten(eachNumber((id) => (written[id] === before[id] ? after[id] : written[id])))
+    setStart(now)
+  }
+  const say = async (answers: readonly string[]): Promise<void> => {
+    setState({ is: 'waiting' })
+    const said = eachNumber((id) => {
+      const one = typed[id]
+      return isShown(id) && one.is === 'number' ? one.value : null
+    })
     try {
-      const answer = await window.api.poe2Leveling.matchGame(
-        {
-          ...numbers,
-          attributes: str == null || dex == null || int == null ? null : { str, dex, int }
-        },
-        character,
-        weaponSet
-      )
-      if (answer && answer.unfit.length === 0) {
+      const request = { said, from: start, picks: answers }
+      const answer = await window.api.poe2Leveling.matchGame(request, character, weaponSet)
+      if (!answer) {
+        setState({ is: 'failed' })
+      } else if (answer.is === 'ask') {
+        setPicks(answers)
+        setState(answer)
+      } else if (answer.is === 'moved') {
+        goAlong(answer.now)
+        setPicks([])
+        setState({ is: 'moved' })
+      } else if (answer.unfit.length + answer.capped.length === 0) {
         close()
-        return
+      } else {
+        goAlong(answer.now)
+        setPicks([])
+        setState({ is: 'left', unfit: answer.unfit, capped: answer.capped })
       }
-      setState(answer ? answer.unfit : 'failed')
     } catch (error) {
       console.error('[poe2] the numbers of the game were not matched', error)
-      setState('failed')
+      setState({ is: 'failed' })
     }
   }
+  const namesOf = (ids: readonly SaidNumber[]): string => ids.map((id) => t(LABELS[id])).join(', ')
+  const canSay = !isWrong && !isBlank && state.is !== 'waiting' && state.is !== 'ask'
   return (
     <form
       className="match-game"
       onSubmit={(event) => {
         event.preventDefault()
-        if (isWhole && state !== 'waiting') {
-          void say()
+        if (canSay) {
+          void say([])
         }
       }}
     >
@@ -105,32 +136,63 @@ function MatchForm(props: {
       {ROWS.map((row) => (
         <div key={row[0]![0]}>
           {row
-            .filter(([id]) => ids.includes(id))
-            .map(([id, label]) => (
-              <Field
-                key={id}
-                label={t(label)}
-                inputMode="numeric"
-                autoComplete="off"
-                maxLength={MOST_DIGITS}
-                value={written[id]}
-                onChange={({ target }) =>
-                  setWritten({ ...written, [id]: target.value.replaceAll(/[^\d-]/g, '') })
-                }
-              />
-            ))}
+            .filter(([id]) => isShown(id))
+            .map(([id, label]) => {
+              const one = typed[id]
+              return (
+                <Field
+                  key={id}
+                  ref={id === shown[0] ? first : undefined}
+                  label={t(label)}
+                  inputMode="numeric"
+                  autoComplete="off"
+                  maxLength={LONGEST}
+                  value={written[id]}
+                  readOnly={state.is === 'waiting'}
+                  problem={one.is === 'wrong' ? t(one.why) : undefined}
+                  onChange={({ target }) => {
+                    setWritten({ ...written, [id]: target.value })
+                    setState({ is: 'open' })
+                  }}
+                />
+              )
+            })}
         </div>
       ))}
-      {state === 'failed' ? <p role="alert">{t('attributesFailed')}</p> : null}
-      {typeof state === 'object' ? (
-        <p role="alert">{t('matchUnfit', { what: state.map((id) => t(LABELS[id])).join(', ') })}</p>
+      {isBlank ? <p>{t('matchWriteOne')}</p> : hasEmpty ? <p>{t('matchEmpty')}</p> : null}
+      {state.is === 'failed' ? <p role="alert">{t('attributesFailed')}</p> : null}
+      {state.is === 'moved' ? <p role="alert">{t('matchMoved')}</p> : null}
+      {state.is === 'left' ? (
+        <div className="match-left" role="alert">
+          {state.capped.length > 0 ? (
+            <p>{t('matchCapped', { what: namesOf(state.capped) })}</p>
+          ) : null}
+          {state.unfit.length > 0 ? <p>{t('matchUnfit', { what: namesOf(state.unfit) })}</p> : null}
+        </div>
       ) : null}
-      <Button kind="main" type="submit" disabled={!isWhole} waiting={state === 'waiting'}>
-        {t('matchKeep')}
-      </Button>
+      {state.is === 'ask' ? (
+        <div className="match-ask" role="group" aria-label={t(ASKS[state.question.why])}>
+          <p role="alert">{t(ASKS[state.question.why])}</p>
+          {state.question.options.map(({ key, bonuses }) => (
+            <Button key={key} onClick={() => void say([...picks, key])}>
+              {sayBonuses(texts, bonuses)}
+            </Button>
+          ))}
+        </div>
+      ) : (
+        <Button
+          kind="main"
+          type="submit"
+          disabled={isWrong || isBlank}
+          waiting={state.is === 'waiting'}
+        >
+          {t('matchKeep')}
+        </Button>
+      )}
     </form>
   )
 }
+const ASKS = { marked: 'matchMarked', which: 'matchWhich' } as const
 
 /** Opens the numbers of the game beside those of the app; null while there are none to compare. */
 export function useMatchGame(weaponSet: WeaponSet = 1): (() => void) | null {
@@ -145,7 +207,7 @@ export function useMatchGame(weaponSet: WeaponSet = 1): (() => void) | null {
   return () =>
     open({
       title: t('matchGame'),
-      body: <MatchForm start={startOf(known)} character={character} weaponSet={weaponSet} />
+      body: <MatchForm start={shownGame(known.stats)} character={character} weaponSet={weaponSet} />
     })
 }
 

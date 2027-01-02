@@ -14,7 +14,7 @@ import { itemTextIn } from '../build/item-text'
 import type { LastNumbers, NumbersOwner } from './last-numbers'
 import type { LiveDesk } from './live-desk-type'
 import { measuredOnce, type ownNumbers } from './own-numbers'
-import { saidWith, type ownAttributes } from './own-attributes'
+import { asRead, saidWith, type ownAttributes } from './own-attributes'
 import { ownOfPlayed, stageOf } from './own-of-played'
 import type { Played } from './played'
 import { rewardsKnown, type RewardsOf } from './rewards-known'
@@ -70,7 +70,7 @@ export function personNow(of: {
     const worn = await pieces()
     const own = desk.own()
     const rewards = rewardsNow()
-    return { now, worn, own, rewards, said: saidWith(read, rewards) }
+    return { now, worn, own, rewards, read, said: saidWith(read, rewards) }
   }
   const book = {
     async numbers(weaponSet: WeaponSet = 1): Promise<OwnNumbers> {
@@ -132,18 +132,28 @@ export function personNow(of: {
         ? { status: 'not-calculated', reason: 'engine-error' }
         : found
     },
-    /** With other bonuses of the campaign than the known ones. */
-    async numbersIf(found: FoundBonuses, weaponSet: WeaponSet): Promise<OwnNumbers> {
+    /** With other bonuses of the campaign than the known ones, and with the attributes they read in the
+     *  game, `fixed` being what the app adds up of each. Nothing of it is kept. */
+    async numbersIf(
+      found: FoundBonuses,
+      weaponSet: WeaponSet,
+      typed: { readonly said: Poe2Attributes; readonly fixed: Poe2Attributes } | null = null
+    ): Promise<OwnNumbers> {
       const mine = buildId()
-      const { now, worn, own, rewards, said } = await allNow()
+      const { now, worn, own, rewards: known, read } = await allNow()
       const { kept, saved } = now
       if (!own || !kept || !saved) {
         return { status: 'not-calculated', reason: 'not-known' }
       }
+      const rewards = withBonuses(known, found)
+      const attributesRead = typed
+        ? asRead(typed.said, { ...own, fixed: typed.fixed, rewards: known })
+        : read
+      const said = saidWith(attributesRead, rewards)
       const numbers = await measureWith(
         `${kept.id}/${mine}`,
         { ...stageOf(saved.build, own.level), weaponSet },
-        { ...own, pieces: worn, said, rewards: withBonuses(rewards, found) },
+        { ...own, pieces: worn, said, rewards },
         kept.current ? null : saved.xml
       )
       of.measured()
@@ -156,7 +166,12 @@ export function personNow(of: {
       return owner && last.of(owner, weaponSet)
     },
     /** What the game shows now, against what the app adds up now. */
-    async sayAttributes(said: Poe2Attributes | null, character: string | null): Promise<boolean> {
+    async sayAttributes(
+      said: Poe2Attributes | null,
+      character: string | null,
+      /** The weapons they were read with. */
+      weaponSet: WeaponSet = 1
+    ): Promise<boolean> {
       const isTheirs = (): boolean => {
         const who = desk.who()
         return who.is === 'character' && who.key === character
@@ -165,7 +180,7 @@ export function personNow(of: {
       if (character === null || !isTheirs() || !own) {
         return false
       }
-      const found = said ? await book.numbers() : null
+      const found = said ? await book.numbers(weaponSet) : null
       const fixed = found?.status === 'calculated' ? found.attributes?.fixed : null
       const now = desk.own()
       // Another point meanwhile, and the sum is of somebody else.

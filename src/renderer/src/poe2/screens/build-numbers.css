@@ -217,10 +217,19 @@
   display: grid;
   gap: var(--poe2-space-3);
 }
-.poe2 .match-game > p {
+.poe2 .match-game p {
   margin: 0;
 }
-.poe2 .match-game > div {
+.poe2 .match-game :is(.match-ask, .match-left) {
+  display: grid;
+  gap: var(--poe2-space-2);
+}
+.poe2 .match-ask .po-button {
+  height: auto;
+  white-space: normal;
+  text-align: start;
+}
+.poe2 .match-game > div:not(.match-ask, .match-left) {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--poe2-space-3);

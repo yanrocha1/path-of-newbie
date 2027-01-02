@@ -139,6 +139,23 @@ export const enLive: Record<keyof typeof ptLive, string> = {
   matchWhere:
     'Open the character panel in the game, C key, and change here only what is different. For the resistances, use the number in parentheses.',
   matchKeep: 'Match',
+  matchEmpty: 'An empty box is left out.',
+  matchWriteOne: 'Write at least one number.',
+  matchWholeOnly: 'The game only shows whole numbers.',
+  matchOnlyNumber: 'Write only the number.',
+  matchMoved:
+    'Your numbers changed in the app. The ones you did not touch are already the new ones: check again and press Match.',
+  matchCapped: 'In the game, use the number in parentheses: {what}.',
+  matchWhich: 'More than one combination gives these numbers. Which one is yours?',
+  matchMarked: 'To match the game, something you marked would have to change. Which is right?',
+  matchLeave: 'Leave it as I marked',
+  matchNone: 'None of these',
+  matchTook: 'I took {what} ({when})',
+  matchDidNotTake: 'I did not take {what} ({when})',
+  matchChose: 'I chose {what} ({when})',
+  matchDidNotChoose: 'I did not choose {what} ({when})',
+  matchInAct: 'act {n}',
+  matchAfter: 'after the campaign',
   matchUnfit:
     'Still different from the game: {what}. No campaign bonus explains it: it should be an item, a jewel or an effect the app does not know.',
   liveCountsSome:

@@ -5,7 +5,11 @@ import {
   NOBODY,
   POE2_LEVELING_CHANNELS
 } from '../../../shared/poe2/leveling'
-import type { SaidGame } from '../../../shared/poe2/leveling/match-game'
+import {
+  ATTRIBUTE_NUMBERS,
+  type MatchRequest,
+  type SaidGame
+} from '../../../shared/poe2/leveling/match-game'
 import { isWeaponSet } from '../../../shared/poe2/live/said-rooms'
 import { sendToTrustedUIRenderer } from '../../ipc/ui'
 import { assertAppRenderer, withoutPlaces } from '../build/build-ipc-guards'
@@ -14,7 +18,7 @@ import { CompactTreeReader } from '../engine/compact-tree-reader'
 import { getPobEngineResourcePaths } from '../engine/pob-engine-paths'
 import type { LiveDesk } from '../live/live-desk-type'
 import type { matchGame } from '../live/match-game'
-import { isSaidAttributes } from '../live/own-attributes'
+import { MOST_OF_ATTRIBUTE } from '../live/own-attributes'
 import { loadPassivePoints, type PassivePoints } from '../live/passive-points'
 import { playedReader } from '../live/played'
 import { nameOf, ownerOf } from './campaign-answers'
@@ -36,7 +40,24 @@ function isSaidGame(raw: unknown): raw is SaidGame {
   const said: Readonly<Record<string, unknown>> = Object(raw)
   return (
     MATCHED_NUMBERS.every((number) => isNumberOfGame(said[number])) &&
-    (said.attributes === null || isSaidAttributes(said.attributes))
+    ATTRIBUTE_NUMBERS.every((number) => {
+      const one = said[number]
+      return isNumberOfGame(one) && Number(one) >= 0 && Number(one) <= MOST_OF_ATTRIBUTE
+    })
+  )
+}
+
+/** At most one answer for each thing that may be asked. */
+const MOST_PICKS = 8
+const LONGEST_PICK = 500
+function isMatchRequest(raw: unknown): raw is MatchRequest {
+  const { said, from, picks }: Readonly<Record<string, unknown>> = Object(raw)
+  return (
+    isSaidGame(said) &&
+    isSaidGame(from) &&
+    Array.isArray(picks) &&
+    picks.length <= MOST_PICKS &&
+    picks.every((pick) => typeof pick === 'string' && pick.length <= LONGEST_PICK)
   )
 }
 
@@ -149,9 +170,9 @@ export function registerPoe2Leveling(
       ? withoutPlaces(() => desk.say(answer, whose))
       : refused()
   )
-  handle(POE2_LEVELING_CHANNELS.matchGame, async (said, of, set) => {
+  handle(POE2_LEVELING_CHANNELS.matchGame, async (request, of, set) => {
     if (
-      !isSaidGame(said) ||
+      !isMatchRequest(request) ||
       typeof of !== 'string' ||
       of.length > LONGEST_CHARACTER ||
       !isWeaponSet(set)
@@ -159,12 +180,16 @@ export function registerPoe2Leveling(
       return refused()
     }
     return withoutPlaces(async () => {
-      const found = await live.matchGame(said, of, set)
-      if (!found || (found.fits.length > 0 && !(await bonuses.keep(found)))) {
+      const answer = await live.matchGame(request, await bonuses.said(), of, set)
+      if (answer?.is !== 'matched') {
+        return answer ?? false
+      }
+      const { found, ...told } = answer
+      if (found.fits.length > 0 && !(await bonuses.keep(found))) {
         return false
       }
       marked()
-      return { unfit: found.unfit }
+      return told
     })
   })
   return desk

@@ -25,8 +25,8 @@ A nuvem não tem Windows, o jogo nem o site de trocas. Falta ver isto com o jogo
 ## Copiar e buscar
 
 9. Escolha "Completa" e copie um anel raro. A janela abre do outro lado do item, sem o cartão simples.
-10. No alto está o valor. Anote-o, escolha "Simples" e copie o mesmo item: é o mesmo valor. As linhas que a busca do valor pediu estão marcadas, no idioma do jogo, e a lista diz "Da busca do valor". A que não dá aparece sem marcar, com o motivo.
-11. Marque, desmarque e mude a folga. Nada é buscado até apertar "Buscar". Depois, a lista diz "Da sua busca", e o valor no alto continua o mesmo.
+10. No alto está o valor. Anote-o, escolha "Simples" e copie o mesmo item: é o mesmo valor. As linhas que a busca do valor pediu estão marcadas, no idioma do jogo, e a lista diz "Da busca do preço". A que não dá aparece sem marcar, com o motivo.
+11. Marque, desmarque e mude a margem. Nada é buscado até apertar "Buscar". Depois, a lista diz "Da sua busca", e o valor no alto continua o mesmo.
 12. Preencha um máximo e busque. Nenhum anúncio passa dele.
 13. Compare com "Abrir no site": são as mesmas linhas, os mesmos números e só compra na hora. O total e o mais barato combinam.
 14. Cada anúncio ocupa até duas linhas e diz só o que muda do seu item: melhor em verde, pior em vermelho. Confira três deles no site. Clicar no anúncio abre todas as linhas. "Igual ao seu" só aparece com tudo buscado e nada a mais; confira no site um que diga "Também tem".
@@ -44,7 +44,7 @@ A nuvem não tem Windows, o jogo nem o site de trocas. Falta ver isto com o jogo
 23. Clique no botão das setas da coluna e use ← e → do teclado. A coluna anda, e o personagem não.
 24. Nenhum texto de linha é cortado: o que não cabe quebra em duas fileiras. Abra uma linha pela seta: aparece o máximo. Preencha o máximo e busque: nenhum anúncio passa dele.
 25. Copie uma arma com muitas linhas. Pelo menos quatro anúncios ficam à vista, só as linhas rolam, e o Buscar não sai do lugar.
-26. Copiar busca o mesmo que o cartão simples, no máximo duas vezes. Marque, desmarque e mude a folga: nada é buscado até apertar "Buscar".
+26. Copiar busca o mesmo que o cartão simples, no máximo duas vezes. Marque, desmarque e mude a margem: nada é buscado até apertar "Buscar".
 
 ## Mouse e teclado
 
@@ -66,4 +66,4 @@ A nuvem não tem Windows, o jogo nem o site de trocas. Falta ver isto com o jogo
 ## No app
 
 38. Abra o item no app e clique em "Ajustar a busca". São as mesmas linhas, o máximo e a mesma lista.
-39. Em Ajustes, desligue "Buscar o valor no site de trocas" e copie um item. A janela diz que a busca está desligada, e nada é buscado. Ligue de novo no fim.
+39. Em Ajustes, desligue "Preço automático ao copiar" e copie um item. A janela diz que a busca está desligada, e nada é buscado. Ligue de novo no fim.

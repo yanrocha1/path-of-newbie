@@ -28,7 +28,7 @@ export const enCopiedItem: Record<keyof typeof ptCopiedItem, string> = {
   copiedNotBetter: 'It does not improve your build',
   copiedCheckPrice: 'Keep it and check the price',
   copiedMaybe: 'Maybe worth keeping',
-  copiedVendor: 'You can leave it',
+  copiedVendor: 'You can drop it',
   copiedSell: 'Worth selling',
   copiedMaySell: 'Maybe worth selling',
   copiedWorthLittle: 'Worth little',
@@ -60,7 +60,7 @@ export const enCopiedItem: Record<keyof typeof ptCopiedItem, string> = {
   copiedBase: 'but the base is useful to people who craft.',
   copiedBestForOthers: 'but it is good for another build:',
   copiedUnsureSale: 'but one line may be good, and the text does not say how good.',
-  copiedNoSign: 'The app has no value for it, and I saw no sign that it sells well.',
+  copiedNoSign: 'The app has no price for it, and I saw no sign that it sells well.',
   copiedSaleUnknown: 'The app does not know if someone else would pay for it.',
 
   copiedEnglishText:
@@ -78,9 +78,9 @@ export const enCopiedItem: Record<keyof typeof ptCopiedItem, string> = {
   copiedNotRecognised:
     'The app does not know this item, so there are no numbers for it. The text may also be incomplete.',
   copiedWornUnknown:
-    'You wear {name} there, which the app does not know. The numbers leave that piece out, so there is nothing to compare with.',
+    'You wear {name} there, which the app does not know. The numbers leave that item out, so there is nothing to compare with.',
   copiedNoSocket: 'There is no open socket in your tree for this jewel.',
-  copiedUnknownPlace: 'The app knows this piece, but cannot compare the place it goes in yet.',
+  copiedUnknownPlace: 'The app knows this item, but cannot compare the place it goes in yet.',
   copiedNotCounted: 'It looks worse, but it does something the app cannot measure.',
   copiedLosesSkill: 'With it you would lose a skill that comes from what you wear today.',
   copiedChangesTree: 'It changes the tree, and the app cannot compare that.',
@@ -94,7 +94,7 @@ export const enCopiedItem: Record<keyof typeof ptCopiedItem, string> = {
   copiedNoBuildYet: 'I do not know the build of this character yet.',
   copiedWhichBuild: 'Which of these builds is its own?',
   copiedWhichCharacter: 'Which build are you playing?',
-  copiedNoBuild: 'Bring your build to the app and copy it again to compare.',
+  copiedNoBuild: 'Import your build in the app and copy it again to compare.',
   copiedFailed: 'The calculation failed. Copy the item again.',
   copiedNoEngine: 'The calculation only works on Windows for now.',
 
@@ -213,7 +213,7 @@ export const enCopiedItem: Record<keyof typeof ptCopiedItem, string> = {
   copiedMissedToo: 'I did not understand {n} lines of this item: {list}',
   copiedMissedMore: '{list} and {n} more',
   copiedAgain: 'The calculation puts your runes of today in it: {list}.',
-  copiedMayBeWorth: 'Other builds may want it: check the price before you leave it.',
+  copiedMayBeWorth: 'Other builds may want it: check the price before you drop it.',
   copiedLent: 'What is still not known of you came from the build.',
   copiedRewards: 'The build file may not count the rewards of the campaign. Check in the game.',
   copiedEndPenalty: 'Resistances already count what the end of the campaign takes.',
@@ -233,11 +233,11 @@ export const enCopiedItem: Record<keyof typeof ptCopiedItem, string> = {
   copiedOnlyGoal: 'The goal it speaks of is from the build, not what I wear now.',
   copiedTextBelow: COPIED_TEXT_BELOW.en,
 
-  setCopied: 'Judge copied items',
+  setCopied: 'Rate copied items',
   setCopiedText:
     'Ctrl+C on any item in the game shows what it is, what it is worth and, for what you wear, whether it suits your build. Any other copied text is ignored.',
   setCopiedNeeds: 'It needs the game in English or Portuguese. To compare, your build too.',
   setCopiedBroken: 'Windows did not let the app know of copies. Close the app and open it again.',
   setCopiedFailed: 'I could not change that now. Try again.',
-  findCopied: 'Ctrl+C copy item loot drop small window sell clipboard'
+  findCopied: 'judge Ctrl+C copy item loot drop small window sell clipboard'
 }

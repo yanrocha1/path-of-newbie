@@ -5,7 +5,7 @@ export const enBrowser = {
   besideOnlyShows: 'The app only shows the site. You do the download.',
   webTitle: 'Browse without leaving the app',
   webAddress: 'Paste an address here',
-  webText: 'Pick a shortcut or paste an address. The page opens here, beside the chat.',
+  webText: 'Pick a shortcut or paste an address. The page opens here, beside the conversation.',
   webRefused: 'That address was not recognized. Check that it is complete.',
   webInternal:
     'For safety, only internet pages open here. That address belongs to this PC, the home network or a program.',
@@ -56,11 +56,11 @@ export const enBrowser = {
     'The site wants to make sure you are a person. Confirm it on the page; it usually remembers on your next visits. If it does not go through, open it in your browser.',
   guideBesideTitle: 'Guide open beside',
   besideHint:
-    'Look in the guide for a button that exports to the game and download the build file. The app takes that file by itself. If there is a list of phases, download them all.',
+    'Look in the guide for a button that exports to the game and download the build file. The app takes that file by itself. If there is a list of stages, download them all.',
   besideHintOne:
-    'Look in the guide for the button that exports to the game. It is usually called “{one}”. The app takes the file by itself. If there is a list of phases, download them all.',
+    'Look in the guide for the button that exports to the game. It is usually called “{one}”. The app takes the file by itself. If there is a list of stages, download them all.',
   besideHintTwo:
-    'Look in the guide for the part that exports to the game, such as “{one}”, and download the file, as in “{two}”. The app takes it by itself. If there is a list of phases, download them all.',
+    'Look in the guide for the part that exports to the game, such as “{one}”, and download the file, as in “{two}”. The app takes it by itself. If there is a list of stages, download them all.',
   besideNoButton: 'I can’t find the button',
   besideClose: 'Close the guide',
   tryPageAgain: 'Try again',

@@ -91,7 +91,7 @@ export const en: Poe2Text = {
   web: 'Browser',
   chat: 'Conversation',
   setupAi: 'Choose *your AI*',
-  setupCharacter: 'Bring *your build*',
+  setupCharacter: 'Import *your build*',
   aiNotice:
     'The free AIs are for a limited time, and some keep conversations to improve. Do not write personal data.',
   useExample: 'Use the example character',
@@ -262,7 +262,7 @@ export const en: Poe2Text = {
     'No internet to open the link. Check your connection and paste the link again, or choose the build file.',
   buildSite: 'The build site did not answer. Try again in a little while.',
   buildNotSaved: 'I could not save the build. Check that the disk has free space and try again.',
-  buildTooMany: 'You already have 20 builds. Remove one from the list of builds to bring another.',
+  buildTooMany: 'You already have 20 builds. Remove one from the list of builds to import another.',
   emptySlot: 'Empty',
   offhand: 'Off hand',
   quality: 'Quality {n}%',

@@ -396,9 +396,9 @@ await passosDaConversa({ tela, eu, passo, pronto })
 await passo(
   'caderno',
   'A6.2',
-  'O Caderno guarda uma linha comum e recusa uma senha',
+  'A memória da IA guarda uma linha comum e recusa uma senha',
   async () => {
-    await eu.ajustes(/^Caderno/)
+    await eu.ajustes(/^Memória da IA/)
     const campo = '.settings-write input'
     const caderno = () => texto('dialog[open], [role=dialog]')
     await naJanela(`await find('.settings-write label', /^Guardar algo novo/)`)
@@ -413,9 +413,9 @@ await passo(
     await tela.tecla('Enter')
     await naJanela('await wait(700)')
     await foto('caderno-recusa')
-    conferir(/não entram no caderno/.test(await caderno()), 'não disse que recusou')
+    conferir(/não entram na memória da IA/.test(await caderno()), 'não disse que recusou')
     await eu.limpar()
-    await eu.ajustes(/^Caderno/)
+    await eu.ajustes(/^Memória da IA/)
     conferir(!(await caderno()).includes('Mentira#4417'), 'a senha foi guardada')
   },
   pronto
@@ -444,7 +444,7 @@ await passo(
     const vazou = Object.keys(pessoal).filter((nome) => vai.includes(pessoal[nome]))
     conferir(vazou.length === 0, `o relato leva: ${vazou.join(', ')}`)
     await soDeMentira(SITES.relatos)
-    await tela.apertar('.report button', /^Mandar/)
+    await tela.apertar('.report button', /^Enviar/)
     await naJanela(`await find('.report .received, .received', /./)`)
     const [recebido] = pedidos(SITES.relatos)
     conferir(

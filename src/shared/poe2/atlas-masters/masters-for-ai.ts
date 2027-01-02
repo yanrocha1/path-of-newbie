@@ -17,7 +17,7 @@ const RULES = [
   'Three Atlas masters, each with 12 options in four rows of three and up to 4 points. Each step of their missions gives one point and opens the next row. Only one master counts per map, chosen before opening it; changing the master or an option is free.',
   "The order below comes from guides of version 1.0, not from measuring: say so. Hilda is the fastest to free; Doryani's Stitch the Flesh helps who dies a lot. Guides disagree on which master is the best and on whether two options of the same row can be taken: never claim either.",
   "Doryani's order changes for who hardly dies and runs Waystones with 6 modifiers: Evolutionary Pressure and Improved Calibration before Stitch the Flesh. Who dies leaves Improved Calibration and Disengaged Safeties for later. Waystones with few modifiers give more with Hilda.",
-  "The game's log does not save these choices: the marks are the player's own, made in the Atlas tab, under Mestres (Masters). You cannot mark them. Never tell what happens in the missions."
+  `The game's log does not save these choices: the marks are the player's own, made in the Atlas tab, under "Mestres" ("Masters"). You cannot mark them. Never tell what happens in the missions.`
 ]
 
 /** Which masters a search is about; none when it is about the trees. Hidden names never match. */

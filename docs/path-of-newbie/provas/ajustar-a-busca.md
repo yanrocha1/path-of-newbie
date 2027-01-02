@@ -16,7 +16,7 @@ A nuvem não alcança o site de trocas. Os testes usam uma resposta gravada do s
 4. Clique em "Voltar ao do app". O primeiro valor volta na hora.
 5. Repita a escolha do passo 2. A resposta vem na hora, sem busca nova.
 6. O cartão por cima do jogo continua com o valor do app e sem nada para clicar.
-7. Em Últimos valores, o anel está com o valor do app.
+7. Em Últimos preços, o anel está com o valor do app.
 
 ## Um de cada tipo
 

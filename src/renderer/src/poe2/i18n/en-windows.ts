@@ -3,8 +3,8 @@ import type { ptWindows } from './pt-windows'
 export const enWindows: Record<keyof typeof ptWindows, string> = {
   winSecondText: 'Shows only the essentials, to keep beside the game.',
   winSecondClose: 'Close',
-  winMini: 'Small window over the game',
-  winMiniOn: 'Use the small window',
+  winMini: 'Floating window',
+  winMiniOn: 'Use the floating window',
   winMiniText:
     'Stays over the game with your next point and the last answer. Asking is in the app.',
   winNeedsWindowed:
@@ -24,7 +24,7 @@ export const enWindows: Record<keyof typeof ptWindows, string> = {
   winOpacityText: 'More transparent lets you see the game behind it.',
   winClicksPass: 'Let clicks pass to the game',
   winClicksPassText:
-    'The small window only shows: you play through it. To click in it, turn this off.',
+    'The floating window only shows: you play through it. To click in it, turn this off.',
   winPassNeedsShortcut:
     'It needs a working shortcut, so you can get the mouse back. Pick another shortcut above.',
   winPlaceReset: 'Back to the default position',
@@ -44,7 +44,7 @@ export const enWindows: Record<keyof typeof ptWindows, string> = {
   winEnded:
     'This conversation is over: you can read it, not continue it. Start another in the app.',
   winNoBuild: 'No build loaded',
-  winNoBuildText: 'Bring yours in the app to see its numbers here.',
+  winNoBuildText: 'Import yours in the app to see its numbers here.',
   winNeedsYou: 'The AI needs an answer from you in the app.',
   winOpenApp: 'Open the app',
   winWaiting: 'Waiting for the app…',
@@ -93,16 +93,16 @@ export const enWindows: Record<keyof typeof ptWindows, string> = {
   winPassingAlways:
     'Clicks pass to the game. {keys} hides it. To click here, change it in the app.',
 
-  overOn: 'Show the answer over the game',
+  overOn: 'Show the result over the game',
   overOnText:
-    'When you copy an item, its value and the answer show for about 8 seconds, or until the mouse moves away. The card only shows: the mouse and the keyboard stay in the game.',
+    'When you copy an item, its price and the result show for about 8 seconds, or until the mouse moves away. The card only shows: the mouse and the keyboard stay in the game.',
   overNeedsWindowed:
     'Use the game in “Windowed Fullscreen”. In exclusive fullscreen, Windows lets nothing show over it.',
   overHidden:
-    'The answer is here: in this screen mode, it does not show over the game. In the game’s graphics options, choose “Windowed Fullscreen”.',
+    'The result is here: in this screen mode, it does not show over the game. In the game’s graphics options, choose “Windowed Fullscreen”.',
   overHiddenOk: 'Got it',
-  overNeedsCopied: 'Turn on “Judge copied items” to use it.',
-  overWhere: 'Where the answer shows',
+  overNeedsCopied: 'Turn on “Rate copied items” to use it.',
+  overWhere: 'Where the result shows',
   overWhereText: 'It does not cover the cursor.',
   overByItem: 'Near the item',
   overInCorner: 'In a corner of the screen',
@@ -112,7 +112,7 @@ export const enWindows: Record<keyof typeof ptWindows, string> = {
   gameStash: 'Stash',
   gameBag: 'Inventory',
   wholeCard: 'Simple',
-  wholeCardText: 'Shows the value and leaves by itself.',
+  wholeCardText: 'Shows the price and goes away by itself.',
   wholeColumn: 'Medium',
   wholeColumnText: 'The search in a column, beside the inventory.',
   wholeWhole: 'Full',
@@ -129,7 +129,7 @@ export const enWindows: Record<keyof typeof ptWindows, string> = {
   wholeCopy: 'In the game, copy with Ctrl+C an item with lines to search for.',
   wholeBound: 'This item cannot be sold.',
   wholeNoLines: 'This item has no lines to search for.',
-  wholeOff: 'The search on the site is off in Settings.',
+  wholeOff: 'The search is off. Turn on “Automatic price on copy” in Settings.',
   wholeUntold: 'Open the app to read the price notice. After that, the search works here.',
   wholeCloses: 'Close (Esc or {keys})',
 
@@ -146,21 +146,21 @@ export const enWindows: Record<keyof typeof ptWindows, string> = {
   panelLeftBottom: 'Left, above life',
   panelRightBottom: 'Right, above mana',
   winShortcutOfPanel: '{keys} already opens the panel over the game. Choose another.',
-  winShortcutOfMini: '{keys} already belongs to the small window over the game. Choose another.',
+  winShortcutOfMini: '{keys} already belongs to the floating window. Choose another.',
   winShortcutOfApp: 'The app already uses {keys} for something else. Choose another.',
   panelCopy: 'Copy an item in the game with Ctrl+C.',
-  panelCopyOff: 'Turn on “Judge copied items” in Settings.',
-  panelNoValue: 'I do not know the value of this item yet.',
-  panelValueOff: 'Price not looked up. The search is off in Settings.',
+  panelCopyOff: 'Turn on “Rate copied items” in Settings.',
+  panelNoValue: 'I do not know the price of this item yet.',
+  panelValueOff: 'Price not looked up: it is off in Settings.',
   panelValueUntold: 'Price not looked up. Open the app to read the price notice.',
-  panelNotAdjusted: 'the app’s value, not your own',
+  panelNotAdjusted: 'the app’s price, not your own',
   panelShortcutPhoto: 'In the game, {keys} takes a screenshot. Choose another.',
   panelRates: 'Rates: {when} · 1 Divine ≈ {chaos} Chaos',
   panelNoRates: 'No recent rates for Divine and Chaos.',
   panelBefore: 'Copied before',
-  panelDearest: 'dearest first',
+  panelDearest: 'most expensive first',
   panelNext: 'Next point on the tree',
-  panelNoBuild: 'Bring your build in the app to see the next point.',
+  panelNoBuild: 'Import your build in the app to see the next point.',
   panelSayInApp: 'Answer in the app, on the Playing tab.',
   panelCloses: '{keys} closes'
 }

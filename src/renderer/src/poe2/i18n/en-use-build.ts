@@ -10,7 +10,7 @@ export const enUseBuild: Record<keyof typeof ptUseBuild, string> = {
   useIs: 'In use now',
   useKeeps: 'This conversation goes on with the new build. {before} stays in My builds as it is.',
   useFirst: 'This conversation goes on with it.',
-  useAlong: 'Same class and ascendancy: your Leveling marks, pieces and character go along.',
+  useAlong: 'Same class and ascendancy: your Leveling marks, items and character go along.',
   useThis: 'Use this build',
   useDone: 'Build changed. {before} is still in My builds.',
   useDoneFirst: 'This is the build in use.',

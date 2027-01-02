@@ -25,7 +25,7 @@ const MAX_CALLS_A_MINUTE = 60
 export const READING_OFF =
   'The player has not allowed reading files on this PC. The app is now showing them a button to allow it. Do not call this tool again until they answer. Answer all you can without the files, and say in one short sentence what you would read and why.'
 const NONE_FOUND =
-  'No Path of Exile 2 folder was found on this PC. The player can pick one in the app, in Settings.'
+  'No Path of Exile 2 folder was found on this PC. The player can pick one in the app, in "Ajustes" ("Settings").'
 
 export type FileAnswer = { text: string; ok: boolean }
 

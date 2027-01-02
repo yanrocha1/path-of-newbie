@@ -4,7 +4,7 @@ export const enBuildTools: Record<keyof typeof ptBuildTools, string> = {
   numbersTitle: 'Before and now',
   numbersOfBuild: 'These are the numbers of the build {name}, not yours.',
   numbersOfPerson: 'These are your numbers, with what the app knows of you.',
-  numbersOfNew: 'These are the numbers of a new build, made here in the chat.',
+  numbersOfNew: 'These are the numbers of a new build, made here in the conversation.',
   numbersPenalty: 'Resistance penalty used: {n}%.',
   numbersPenaltyIn: 'In {name}, the penalty is {n}%.',
   numbersLevel: 'Calculated at level {n}.',
@@ -37,17 +37,17 @@ export const enBuildTools: Record<keyof typeof ptBuildTools, string> = {
   numbersHitLightning: 'Biggest lightning hit it survives',
   numbersHitChaos: 'Biggest chaos hit it survives',
   offerAbout: '{who}, level {level}',
-  offerKeep: 'Keep in My builds',
+  offerKeep: 'Save to My builds',
   offerCode: 'Copy the code',
   offerCopied: 'Path of Building code copied.',
   offerNotCopied: 'The code could not be copied. Try again.',
-  offerOpen: 'Nothing is kept until you click. The build in use does not change.',
-  offerKept: 'Kept in My builds. The build in use is still the same.',
-  offerKeptInUse: 'Kept in My builds. As there was no other, it is already in use.',
+  offerOpen: 'Nothing is saved until you click. The build in use does not change.',
+  offerKept: 'Saved to My builds. The build in use is still the same.',
+  offerKeptInUse: 'Saved to My builds. As there was no other, it is already in use.',
   offerUndone: 'Undone. It left My builds.',
   offerGone:
     'This build is from before the app was reopened. Ask the AI again if you still want it.',
-  offerTooMany: 'My builds is full. Take one out and try again.',
-  offerNotSaved: 'It could not be kept. Nothing changed. See if there is room on the disk.',
-  offerChangedSince: 'It changed after it was kept. To take it out, use My builds.'
+  offerTooMany: 'My builds is full. Remove one and try again.',
+  offerNotSaved: 'It could not be saved. Nothing changed. See if there is room on the disk.',
+  offerChangedSince: 'It changed after it was saved. To remove it, use My builds.'
 }

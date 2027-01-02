@@ -13,7 +13,7 @@ export type BuildToolDefinition = {
 }
 
 const WHICH_BUILD =
-  '"current" (the build in use, the default), "person" (the player as the app knows them: level, points and kept items), "pasted" (the last build code or link the player sent in this chat), a build file they attached such as "attached-1a2b3c4d", a draft such as "draft-1", or the name of a build in My builds.'
+  '"current" (the build in use, the default), "person" (the player as the app knows them: level, points and kept items), "pasted" (the last build code or link the player sent in this chat), a build file they attached such as "attached-1a2b3c4d", a draft such as "draft-1", or the name of a build in "Minhas builds" ("My builds").'
 
 const AT_LEVEL: Field = {
   type: 'integer',
@@ -175,7 +175,7 @@ export const BUILD_TOOL_DEFINITIONS: readonly BuildToolDefinition[] = [
   {
     name: 'offer_build',
     description:
-      'Shows the player the card of a finished draft, with what changes and the numbers before and now. A change of their build becomes a path of it, to use or keep, and the original of the guide stays whole; another class goes to My builds. The card also copies the Path of Building code. Only the click of the player changes anything. Use it for every change or build you recommend, once compared.',
+      'Shows the player the card of a finished draft, with what changes and the numbers before and now. A change of their build becomes a path of it, to use or keep, and the original of the guide stays whole; another class goes to "Minhas builds" ("My builds"). The card also copies the Path of Building code. Only the click of the player changes anything. Use it for every change or build you recommend, once compared.',
     inputSchema: object(
       {
         build: text('The draft, such as "draft-2". "current" also works, to give the code.'),
@@ -187,13 +187,13 @@ export const BUILD_TOOL_DEFINITIONS: readonly BuildToolDefinition[] = [
   {
     name: 'list_builds',
     description:
-      'The builds the player keeps in My builds: id, name, class, level, stages and which one is in use. Takes nothing.',
+      'The builds the player keeps in "Minhas builds" ("My builds"): id, name, class, level, stages and which one is in use. Takes nothing.',
     inputSchema: object({})
   },
   {
     name: 'use_build',
     description:
-      'Puts another build in use, from this conversation, which goes on with it. The app reads and checks the file itself. Use it whenever the player asks to use, switch to or bring a build. The .build files of the phases of one guide become one build in one call: never one call for each. Depending on their access, the app shows a card with one button or changes it at once; the answer says which. For a change of the build in use you worked out, use offer_build.',
+      'Puts another build in use, from this conversation, which goes on with it. The app reads and checks the file itself. Use it whenever the player asks to use, switch to or import a build. The .build files of the phases of one guide become one build in one call: never one call for each. Depending on their access, the app shows a card with one button or changes it at once; the answer says which. For a change of the build in use you worked out, use offer_build.',
     inputSchema: object(
       {
         build: text(

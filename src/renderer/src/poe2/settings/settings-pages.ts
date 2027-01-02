@@ -180,6 +180,24 @@ export const SETTINGS_GROUPS: readonly {
   }
 ]
 
+/** What a setting was called before, which people still type. */
+const OLD_NAMES: Partial<Record<TextKey, TextKey>> = {
+  readyOpen: 'oldReady',
+  overOn: 'oldOver',
+  setAsksSite: 'oldAsksSite',
+  setAgent: 'oldAgent',
+  agentFace: 'oldFace',
+  agentStyle: 'oldStyle',
+  aboutMe: 'oldAboutMe',
+  notebook: 'oldNotebook',
+  notebookTitle: 'oldNotes',
+  notesAlone: 'oldNotesAlone',
+  asksTitle: 'oldPhrases',
+  bringAnother: 'oldBring',
+  removeBuild: 'oldRemove',
+  setCount: 'oldCount'
+}
+
 /** Words people type that the setting itself does not say. */
 const OTHER_WORDS: Partial<Record<TextKey, TextKey>> = {
   setCopied: 'findCopied',
@@ -225,7 +243,7 @@ export function findSettings(
   const matches = (...keys: TextKey[]): boolean => {
     const text = plain(
       keys
-        .flatMap((key) => [key, OTHER_WORDS[key] ?? []].flat())
+        .flatMap((key) => [key, OTHER_WORDS[key] ?? [], OLD_NAMES[key] ?? []].flat())
         .map((key) => t(key))
         .join(' ')
     )

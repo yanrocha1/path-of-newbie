@@ -70,7 +70,7 @@ export function buildChooser(of: BuildChoices) {
     }
     if (!saved.xml) {
       throw new ToolRefused(
-        'The text of the build in use was lost: ask the player to bring it again.'
+        'The text of the build in use was lost: ask the player to import it again.'
       )
     }
     const kept = (await of.store.listKept()).find((one) => one.current)
@@ -155,7 +155,7 @@ export function buildChooser(of: BuildChoices) {
     )
     if (named.length > 1) {
       throw new ToolRefused(
-        `${named.length} builds in My builds are called "${written}". Ask the player to give one of them another name.`
+        `${named.length} builds in "Minhas builds" ("My builds") are called "${written}". Ask the player to give one of them another name.`
       )
     }
     const [one] = named
@@ -166,7 +166,7 @@ export function buildChooser(of: BuildChoices) {
       throw new ToolRefused(
         one
           ? `"${written}" did not open.`
-          : `There is no build "${written}". ${names.length > 0 ? `My builds has: ${namesToAi(near.length > 0 ? near : names)}.` : 'My builds is empty.'} Also: "current", "person", "pasted", the name of an attached file or a draft.`
+          : `There is no build "${written}". ${names.length > 0 ? `"Minhas builds" ("My builds") has: ${namesToAi(near.length > 0 ? near : names)}.` : '"Minhas builds" ("My builds") is empty.'} Also: "current", "person", "pasted", the name of an attached file or a draft.`
       )
     }
     return plainBuild(nameOf(one), { build: saved.build, xml: saved.xml })

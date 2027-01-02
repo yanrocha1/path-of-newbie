@@ -45,7 +45,7 @@ it('never says that less is left than there is', () => {
   ])
 })
 
-it('tells the AI both values, each by its name, and the lines under the item', () => {
+it('tells the AI both prices, each by its name, and the lines under the item', () => {
   const card = {
     ...copiedCard({}),
     worth: { ...copiedWorth, low: 5, high: 8 },
@@ -59,7 +59,7 @@ it('tells the AI both values, each by its name, and the lines under the item', (
     }
   }
   const [question, , text] = askAboutCopied(card, pt).split(/\n\n(?=Texto|O texto|Item Class)/)
-  expect(question).toMatch(/Valor do app.*5 a 8 Exalted.*Valor ajustado por mim.*12 a 18 Exalted/s)
+  expect(question).toMatch(/Preço do app.*5 a 8 Exalted.*Preço ajustado por mim.*12 a 18 Exalted/s)
   expect(text ?? askAboutCopied(card, pt)).toMatch(/\+55 to maximum Life \(≥ 40, ≤ 90\)$/)
   expect(askAboutCopied({ ...card, adjusted: undefined }, pt)).not.toContain('ajustado')
 })

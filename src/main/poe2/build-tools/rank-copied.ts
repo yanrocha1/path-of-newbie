@@ -144,7 +144,7 @@ export function rankCopiedText(state: CopiedListState | 'not-allowed' | null): s
   }
   if (state === 'not-allowed') {
     throw new ToolRefused(
-      'The player does not let the AI know what they play, so the app gives no order here. It is on their own screen: "Jogando" ("Playing") tab, in the card of the copied item. They can allow it in Settings.'
+      'The player does not let the AI know what they play, so the app gives no order here. It is on their own screen: "Jogando" ("Playing") tab, in the card of the copied item. They can allow it in "Ajustes" ("Settings").'
     )
   }
   const { items, waiting, why } = state

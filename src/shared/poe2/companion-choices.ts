@@ -234,8 +234,9 @@ function languageInstructions({ language, gameLanguage }: CompanionChoices): rea
   ]
 }
 
-const REMEMBERING =
-  '- What the player asks you to remember the app itself keeps in the notebook in Settings, where they correct and erase it. What else helps in later ones you note with player_notebook, in silence.'
+/** By the name on their screen. */
+const remembering = (language: CompanionChoices['language']): string =>
+  `- What the player asks you to remember the app itself keeps in ${language === 'en' ? 'Settings > "AI memory"' : 'Ajustes > "Memória da IA"'}, where they correct and erase it. What else helps in later ones you note with player_notebook, in silence.`
 
 /** `build` is the summary the app wrote for the current build, when there is one. */
 export function companionInstructions(
@@ -255,7 +256,7 @@ export function companionInstructions(
   const work = [
     BUILD_WORK,
     ...(POE2_APP_IDENTITY.tradeValues ? [BUYING, SHOPPING] : []),
-    REMEMBERING
+    remembering(choices.language)
   ]
   const notes = notebook === null ? [] : [notebook]
   const nextStep = nextStepInstructions(choices.language)

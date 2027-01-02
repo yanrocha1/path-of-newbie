@@ -1,8 +1,8 @@
 /** What helps while playing: the last question of the first run, the screen of who updates, and the
  *  buttons that turn one on where it is missed. */
 export const ptReadyToPlay = {
-  readyOpenTitle: 'Deixar *pronto para jogar*',
-  setupPlay: 'Tudo pronto *para jogar*',
+  readyOpenTitle: 'Recursos *enquanto você joga*',
+  setupPlay: 'Recursos *enquanto você joga*',
   setupPlayNote: 'Já deixei ligado. Desligue o que não quiser.',
   readyGo: 'Ligar e continuar',
   readyFollow:
@@ -10,8 +10,9 @@ export const ptReadyToPlay = {
   readyFollowNever:
     'Conversas, nomes de jogadores e todo o resto do arquivo são ignorados na hora.',
   readyCopied:
-    'Ctrl+C no item diz, por cima do jogo, se ele serve. Outro texto copiado é ignorado.',
-  readyValue: 'Diz quanto vale o item copiado. Vai só o item ao site oficial, nunca a sua conta.',
+    'Ctrl+C no item mostra, por cima do jogo, se ele serve. Outro texto copiado é ignorado.',
+  readyValue:
+    'Busca o preço do item copiado no site oficial de trocas. Vai só o item, nunca a sua conta.',
   readyFilter: 'Destaca no chão o que a build procura. Cria só o arquivo do app; o seu não muda.',
   readyPictures:
     'Gemas e peças com a arte do jogo, baixada do site oficial ou da PoE2 Wiki quando aparece.',
@@ -20,19 +21,19 @@ export const ptReadyToPlay = {
     'Por cima do seu {under}. No jogo, uma vez: Opções > Jogo > Filtro de itens > {name}.',
   readyNoGame: 'Não achei a pasta do jogo. Abra o jogo uma vez e eu ligo sozinho.',
   readyNoFilterFolder: 'Não achei a pasta do jogo. Abra o jogo uma vez e o filtro entra sozinho.',
-  readyOnlyOver: 'A resposta já aparece no app. Falta só por cima do jogo.',
+  readyOnlyOver: 'O resultado já aparece no app. Falta só por cima do jogo.',
   readyMore: 'Saber mais',
   readyMoreOf: 'Saber mais: {name}',
   readyFailed: 'Não consegui mudar isso agora. Tente de novo.',
-  readyUpdated: 'Quer deixar tudo *pronto para jogar?*',
+  readyUpdated: 'Quer ligar os recursos *enquanto você joga?*',
   readyUpdatedNote: 'Isto está desligado. Nada liga sem o seu clique.',
   readyAll: 'Ativar tudo',
-  readyOpen: 'Deixar pronto para jogar',
+  readyOpen: 'Recursos enquanto você joga',
   readyOpenNote: 'Ligue ou desligue o que quiser. Vale na hora.',
-  readyOpenText: 'O que ajuda enquanto você joga, tudo numa tela só.',
+  readyOpenText: 'Ligue ou desligue tudo numa tela só.',
   readyTurnOnOf: 'Ligar: {name}',
   readyAiMissed: 'A IA precisa saber como você está no jogo',
-  readyPlaySummary: 'Para jogar',
+  readyPlaySummary: 'Recursos',
   readyPlayAll: 'Tudo ligado',
   readyPlaySome: '{n} de {total} ligados',
   readyPlayNone: 'Tudo desligado'

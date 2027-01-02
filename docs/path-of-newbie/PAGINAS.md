@@ -18,7 +18,7 @@ Uma ferramenta, `documents`, na mesma lista das outras (`app-tool-list.ts`) para
 - **Partes:** `more: true` avisa que ainda vem mais. O plano antigo pedia uma marca no fim (`isLast`), e uma IA fraca que esquecesse dela faria um guia inteiro aparecer como parado.
 - **Atualizar em vez de repetir:** com `id`, só entram as abas ou peças que vieram; o título, a versão e as fontes ficam (`join-document.ts`). Sem `id` e com um título que já existe, o app devolve o id; se a IA insistir, ele atualiza aquele. Nunca nasce um segundo igual.
 - **Mensagem que cita um documento:** o app entrega à IA, junto com ela, o id e se parou no meio. Só essa mensagem paga por isso.
-- **Excluir só a pedido:** vale só o que a pessoa digitou na última mensagem, sem aspas, citação nem código, e na dúvida o app recusa (`asked-of-documents.ts`).
+- **Apagar só a pedido:** vale só o que a pessoa digitou na última mensagem, sem aspas, citação nem código, e na dúvida o app recusa (`asked-of-documents.ts`).
 - **Excluído não volta:** fica só o id e uma marca do título. O mesmo título só nasce de novo se a pessoa pedir.
 
 ## Sem spoilers
@@ -28,7 +28,7 @@ O texto é sempre guardado com os nomes da história entre `||`, e o app marca s
 ## Onde ficam
 
 - **Um arquivo por documento** em `poe2-documents/`, na pasta de dados, gravado inteiro ou nada pelo processo principal, uma escrita de cada vez. Arquivo estragado fica onde está e os outros abrem; o que uma versão nova escrever a mais em um arquivo é mantido.
-- **Dentro das cópias de segurança.** Excluir de vez tira também das cópias.
+- **Dentro das cópias de segurança.** Apagar de vez tira também das cópias.
 - **Limite:** 100 documentos de até 120 mil letras. No limite a pessoa escolhe o que sai; o app nunca apaga sozinho.
 - **"Esquecer o que escrevi sobre mim"** apaga os documentos, também das cópias. "Apagar todas as conversas" não mexe neles, e o cartão some com a conversa. O que foi baixado é da pessoa e fica.
 - **O lugar onde a pessoa parou** em cada um só dura até fechar o app.

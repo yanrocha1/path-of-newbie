@@ -58,11 +58,11 @@ const OURS: Readonly<Record<'pt' | 'en', Words>> = {
       queued: 'Na fila: vai quando a IA terminar',
       paused: 'Fila parada',
       resume: 'Continuar',
-      clearAll: 'Tirar todas',
-      delete: 'Tirar da fila',
+      clearAll: 'Remover todas',
+      delete: 'Remover da fila',
       pausedSendFailedWaiting: 'Não foi enviada. Tente de novo quando a IA terminar.'
     }),
-    ...shortened('A IA resumiu a conversa até aqui'),
+    ...shortened('A IA resumiu até aqui'),
     ...stopped(
       'O app fechou antes de a IA terminar esta resposta.',
       'Mande outra mensagem para continuar daqui.',
@@ -83,7 +83,7 @@ const OURS: Readonly<Record<'pt' | 'en', Words>> = {
       delete: 'Take out of the line',
       pausedSendFailedWaiting: 'Not sent. Try again when the AI finishes.'
     }),
-    ...shortened('The AI summed up the chat so far'),
+    ...shortened('Summed up by the AI'),
     ...stopped(
       'The app closed before the AI finished this answer.',
       'Send another message to go on from here.',

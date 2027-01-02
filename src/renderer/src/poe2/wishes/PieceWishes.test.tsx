@@ -65,7 +65,7 @@ it.each([
     /Faltam 108% com as peças que você usa/,
     'o resto é da build'
   ],
-  ['en', 'With the pieces you wear', /108% missing with the pieces you wear/, 'the rest is']
+  ['en', 'With the items you wear', /108% missing with the items you wear/, 'the rest is']
 ] as const)(
   'in %s, says that what is short is of the person, by their own piece',
   async (...all) => {
@@ -96,7 +96,7 @@ it.each([
   async (language, short) => {
     const text = await show(null, language)
     expect(text).toMatch(short)
-    expect(text).not.toMatch(/que você usa\.|pieces you wear/)
+    expect(text).not.toMatch(/que você usa\.|items you wear/)
     expect(document.querySelector('.wish-own')).toBeNull()
   }
 )

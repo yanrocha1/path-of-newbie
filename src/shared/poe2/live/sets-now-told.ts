@@ -9,14 +9,14 @@ import type { PointsOwner } from './way-ahead'
 const MOST_NAMED = 24
 
 const SUPPOSED =
-  'supposed: the game never tells in which set a point was put, and the app goes by the build. The game shows how many points each set can still take: ask the player for it, and they can write it in the Playing tab by pressing the name of the set under the tree'
+  'supposed: the game never tells in which set a point was put, and the app goes by the build. The game shows how many points each set can still take: ask the player for it, and they can write it in the "Jogando" ("Playing") tab by pressing the name of the set under the tree'
 
 const NO_ORDER =
   'not known: where the app supposes each point, some hang from nothing. Give no list and no order, and make none up: tell them to look in the game, where a point others hang from cannot be given back'
 
 /** More points than there can be: every count of the sets would be made up. */
 export const LOST =
-  'not known: the points the app has of them are more than a set or their level can hold, so it lost the count. Say so, tell no number, no point already paid and no order to give back, and ask how many points the game says each of the two sets still takes: they write both in the Playing tab'
+  'not known: the points the app has of them are more than a set or their level can hold, so it lost the count. Say so, tell no number, no point already paid and no order to give back, and ask how many points the game says each of the two sets still takes: they write both in the "Jogando" ("Playing") tab'
 
 const saidOf = ({ said, open }: SetNow, isFull: boolean): string =>
   said === 'sure'

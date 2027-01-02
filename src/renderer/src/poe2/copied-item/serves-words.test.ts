@@ -33,7 +33,7 @@ const said = (
 
 it('says to keep it only in place of selling it or leaving it', () => {
   expect(said({ worth: worth(20) })).toEqual(['Vale vender', 'Guarde'])
-  expect(said({ worth: worth(0.2) })).toEqual(['Pode largar', 'Guarde'])
+  expect(said({ worth: worth(0.2) })).toEqual(['Pode descartar', 'Guarde'])
   expect(said({ worth: worth(20, true) })).toEqual(['Talvez valha vender', 'Talvez valha vender'])
   expect(said({ worth: worth(20) }, 'trade-off')).toEqual(['Você decide', 'Você decide'])
 })

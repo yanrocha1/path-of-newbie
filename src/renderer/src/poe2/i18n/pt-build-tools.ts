@@ -44,7 +44,7 @@ export const ptBuildTools = {
   offerKeptInUse: 'Guardada em Minhas builds. Como não havia outra, ela já está em uso.',
   offerUndone: 'Desfeito. Ela saiu de Minhas builds.',
   offerGone: 'Esta build era de antes de o app reabrir. Peça de novo para a IA se ainda quiser.',
-  offerTooMany: 'Minhas builds está cheia. Tire uma de lá e tente de novo.',
+  offerTooMany: 'Minhas builds está cheia. Remova uma de lá e tente de novo.',
   offerNotSaved: 'Não consegui guardar. Nada mudou. Veja se há espaço no disco.',
-  offerChangedSince: 'Ela mudou depois de guardada. Para tirar, use Minhas builds.'
+  offerChangedSince: 'Ela mudou depois de guardada. Para remover, use Minhas builds.'
 }

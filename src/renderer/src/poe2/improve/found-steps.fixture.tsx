@@ -1,4 +1,4 @@
-// The steps of "O que eu melhoro?", for every kind of build: all invented.
+// The steps of "Buscar melhorias", for every kind of build: all invented.
 import { defineFixture } from '../../component-fixtures/component-fixture'
 import type { Poe2PieceWish } from '../../../../shared/poe2/engine'
 import type {

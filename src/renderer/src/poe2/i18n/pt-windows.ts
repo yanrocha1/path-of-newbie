@@ -2,8 +2,8 @@
 export const ptWindows = {
   winSecondText: 'Mostra só o essencial, para deixar ao lado do jogo.',
   winSecondClose: 'Fechar',
-  winMini: 'Janelinha sobre o jogo',
-  winMiniOn: 'Usar a janelinha',
+  winMini: 'Janela flutuante',
+  winMiniOn: 'Usar a janela flutuante',
   winMiniText:
     'Fica por cima do jogo com seu próximo ponto e a última resposta. Perguntar é no app.',
   winNeedsWindowed:
@@ -23,7 +23,7 @@ export const ptWindows = {
   winOpacityText: 'Mais transparente deixa ver o jogo por trás.',
   winClicksPass: 'Deixar o clique passar para o jogo',
   winClicksPassText:
-    'A janelinha só mostra: você joga através dela. Para clicar nela, desligue aqui.',
+    'A janela flutuante só mostra: você joga através dela. Para clicar nela, desligue aqui.',
   winPassNeedsShortcut:
     'Precisa de um atalho que funcione, para você ter o mouse de volta. Escolha outro atalho acima.',
   winPlaceReset: 'Voltar à posição padrão',
@@ -42,7 +42,7 @@ export const ptWindows = {
   winNoChat: 'Conversa nova: mande a primeira mensagem no app. Depois ela continua aqui.',
   winEnded: 'Esta conversa terminou: dá para ler, não para continuar. Comece outra no app.',
   winNoBuild: 'Nenhuma build carregada',
-  winNoBuildText: 'Traga a sua no app para ver os números aqui.',
+  winNoBuildText: 'Importe a sua no app para ver os números aqui.',
   winNeedsYou: 'A IA precisa de uma resposta sua no app.',
   winOpenApp: 'Abrir o app',
   winWaiting: 'Esperando o app…',
@@ -90,16 +90,16 @@ export const ptWindows = {
   winPassing: 'O clique passa para o jogo. Para clicar aqui, aperte {keys} duas vezes.',
   winPassingAlways: 'O clique passa para o jogo. {keys} esconde. Para clicar aqui, mude no app.',
 
-  overOn: 'Mostrar a resposta por cima do jogo',
+  overOn: 'Mostrar o resultado por cima do jogo',
   overOnText:
-    'Ao copiar um item, o valor e a resposta aparecem por uns 8 segundos, ou até o mouse sair de perto. O cartão só mostra: o mouse e o teclado continuam no jogo.',
+    'Ao copiar um item, o preço e o resultado aparecem por uns 8 segundos, ou até o mouse sair de perto. O cartão só mostra: o mouse e o teclado continuam no jogo.',
   overNeedsWindowed:
     'Use o jogo em “Janela sem borda”. Em tela cheia exclusiva, o Windows não deixa nada aparecer por cima.',
   overHidden:
-    'A resposta está aqui: neste modo de tela, ela não aparece por cima do jogo. Nas opções gráficas do jogo, escolha a janela que ocupa a tela toda (“Windowed Fullscreen”).',
+    'O resultado está aqui: neste modo de tela, ele não aparece por cima do jogo. Nas opções gráficas do jogo, escolha a janela que ocupa a tela toda (“Windowed Fullscreen”).',
   overHiddenOk: 'Entendi',
   overNeedsCopied: 'Ligue “Avaliar itens copiados” para usar.',
-  overWhere: 'Onde a resposta aparece',
+  overWhere: 'Onde o resultado aparece',
   overWhereText: 'O cartão não cobre o cursor.',
   overByItem: 'Perto do item',
   overInCorner: 'Num canto da tela',
@@ -109,7 +109,7 @@ export const ptWindows = {
   gameStash: 'Baú',
   gameBag: 'Inventário',
   wholeCard: 'Simples',
-  wholeCardText: 'Mostra o valor e some sozinha.',
+  wholeCardText: 'Mostra o preço e some sozinha.',
   wholeColumn: 'Média',
   wholeColumnText: 'A busca numa coluna, ao lado do inventário.',
   wholeWhole: 'Completa',
@@ -126,7 +126,7 @@ export const ptWindows = {
   wholeCopy: 'Copie no jogo, com Ctrl+C, um item com linhas para buscar.',
   wholeBound: 'Este item não dá para vender.',
   wholeNoLines: 'Este item não tem linhas para buscar.',
-  wholeOff: 'A busca no site está desligada em Ajustes.',
+  wholeOff: 'A busca está desligada. Ligue “Preço automático ao copiar” em Ajustes.',
   wholeUntold: 'Abra o app para ler o aviso do preço. Depois disso, a busca funciona aqui.',
   wholeCloses: 'Fechar (Esc ou {keys})',
 
@@ -143,21 +143,21 @@ export const ptWindows = {
   panelLeftBottom: 'À esquerda, sobre a vida',
   panelRightBottom: 'À direita, sobre a mana',
   winShortcutOfPanel: '{keys} já abre o painel por cima do jogo. Escolha outra.',
-  winShortcutOfMini: '{keys} já é da janelinha sobre o jogo. Escolha outra.',
+  winShortcutOfMini: '{keys} já é da janela flutuante. Escolha outra.',
   winShortcutOfApp: 'O app já usa {keys} para outra coisa. Escolha outra.',
   panelCopy: 'Copie um item no jogo com Ctrl+C.',
   panelCopyOff: 'Ligue “Avaliar itens copiados” em Ajustes.',
-  panelNoValue: 'Ainda não sei o valor deste item.',
-  panelValueOff: 'Preço não buscado. A busca está desligada em Ajustes.',
+  panelNoValue: 'Ainda não sei o preço deste item.',
+  panelValueOff: 'Preço não buscado: desligado em Ajustes.',
   panelValueUntold: 'Preço não buscado. Abra o app para ler o aviso do preço.',
-  panelNotAdjusted: 'valor do app, sem o seu ajuste',
+  panelNotAdjusted: 'preço do app, sem o seu ajuste',
   panelShortcutPhoto: 'No jogo, {keys} tira foto da tela. Escolha outra.',
   panelRates: 'Cotação: {when} · 1 Divine ≈ {chaos} Chaos',
   panelNoRates: 'Sem cotação recente de Divine e Chaos.',
   panelBefore: 'Copiados antes',
   panelDearest: 'do mais caro ao mais barato',
   panelNext: 'Próximo ponto da árvore',
-  panelNoBuild: 'Traga sua build no app para ver o próximo ponto.',
+  panelNoBuild: 'Importe sua build no app para ver o próximo ponto.',
   panelSayInApp: 'Responda no app, na aba Jogando.',
   panelCloses: '{keys} fecha'
 }

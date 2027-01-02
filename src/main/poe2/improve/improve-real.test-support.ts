@@ -27,7 +27,7 @@ export type RealImprove = {
   readonly close: () => Promise<void>
 }
 
-/** "O que eu melhoro?" as the app puts it together, with the real engine and files of its own. */
+/** "Buscar melhorias" as the app puts it together, with the real engine and files of its own. */
 export async function openRealImprove(): Promise<RealImprove> {
   const root = await mkdtemp(path.join(tmpdir(), 'poe2-improve-engine-'))
   const store = new Poe2BuildStore({ userDataDir: root })

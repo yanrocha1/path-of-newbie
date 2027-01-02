@@ -41,9 +41,9 @@ const show = (values: readonly LastValue[]): void => {
   )
 }
 const rows = (): (string | null)[] =>
-  screen.getAllByTitle(/^Ver a resposta/).map((row) => row.title)
+  screen.getAllByTitle(/^Ver o resultado/).map((row) => row.title)
 const openValue = (name: string): HTMLElement => {
-  fireEvent.click(screen.getByTitle(`Ver a resposta: ${name}`))
+  fireEvent.click(screen.getByTitle(`Ver o resultado: ${name}`))
   return screen.getByRole('dialog')
 }
 
@@ -65,7 +65,7 @@ it('says how long ago, and makes up nothing when the clock of the PC was changed
 
 it('shows three of this league, and those of another only when all are asked for', () => {
   show([value('Old', 'Pretend League'), ...['A', 'B', 'C', 'D'].map((name) => value(name))])
-  expect(rows()).toEqual(['A', 'B', 'C'].map((name) => `Ver a resposta: ${name}`))
+  expect(rows()).toEqual(['A', 'B', 'C'].map((name) => `Ver o resultado: ${name}`))
   fireEvent.click(screen.getByRole('button', { name: 'Ver todos (5)' }))
   expect(rows()).toHaveLength(5)
   const other = screen.getByRole('group', { name: 'Liga Pretend League' })

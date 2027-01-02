@@ -119,15 +119,26 @@ it('never lets the AI change what the person wrote by hand, unless they say so',
   for (const message of ['Troco a magia de gelo agora?', 'Não uso mais aquele anel']) {
     expect(withAiNote(mine, wish('', { action: 'erase', id, ...said(message) }), 1).book).toBeNull()
   }
-  const asked = wish('', { action: 'erase', id, ...said('apaga isso do caderno') })
-  expect(after(mine, asked).notes).toEqual([])
+  // By the name it has now and by the one it had.
+  for (const message of [
+    'apaga isso do caderno',
+    'apaga isso da memória da IA',
+    'tira isso da sua memória',
+    'erase that from the notebook',
+    'erase that from the AI memory',
+    'remove that from your memory'
+  ]) {
+    const asked = wish('', { action: 'erase', id, ...said(message) })
+    expect(after(mine, asked).notes).toEqual([])
+  }
 })
 
 it.each([
   ['troca o anel que eu falei', 'Quero build barata'],
   ['não tem um anel mais barato?', 'Quero anel barato'],
   ['não quero item mais caro que esse', 'Evito item caro'],
-  ['apaga do caderno que odeio gelo', 'Quero build barata']
+  ['apaga do caderno que odeio gelo', 'Quero build barata'],
+  ['apaga da memória da IA que odeio gelo', 'Quero build barata']
 ])('opens no other line of the person’s with: %s', (message, line) => {
   const mine = book(['Odeio gelo', line])
   const change = wish('', { action: 'erase', id: noteId(line), ...said(message) })
@@ -137,7 +148,8 @@ it.each([
 it.each([
   'não uso mais arco, qual arma pego?',
   'não quero mais jogar de arco',
-  'apaga do caderno que uso arco'
+  'apaga do caderno que uso arco',
+  'apaga da memória da IA que uso arco'
 ])('opens the line the person speaks of with: %s', (message) => {
   const mine = book(['Uso arco', 'Quero build barata'])
   const change = wish('', { action: 'erase', id: noteId('Uso arco'), ...said(message) })

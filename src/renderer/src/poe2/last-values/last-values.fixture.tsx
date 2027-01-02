@@ -76,9 +76,9 @@ const shop = (again: LastValuesState['again'], more: Partial<Parameters<typeof i
   inApp({ tab: 'shop', asksSite: true, card: null, lastValues: { values: TEN, again }, ...more })
 
 /** They are behind the three dots of the tab. */
-const OPEN = ['Mais opções', 'Últimos valores']
-const OPEN_ENGLISH = ['More options', 'Last values']
-const FIRST = [...OPEN, 'Ver a resposta: Invented Bond']
+const OPEN = ['Mais opções', 'Últimos preços']
+const OPEN_ENGLISH = ['More options', 'Latest prices']
+const FIRST = [...OPEN, 'Ver o resultado: Invented Bond']
 export const few = shop(null, { press: OPEN })
 export const all = shop(null, { press: [...OPEN, 'Ver todos (10)'] })
 export const english = shop(null, { language: 'en', press: [...OPEN_ENGLISH, 'See all (10)'] })
@@ -87,7 +87,7 @@ export const answer = shop(null, { press: FIRST })
 export const answerSiteOff = shop(null, { asksSite: false, press: FIRST })
 export const answerEnglish = shop(null, {
   language: 'en',
-  press: [...OPEN_ENGLISH, 'See the answer: Invented Bond']
+  press: [...OPEN_ENGLISH, 'See the result: Invented Bond']
 })
 export const looking = shop({ id: '2', busy: true, worth: null }, { press: FIRST })
 export const siteDown = shop(
@@ -95,7 +95,7 @@ export const siteDown = shop(
   { press: FIRST }
 )
 export const otherLeague = shop(null, {
-  press: [...OPEN, 'Ver todos (10)', 'Ver a resposta: Past Loop']
+  press: [...OPEN, 'Ver todos (10)', 'Ver o resultado: Past Loop']
 })
 export const example = shop(null, { character: 'example' })
 export const none = inApp({ tab: 'shop', asksSite: true, card: null })

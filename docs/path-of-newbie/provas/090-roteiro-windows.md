@@ -64,11 +64,11 @@ Peça um de cada vez. São seis buscas.
 
 A IA entende, dá um link que abre o item certo e não diz um preço que não viu.
 
-### A6. Caderno
+### A6. Memória da IA
 
 1. Conte algo sobre você. A linha aparece como "nova", sem comentário na conversa.
-2. Escreva uma senha inventada: o Caderno recusa.
-3. Desligue Anotar sozinho: nada mais entra.
+2. Escreva uma senha inventada: a Memória da IA recusa.
+3. Desligue Anotar automaticamente: nada mais entra.
 4. Em Aprender, feche o app no meio e abra de novo: não sobra conversa estranha.
 
 ### A7. Besourinho
@@ -90,7 +90,7 @@ Com o personagem reconhecido em Jogando.
 3. **Três em seguida:** tire todas, clique num encaixe vazio e copie três joias. Cada uma vai para um encaixe. No meio, copie um anel: nada muda.
 4. **Já usada:** copie de novo uma joia que está num encaixe. Ela não sai do lugar nem conta duas vezes.
 5. **Escolha:** com dois encaixes vazios, Estou usando pede o encaixe. Teste o clique, Cancelar e Esc.
-6. **Trocar, Tirar e Desmarcar este ponto**, com o Desfazer de cada um.
+6. **Trocar, Remover e Desmarcar este ponto**, com o Desfazer de cada um.
 7. **Contas:** compare vida e dano, antes e depois, com o Path of Building.
 8. **Tipos:** uma única, uma de tempo e uma não identificada. A última pede para identificar e não entra.
 9. **Devolva o ponto** no jogo: a joia some da conta. Pegue de novo: ela volta. Troque de personagem e volte.
@@ -99,14 +99,14 @@ Com o personagem reconhecido em Jogando.
 
 ### B2. O valor no Ctrl+C
 
-No máximo oito buscas. Cada Ctrl+C num item novo é uma, e cada Conferir melhor é mais uma. Copiar o mesmo em dez minutos não conta.
+No máximo oito buscas. Cada Ctrl+C num item novo é uma, e cada Refinar o preço é mais uma. Copiar o mesmo em dez minutos não conta.
 
 **Antes, sem busca:** cole o texto de um item num bloco de notas. As linhas trazem a faixa, como `24(16-24)`? Se não, anote.
 
 | Busca | Item                                                                         | Tem de acontecer                                                     |
 | ----- | ---------------------------------------------------------------------------- | -------------------------------------------------------------------- |
 | 1     | A joia Emerald do caso real                                                  | Nunca "7 a 9 Exalted". Nada abaixo dos iguais, ou "a partir de"      |
-| 2     | A mesma, em Conferir melhor, se o botão aparecer                             | O valor sobe ou fica igual                                           |
+| 2     | A mesma, em Refinar o preço, se o botão aparecer                             | O valor sobe ou fica igual                                           |
 | 3     | Anel ou amuleto com duas linhas no máximo                                    | Em "Ver parecidos no navegador", essas linhas estão pedidas inteiras |
 | 4     | Bota, luva ou peitoral com linhas medianas                                   | Acha vários e dá uma faixa                                           |
 | 5     | Arma com dano alto                                                           | O começo da faixa bate com armas parecidas no navegador              |
@@ -141,7 +141,7 @@ Ctrl+C numa tablet, numa gema e numa peça que o personagem não usa. Confira as
 
 1. Feche o app e copie a pasta de dados inteira para outro lugar.
 2. Atualize com o instalador da 0.9.0 e, quando ela estiver publicada, também pelo app: não aparece a página de termos, e o app reabre.
-3. Builds, conversas, contas, Caderno e peças do personagem continuam lá. O Desfazer das peças funciona.
+3. Builds, conversas, contas, Memória da IA e peças do personagem continuam lá. O Desfazer das peças funciona.
 
 ### C2. Gemini, pelo Antigravity 1.6.3
 
@@ -220,4 +220,4 @@ Repita com cada um, com a sua conta: A4 (passo 1, também pedindo um arquivo de 
 
 ## Para decidir
 
-- **Um só igual, muito caro:** o cartão mostra o preço dele com confiança baixa, e o Conferir melhor não aparece. Quer que apareça?
+- **Um só igual, muito caro:** o cartão mostra o preço dele com confiança baixa, e o Refinar o preço não aparece. Quer que apareça?

@@ -22,8 +22,8 @@ export const ptCopiedList = {
   listApart: 'Fora da ordem',
   listStill: 'Falta comparar',
   listRestart: 'Começar de novo',
-  listDrop: 'Tirar da lista',
-  listDropOf: 'Tirar {name} da lista',
+  listDrop: 'Remover da lista',
+  listDropOf: 'Remover {name} da lista',
   listPosition: '{n}º lugar',
   listEmpty: 'Copie os itens do seu baú',
   listEmptyText:

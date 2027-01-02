@@ -2,15 +2,15 @@ import { ptParts } from './pt-parts'
 
 /** The screen that brings a build. The words are the app's own, with an AI or without one. */
 export const ptBring = {
-  bringBegun: 'Você já começou a trazer uma build',
+  bringBegun: 'Você já começou a importar uma build',
   bringArrived: 'Sua build chegou',
-  bringTalk: 'Trazer uma build',
+  bringTalk: 'Importar uma build',
   bringChoose: 'Escolher',
   bringDropPageText: 'É o arquivo que o Ctrl+S salvou.',
   bringDropPage: 'Solte a página salva aqui',
   bringDropAll: 'Pode soltar todos de uma vez.',
   bringDropFiles: 'Ou solte os arquivos .build aqui',
-  bringTake: 'Trazer',
+  bringTake: 'Importar',
   bringBeside: 'Abrir ao lado',
   ...ptParts,
   bringField: 'Cole um link ou código da build',
@@ -35,7 +35,7 @@ export const ptBring = {
     'De um vídeo eu não consigo pegar a build. Olhe a descrição dele: quem fez costuma deixar ali o link do guia. Copie esse link e cole aqui.',
   bringCutShort:
     'O arquivo não chegou inteiro. Confira sua internet e aperte de novo o botão do guia.',
-  bringWithoutButton: 'Acontece: nem todo guia tem. Dá para trazer pela página salva:',
+  bringWithoutButton: 'Acontece: nem todo guia tem. Dá para importar pela página salva:',
   bringOtherSite: 'Deste site eu não consigo pegar a build sozinho. O caminho mais curto:',
   bringOtherSite1: 'Abra a página no seu navegador e aperte Ctrl+S para salvar.',
   bringOtherSite2: 'Arraste o arquivo salvo para esta janela.',
@@ -60,10 +60,11 @@ export const ptBring = {
   bringFactItem: '1 peça',
   bringFactGems: '{n} gemas de habilidade',
   bringFactItems: '{n} peças',
-  bringFactPhases: '{n} etapas, conforme você sobe de nível',
+  bringFactPhases: '{n} fases, conforme você sobe de nível',
   bringNoPoints: 'O arquivo não trouxe pontos da árvore.',
   bringNoGems: 'O arquivo não trouxe gemas.',
-  bringNoItems: 'As peças comuns não vêm no arquivo. Tudo bem: dá para trazer as suas depois.',
+  bringNoItems:
+    'As peças comuns não vêm no arquivo. Tudo bem: dá para copiar as suas do jogo depois.',
   bringLevel: 'Em que nível está seu personagem hoje?',
   bringNotStarted: 'Ainda não comecei',
   bringLevelOdd: 'Escreva só o número do nível, de 1 a 100.',
@@ -91,7 +92,7 @@ export const ptBring = {
   bringKeptRow: 'Versões guardadas',
   bringKeptText: 'Builds que você exportou num site. Aperte uma para usar.',
   bringQuestion:
-    'Acabei de trazer esta build. Me apresente em poucas linhas: como ela joga, o que fazer primeiro e o que eu ainda preciso decidir.',
+    'Acabei de importar esta build. Me apresente em poucas linhas: como ela joga, o que fazer primeiro e o que eu ainda preciso decidir.',
   bringQuestionLevel: 'Estou no nível {n}.',
   bringQuestionStart: 'Ainda não comecei o personagem.'
 }

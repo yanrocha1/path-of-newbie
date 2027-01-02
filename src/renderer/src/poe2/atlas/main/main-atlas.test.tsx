@@ -284,7 +284,7 @@ it('goes on to the next point once the open one is marked, by the person or by t
   fireEvent.click(button('Já coloquei'))
   await frames()
   expect(treeProgress('main').placed).toContain(next)
-  expect(screen.queryByRole('button', { name: 'Tirar este ponto' })).toBeNull()
+  expect(screen.queryByRole('button', { name: 'Remover este ponto' })).toBeNull()
   expect(isOnNext()).toBe(true)
 
   const after = ROUTE.filter((id) => !treeProgress('main').placed.includes(id))
@@ -295,7 +295,7 @@ it('goes on to the next point once the open one is marked, by the person or by t
 
   // One that was placed before stays open: this is how it is taken out.
   await open(next)
-  button('Tirar este ponto')
+  button('Remover este ponto')
 })
 
 it('says the tree is complete only when it is', async () => {

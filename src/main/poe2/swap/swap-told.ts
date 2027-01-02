@@ -9,7 +9,7 @@ const ITEM_AGAIN =
 
 /** Each refusal for the AI, with the way out. A name comes from the game or the build. */
 const TOLD: Readonly<Record<SwapRefusal, string>> = {
-  'no-build': 'no build is in use. Ask the player to bring one.',
+  'no-build': 'no build is in use. Ask the player to import one.',
   'low-memory': 'the PC is short of free memory. The card has a button to try again.',
   'engine-disabled': 'swaps cannot be calculated on this computer. Say in words what to do.',
   timeout: LATER,
@@ -33,7 +33,7 @@ const TOLD: Readonly<Record<SwapRefusal, string>> = {
   'ascendancy-full':
     'the build already uses the 8 ascendancy points there are. Say in "remove" which one leaves.',
   'ascendancy-unsure':
-    'the file does not say for sure if the build is a Lich or an Abyssal Lich, and that passive is another one in each. Ask the player to bring the build again, or say it in words.',
+    'the file does not say for sure if the build is a Lich or an Abyssal Lich, and that passive is another one in each. Ask the player to import the build again, or say it in words.',
   'needs-what-leaves':
     'the only way to it goes through a passive the same swap gives back. Suggest one that keeps that passive.',
   'free-point':

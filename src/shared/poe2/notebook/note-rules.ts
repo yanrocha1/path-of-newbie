@@ -1,3 +1,4 @@
+import { asksOfTheNotes } from './note-asks'
 import { plainWords, subjectOf } from './note-words'
 
 // What may never be in the notebook by the AI's hand, whoever wrote it. The words are read without
@@ -104,8 +105,6 @@ const NO_LONGER =
   /\b(?:nao (?:\w+ ){1,3}mais(?! (?:que|do que|barat|car|fort|frac|rapid|lent|alt|baix|bo[mn]|facil|dific|simpl|segur)\w*)|mudei de (?:ideia|opiniao)|desconsider\w+|esquec[ae] (?:isso|o que|que)|no longer|not (?:\w+ ){1,3}anymore|anymore|changed my mind|forget (?:that|what|about))\b/
 const TO_CHANGE =
   /\b(?:corrig\w+|corrij\w+|mud[aeo]\w*|troc\w+|troque\w*|atualiz\w+|apag\w+|tir[aeo]\w*|remov\w+|esquec\w+|correct\w*|chang\w+|updat\w+|eras\w+|delet\w+|forget)\b/
-const THE_NOTEBOOK =
-  /\b(?:caderno|anotac\w+|anotou|anotad\w+|suas? notas?|notebook|your notes?|you noted)\b/
 const WHAT_THEY_SAID = /\b(?:que eu (?:disse|falei|pedi)|what i (?:said|told))\b/
 /** "Is there no cheaper ring?" says that nothing changed. */
 const QUESTIONS = /[^.,;!?\n]*\?/g
@@ -116,7 +115,8 @@ export const asksChange = (message: string): boolean => {
   const own = plain(message)
   return (
     NO_LONGER.test(own.replace(QUESTIONS, ' ')) ||
-    (TO_CHANGE.test(own) && (THE_NOTEBOOK.test(own) || WHAT_THEY_SAID.test(own)))
+    asksOfTheNotes(own) ||
+    (TO_CHANGE.test(own) && WHAT_THEY_SAID.test(own))
   )
 }
 
@@ -124,4 +124,4 @@ export const asksChange = (message: string): boolean => {
  *  `lines`, so it may be any. */
 export const speaksOfLine = (message: string, line: string, lines: readonly string[]): boolean =>
   comesFrom(line, message) ||
-  (THE_NOTEBOOK.test(plain(message)) && !lines.some((one) => comesFrom(one, message)))
+  (asksOfTheNotes(plain(message)) && !lines.some((one) => comesFrom(one, message)))

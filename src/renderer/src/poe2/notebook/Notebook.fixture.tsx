@@ -76,10 +76,10 @@ const found = async (): Promise<void> => {
       ]
     }
   })
-  await open('O que a IA aprendeu sobre você')()
+  await open('O que a IA lembra sobre você')()
 }
 const refuse = async (): Promise<void> => {
-  await open('O que a IA aprendeu sobre você')()
+  await open('O que a IA lembra sobre você')()
   const field = document.querySelector<HTMLInputElement>('.settings-body .po-settings form input')
   if (!field?.form) {
     throw new Error('No field to write in')
@@ -105,7 +105,7 @@ export const learned = scene({
   language: 'pt',
   own,
   main,
-  after: open('O que a IA aprendeu sobre você')
+  after: open('O que a IA lembra sobre você')
 })
 export const refused = scene({ language: 'pt', own, main, after: refuse })
 export const requests = scene({
@@ -113,7 +113,7 @@ export const requests = scene({
   own,
   main,
   talk: REPEATS,
-  after: open('Meus pedidos')
+  after: open('Frases prontas')
 })
 export const beforeKeeping = scene({ language: 'pt', main, after: found })
 export const fullEnglish = scene({ language: 'en', own, main, after: open() })

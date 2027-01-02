@@ -10,4 +10,4 @@ export function setNotebookTool(run: Run | null): void {
 
 /** What each AI's own door calls. */
 export const runNotebookTool = async (args: unknown, sessionId: string): Promise<FileAnswer> =>
-  current ? current(args, sessionId) : { text: 'There is no notebook now.', ok: false }
+  current ? current(args, sessionId) : { text: 'There is no AI memory now.', ok: false }

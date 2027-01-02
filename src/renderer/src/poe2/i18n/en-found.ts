@@ -1,8 +1,8 @@
 import type { ptFound } from './pt-found'
 
 export const enFound: Record<keyof typeof ptFound, string> = {
-  foundAsk: 'What do I improve?',
-  foundPieces: 'The pieces',
+  foundAsk: 'Find upgrades',
+  foundPieces: 'The items',
   foundStop: 'Stop',
   foundAgain: 'Look again',
   foundStep: 'Step {n}',
@@ -12,9 +12,9 @@ export const enFound: Record<keyof typeof ptFound, string> = {
   foundLooking: 'Looking at the build',
   foundLookingText: 'The first step shows here as soon as it is ready.',
   foundLookingBroken: 'Looking for what is missing…',
-  foundLookingFix: 'Still looking: which piece can give what is missing…',
+  foundLookingFix: 'Still looking: which item can give what is missing…',
   foundLookingFree: 'Still looking: what is free…',
-  foundLookingPieces: 'Still looking: measuring the pieces…',
+  foundLookingPieces: 'Still looking: measuring the items…',
   foundRight: 'Everything is right',
   foundRightText: 'The build lacks nothing, and the app found nothing to improve now.',
   foundNothing: 'Nothing to improve now',
@@ -67,8 +67,8 @@ export const enFound: Record<keyof typeof ptFound, string> = {
   foundSpiritSome: 'You are {least} to {n} Spirit short, and not everything can stay on.',
   foundSpiritOff: 'Until then, turn off {list}.',
   foundEmptyText:
-    'The place is empty: a piece there only adds. If you do wear one, copy it with Ctrl+C, twice in a row.',
-  foundEmptySaid: 'You said this slot is empty: any piece there only adds.',
+    'The place is empty: an item there only adds. If you do wear one, copy it with Ctrl+C, twice in a row.',
+  foundEmptySaid: 'You said this slot is empty: any item there only adds.',
   foundYourPieces: 'your items',
   foundCopyText:
     'Your numbers show with your items. In the game, copy each one with Ctrl+C, twice in a row.',
@@ -104,7 +104,7 @@ export const enFound: Record<keyof typeof ptFound, string> = {
   foundCostsGold: 'costs gold',
   foundCostsUpTo: 'costs up to {gold} gold',
   foundSupportIn: 'It is a support for {skill}.',
-  foundUnmeasured: 'The app does not know how much the piece helps.',
+  foundUnmeasured: 'The app does not know how much the item helps.',
   foundLimit: 'Limit',
   foundYourResistance: 'Your resistance',
   foundBuildResistance: 'Resistance of the build',
@@ -120,6 +120,6 @@ export const enFound: Record<keyof typeof ptFound, string> = {
   foundFree: 'free',
   foundEmptyShort: 'empty',
   foundAskAi: 'Ask',
-  foundAskAiText: 'About the step "{step}" of What do I improve?: why does it come first?',
+  foundAskAiText: 'About the step "{step}" of Find upgrades: why does it come first?',
   foundWorks: 'You can use the app meanwhile.'
 }

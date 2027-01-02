@@ -180,7 +180,7 @@ export function NumbersSheet(): React.JSX.Element {
               {
                 levels: say('53 a 67', '53 to 67'),
                 length: 15,
-                name: say('Falta esta fase', 'This phase is missing'),
+                name: say('Falta esta fase', 'This stage is missing'),
                 missing: true,
                 action: <Button>{say('Achar no guia', 'Find in the guide')}</Button>
               },

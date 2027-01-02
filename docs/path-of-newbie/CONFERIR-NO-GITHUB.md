@@ -19,7 +19,7 @@ As máquinas do GitHub conferem o projeto, montam o instalador e o provam no Win
 As cinco partes da prova:
 
 - **instalar:** página de termos, instalação com `/S`, versão, licenças e `conferir-pacote.mjs`.
-- **roteiro:** o app aberto com um perfil novo: fotos, joia, Ctrl+C, rodinha, pastas fechadas, Desfazer, Caderno, besourinho e chave falsa. Os sites e a IA são de mentira.
+- **roteiro:** o app aberto com um perfil novo: fotos, joia, Ctrl+C, rodinha, pastas fechadas, Desfazer, Memória da IA, besourinho e chave falsa. Os sites e a IA são de mentira.
 - **gratis:** uma pergunta de verdade ao OpenCode grátis.
 - **atualizar:** da 0.8.0 para a versão nova, com os dados de uma pessoa inventada.
 - **contas:** entra em contas de mentira, confere que nenhum login do PC foi lido e desinstala.
@@ -36,7 +36,7 @@ Do [roteiro da 0.9.0](provas/090-roteiro-windows.md):
 
 - **A1 e A5:** o site do trade de verdade e o que a IA entende dos pedidos.
 - **A4:** o passo 2, do nome da conta no filtro, e o passo 5, do `mktemp`.
-- **A6:** a linha que a IA anota sozinha, desligar o Anotar sozinho e o Aprender.
+- **A6:** a linha que a IA anota sozinha, desligar o Anotar automaticamente e o Aprender.
 - **A7:** voz, colar, arrastar e escolher foto, e Salvar arquivo.
 - **A8:** touchpad, segunda janela e a dica presa.
 - **Parte B:** o jogo aberto. As rotinas só provam a joia direta e o Ctrl+C com um item de exemplo.

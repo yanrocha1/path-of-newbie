@@ -36,7 +36,7 @@ export const ptShopping = {
   shopUndo: 'Não comprei',
   shopHas: 'tem {n}',
   shopLacks: 'faltam {n}',
-  shopSlack: 'folga {n}',
+  shopSlack: 'sobra {n}',
   shopJustRight: 'na conta',
   shopNewsBought: '{place}: comprada.',
   shopNewsGone: '{place}: já vendeu.',

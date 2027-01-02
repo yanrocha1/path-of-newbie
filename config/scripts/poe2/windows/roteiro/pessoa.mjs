@@ -34,7 +34,7 @@ export function pessoa(tela, pastaDaIa) {
 
   /** O que o app não deixa passar sem resposta. */
   const responder = {
-    want: () => naJanela(`await click('.setup-two button', /^Quero um bot/)`),
+    want: () => naJanela(`await click('.setup-two button', /^Criar meu assistente/)`),
     bot: () => tela.escrever('.setup-bot input:not([type])', BOT)
   }
 

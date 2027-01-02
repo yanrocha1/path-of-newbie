@@ -23,7 +23,7 @@ export const enSessionHelp: Record<keyof typeof ptSessionHelp, string> = {
   filterNothing: 'Nothing: your gear is already good.',
   filterAtLevel: '{slots}, for level {n}.',
   filterNoLevel:
-    '{slots}. I do not know your level, so I highlight only the exact pieces of the build. To change that: Settings > Character and build.',
+    '{slots}. I do not know your level, so I highlight only the exact items of the build. To change that: Settings > Character and build.',
   filterOffHint:
     "When you turn it off, only the app's file goes. In the game, pick your own filter again.",
   filterNoFolder: 'I did not find the game folder on this PC. Open the game once and try again.',
@@ -73,7 +73,7 @@ export const enSessionHelp: Record<keyof typeof ptSessionHelp, string> = {
   cleanDo: 'Clean up the filter',
   cleanTooMuch: 'It hides too much',
   cleanFine: 'It is fine',
-  cleanDone: 'The filter is leaner now',
+  cleanDone: 'The filter hides more now',
   cleanLooser: 'The filter shows more now',
   cleanCharacter: 'New character: everything shown',
   cleanFreshTitle: 'Is the filter good like this?',
@@ -101,15 +101,15 @@ export const enSessionHelp: Record<keyof typeof ptSessionHelp, string> = {
   cleanGoes5:
     'nearly all gear your build does not look for, weak flasks and three small currencies.',
   cleanHowMuch: 'How much to hide',
-  cleanMost: 'More shown',
-  cleanLeast: 'Leaner',
+  cleanMost: 'Shows more',
+  cleanLeast: 'Hides more',
   cleanNobody: 'I do not know yet which character and build you play.',
   cleanKeep: 'Never hide',
-  cleanKeepText: 'Counts at every step. Click to take it off the list.',
-  cleanKeepOff: 'Take off the list: {kind}',
+  cleanKeepText: 'Counts at every step of the filter. Click to remove it from the list.',
+  cleanKeepOff: 'Remove from the list: {kind}',
   cleanSuggest: 'Suggest the clean-up',
   cleanSuggestText: 'As you go on in the game, once for each step.',
-  cleanByItself: 'Clean up by itself',
+  cleanByItself: 'Clean up automatically',
   cleanByItselfText: 'Without asking. You only get the notice to reload.',
 
   vendorTitle: 'Level {n}: worth a look at the vendors',
@@ -126,6 +126,6 @@ export const enSessionHelp: Record<keyof typeof ptSessionHelp, string> = {
   noticesReminders: 'Reminders',
   setVendors: 'Remind me of the vendors',
   setVendorsText:
-    'On a level up, when the build still needs a piece that changes a lot. At most once every 4 levels.',
+    'On a level up, when the build still needs an item that changes a lot. At most once every 4 levels.',
   sessionHelpFailed: 'I could not change this now. Try again.'
 }

@@ -5,10 +5,10 @@ import type { Localized } from '../i18n/use-text'
 export const REPORT_TEXT = {
   title: { pt: 'Relatar um problema', en: 'Report a problem' },
   /** Over the window it opens. */
-  tellUs: { pt: 'Conta pra gente', en: 'Tell us' },
+  tellUs: { pt: 'Relatar um problema', en: 'Report a problem' },
   /** On the button: the last one was not sent, one is in the queue, and one has an answer. */
   waiting: {
-    pt: 'Relatar um problema: o último não foi mandado',
+    pt: 'Relatar um problema: o último não foi enviado',
     en: 'Report a problem: the last one was not sent'
   },
   inQueue: {
@@ -35,9 +35,9 @@ export const REPORT_TEXT = {
     en: 'The app could not be photographed. Add a picture.'
   },
   speak: { pt: 'Falar', en: 'Speak' },
-  addPhoto: { pt: 'Pôr foto', en: 'Add a picture' },
+  addPhoto: { pt: 'Adicionar foto', en: 'Add a picture' },
   photo: { pt: 'Foto', en: 'Picture' },
-  removeImage: { pt: 'Tirar', en: 'Remove' },
+  removeImage: { pt: 'Remover', en: 'Remove' },
   dropHere: { pt: 'Solte a foto aqui.', en: 'Drop the picture here.' },
   imageCare: {
     pt: 'A foto vai como está. Veja se não aparece nome, conta ou e-mail.',
@@ -48,8 +48,8 @@ export const REPORT_TEXT = {
     en: 'That picture cannot be used. Try a screenshot.'
   },
   threeAtMost: { pt: 'Cabem até três fotos.', en: 'Up to three pictures fit.' },
-  send: { pt: 'Mandar', en: 'Send' },
-  sending: { pt: 'Mandando…', en: 'Sending…' },
+  send: { pt: 'Enviar', en: 'Send' },
+  sending: { pt: 'Enviando…', en: 'Sending…' },
   retry: { pt: 'Tentar de novo', en: 'Try again' },
   along: { pt: 'Vai junto', en: 'Goes along' },
   seeShort: { pt: 'Ver', en: 'See' },
@@ -64,30 +64,30 @@ export const REPORT_TEXT = {
   tooLate: { pt: 'Ele já saiu.', en: 'It already left.' },
   answerHere: { pt: 'A resposta aparece aqui no app.', en: 'The answer shows here in the app.' },
   mine: { pt: 'Meus relatos', en: 'My reports' },
-  mineText: { pt: 'Os que você mandou deste PC.', en: 'The ones you sent from this PC.' },
+  mineText: { pt: 'Os que você enviou deste PC.', en: 'The ones you sent from this PC.' },
   mineEmpty: { pt: 'Nenhum relato ainda', en: 'No reports yet' },
   mineEmptyText: {
-    pt: 'O que você mandar deste PC aparece aqui, com a resposta.',
+    pt: 'O que você enviar deste PC aparece aqui, com a resposta.',
     en: 'What you send from this PC shows here, with the answer.'
   },
   onlyPhoto: { pt: 'Só foto', en: 'Only a picture' },
   isNew: { pt: 'novo', en: 'new' },
   crashedTitle: { pt: 'O app fechou sozinho', en: 'The app closed by itself' },
   crashedText: {
-    pt: 'Foi na última vez que você usou. Quer contar pra gente? Nada sai sem você apertar Mandar.',
-    en: 'It was the last time you used it. Want to tell us? Nothing leaves until you press Send.'
+    pt: 'Foi na última vez que você usou. Quer relatar? Nada sai sem você apertar Enviar.',
+    en: 'It was the last time you used it. Want to report it? Nothing leaves until you press Send.'
   },
-  crashedTell: { pt: 'Contar', en: 'Tell' },
+  crashedTell: { pt: 'Relatar', en: 'Report' },
   crashedNo: { pt: 'Agora não', en: 'Not now' },
   /** What the field starts with: the person may change it. */
   crashedStart: { pt: 'O app fechou sozinho.', en: 'The app closed by itself.' },
-  another: { pt: 'Contar outra coisa', en: 'Tell something else' },
+  another: { pt: 'Fazer outro relato', en: 'Make another report' },
   empty: {
     pt: 'Escreva ou fale o que aconteceu, ou ponha uma foto.',
     en: 'Write or say what happened, or add a picture.'
   },
   refused: {
-    pt: 'Não deu para mandar: o serviço recusou. Está tudo guardado aqui.',
+    pt: 'Não deu para enviar: o serviço recusou. Está tudo guardado aqui.',
     en: 'It was not sent: the service refused it. Everything is still here.'
   },
   crowded: {
@@ -99,13 +99,13 @@ export const REPORT_TEXT = {
     en: 'It did not leave, and this PC could not keep it. Try again, or save the file.'
   },
   big: {
-    pt: 'As fotos juntas são grandes demais. Tire uma e mande de novo.',
+    pt: 'As fotos juntas são grandes demais. Remova uma e envie de novo.',
     en: 'The pictures together are too large. Remove one and send again.'
   },
   facts: { pt: 'Versão, Windows e erros recentes', en: 'Version, Windows and recent errors' },
   item: { pt: 'Último item copiado', en: 'Last copied item' },
   build: { pt: 'Minha build', en: 'My build' },
-  conversation: { pt: 'A conversa com o bot', en: 'The conversation with the bot' },
+  conversation: { pt: 'A conversa com o assistente', en: 'The conversation with the assistant' },
   review: {
     pt: 'Isto é tudo o que vai. O app corta o que parece pessoal, mas pode ter sobrado algo. Leia e apague o que quiser. Só o número do relato, para achar a resposta, não aparece aqui.',
     en: 'This is all that goes. The app cuts what looks personal, but something may be left. Read it and erase anything you want. Only the report’s number, to find the answer, is not here.'
@@ -120,7 +120,7 @@ export const REPORT_TEXT = {
   copy: { pt: 'Copiar resumo', en: 'Copy summary' },
   back: { pt: 'Voltar', en: 'Back' },
   saved: {
-    pt: 'Arquivo salvo. Agora é só mandar para quem vai ajudar.',
+    pt: 'Arquivo salvo. Agora é só enviar para quem vai ajudar.',
     en: 'File saved. Now send it to whoever will help.'
   },
   copied: {

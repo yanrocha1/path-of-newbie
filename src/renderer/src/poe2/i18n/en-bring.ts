@@ -2,15 +2,15 @@ import { enParts } from './en-parts'
 import type { ptBring } from './pt-bring'
 
 export const enBring: Record<keyof typeof ptBring, string> = {
-  bringBegun: 'You already started bringing a build',
+  bringBegun: 'You already started importing a build',
   bringArrived: 'Your build is here',
-  bringTalk: 'Bring a build',
+  bringTalk: 'Import a build',
   bringChoose: 'Choose',
   bringDropPageText: 'It is the file Ctrl+S saved.',
   bringDropPage: 'Drop the saved page here',
   bringDropAll: 'You can drop them all at once.',
   bringDropFiles: 'Or drop the .build files here',
-  bringTake: 'Bring it',
+  bringTake: 'Import',
   bringBeside: 'Open beside',
   ...enParts,
   bringField: 'Paste a link or code of the build',
@@ -24,7 +24,7 @@ export const enBring: Record<keyof typeof ptBring, string> = {
     'The {site} guide did not open, because the computer has no internet. Once it is back, just try again.',
   bringOutside: 'I opened the {site} guide in your browser.',
   bringMaxroll:
-    'On the side of the page, press “Build File Export” (or a similar name) and download the file of each phase.',
+    'On the side of the page, press “Build File Export” (or a similar name) and download the file of each stage.',
   bringMobalytics:
     'Look in the page for the button that exports to the game’s planner (“Build Planner Export” or a similar name) and download the build file.',
   bringDrag: 'Then drag the downloaded files onto this window. All at once is fine.',
@@ -35,7 +35,7 @@ export const enBring: Record<keyof typeof ptBring, string> = {
     'I cannot get the build from a video. Look at its description: the author often leaves the guide’s link there. Copy that link and paste it here.',
   bringCutShort:
     'The file did not arrive whole. Check your internet and press the guide’s button again.',
-  bringWithoutButton: 'It happens: not every guide has one. You can bring it from the saved page:',
+  bringWithoutButton: 'It happens: not every guide has one. You can import it from the saved page:',
   bringOtherSite: 'I cannot get the build from this site by myself. The shortest way:',
   bringOtherSite1: 'Open the page in your browser and press Ctrl+S to save it.',
   bringOtherSite2: 'Drag the saved file onto this window.',
@@ -62,7 +62,8 @@ export const enBring: Record<keyof typeof ptBring, string> = {
   bringFactPhases: '{n} stages, as you level up',
   bringNoPoints: 'The file brought no tree points.',
   bringNoGems: 'The file brought no gems.',
-  bringNoItems: 'Ordinary items do not come in the file. That is fine: you can bring yours later.',
+  bringNoItems:
+    'Ordinary items do not come in the file. That is fine: you can copy yours from the game later.',
   bringLevel: 'What level is your character today?',
   bringNotStarted: 'I have not started yet',
   bringLevelOdd: 'Type only the level number, from 1 to 100.',
@@ -76,21 +77,21 @@ export const enBring: Record<keyof typeof ptBring, string> = {
   bringSee: 'See the build',
   bringReopen: 'Reopen the guide',
   bringOther: 'Change version',
-  bringPageNoList: 'The saved page has no phases. The files are enough.',
+  bringPageNoList: 'The saved page has no stages. The files are enough.',
   bringPageNoPhases:
-    'This page has no phases: it is a single build. Download its file from the guide and drop it here.',
+    'This page has no stages: it is a single build. Download its file from the guide and drop it here.',
   bringPageCut:
-    'The saved page did not come whole, so I cannot tell if a phase is missing. Save it again with Ctrl+S once the page has fully loaded. The files you downloaded from the guide work just the same.',
+    'The saved page did not come whole, so I cannot tell if a stage is missing. Save it again with Ctrl+S once the page has fully loaded. The files you downloaded from the guide work just the same.',
   bringPageUnread:
-    'I could not read the phases of this page, so I cannot tell if one is missing. The files you downloaded from the guide work just the same.',
+    'I could not read the stages of this page, so I cannot tell if one is missing. The files you downloaded from the guide work just the same.',
   bringOdd:
     'I did not find a link there. Open the guide in your browser, copy the address at the top of the window and paste it here.',
-  bringOddAsk: 'Have a question? Keep it for the chat with the AI, right after this part.',
+  bringOddAsk: 'Have a question? Keep it for the conversation with the AI, right after this part.',
   bringKept: 'From guides',
   bringKeptRow: 'Kept versions',
   bringKeptText: 'Builds you exported on a site. Press one to use it.',
   bringQuestion:
-    'I just brought this build. Introduce it in a few lines: how it plays, what to do first and what I still need to decide.',
+    'I just imported this build. Introduce it in a few lines: how it plays, what to do first and what I still need to decide.',
   bringQuestionLevel: 'I am level {n}.',
   bringQuestionStart: 'I have not started the character yet.'
 }

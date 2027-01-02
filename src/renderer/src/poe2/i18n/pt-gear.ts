@@ -15,7 +15,7 @@ export const ptGear = {
   buildNewOne: '1 você ainda não tem',
   buildHave: '{n} já são suas',
   buildHaveOne: '1 já é sua',
-  buildSkills: 'Habilidades',
+  buildSkills: 'Skills',
   buildAllSkills: 'Ver as {n}',
   buildMoreNumbers: 'Mais números',
   buildFewerNumbers: 'Menos números',

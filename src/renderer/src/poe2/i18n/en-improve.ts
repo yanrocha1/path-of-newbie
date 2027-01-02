@@ -1,8 +1,8 @@
 import type { ptImprove } from './pt-improve'
 
 export const enImprove: Record<keyof typeof ptImprove, string> = {
-  improveWeakest: 'Your weakest piece',
-  improveOther: 'Another piece',
+  improveWeakest: 'Your weakest item',
+  improveOther: 'Another item',
   improveSwap: 'Change {piece}',
   improveBuy: 'Buy {piece}',
   improveWand: 'your wand',
@@ -51,12 +51,12 @@ export const enImprove: Record<keyof typeof ptImprove, string> = {
   improvePrice: 'See the price',
   improvePriceNote: 'It only searches when you press.',
   improvePriceSite: 'It opens the trade site in your browser.',
-  improvePriceAsk: 'How much is a better piece in place of {piece} ({place})? Look for: {what}.',
+  improvePriceAsk: 'How much is a better item in place of {piece} ({place})? Look for: {what}.',
   improveAfter: 'After it',
   improveOthers: 'The others',
-  improveReading: 'Measuring your pieces',
+  improveReading: 'Measuring your items',
   improveMeasuring: 'measuring…',
-  improveNoPieces: 'Show your pieces',
+  improveNoPieces: 'Show your items',
   improveReadCopied: 'Turn Ctrl+C on',
   improveTree: 'See the tree',
   improveMore: 'More options',
@@ -68,7 +68,7 @@ export const enImprove: Record<keyof typeof ptImprove, string> = {
   improveNextTitle: 'Look for {piece}',
   improveResistances: 'Resistance to {what}',
   improveSideBySide: 'Side by side',
-  improveYours: 'Your pieces',
+  improveYours: 'Your items',
   improveSold: 'Already sold',
   improveWeakestKnown: 'The weakest of those you showed',
   improveSoFar: 'What helps most so far',
@@ -80,30 +80,30 @@ export const enImprove: Record<keyof typeof ptImprove, string> = {
     'The app no longer follows the game, and measures without the level and points from it. Done: {n} of {all}.',
   improveWhose: 'Whose build is this?',
   improveWhoseText:
-    'Say which build the character in play has, and the app measures your pieces with it.',
+    'Say which build the character in play has, and the app measures your items with it.',
   improveReadingText:
     'The app measures one at a time, and you can leave this tab. {n} of {all} done.',
   improveStillMeasuring: 'Measuring the others: {n} of {all}.',
   improveNoPiecesText:
-    'In the game, point at each piece you wear and press Ctrl+C. The app measures which ones are worth changing.',
-  improveNothing: 'Your pieces are up to date',
+    'In the game, point at each item you wear and press Ctrl+C. The app measures which ones are worth changing.',
+  improveNothing: 'Your items are up to date',
   improveNothingText:
-    'They all give what the build asks for at this stage. The next gain is in the tree.',
+    'All of them give what the build asks for at this stage. The next gain is in the tree.',
   improveNoGain: 'No change with a gain',
-  improveNoGainText: 'The app measured your pieces and found nothing that makes you better now.',
+  improveNoGainText: 'The app measured your items and found nothing that makes you better now.',
   improveNotAll: 'Not everything was measured',
   improveNotAllText: 'The app found no gain in what it measured, and the rest has no measure.',
   improveFailed: 'The app did not measure',
   improveFailedText:
-    'The engine did not answer about your pieces. This does not mean they are good.',
+    'The engine did not answer about your items. This does not mean they are good.',
   improveAgain: 'Measure again',
-  improveMissingTitle: 'Some pieces are missing',
+  improveMissingTitle: 'Some items are missing',
   improveMissingOne:
-    'The app does not know 1 piece: {places}. In the game, point at it and press Ctrl+C.',
+    'The app does not know 1 item: {places}. In the game, point at it and press Ctrl+C.',
   improveMissingFew:
-    'The app does not know {n} pieces: {places}. In the game, point at each one and press Ctrl+C.',
+    'The app does not know {n} items: {places}. In the game, point at each one and press Ctrl+C.',
   improveMissingMany:
-    'The app does not know {n} pieces. In the game, point at each one and press Ctrl+C.',
+    'The app does not know {n} items. In the game, point at each one and press Ctrl+C.',
   improveOfSet: '{place} of set {n}',
   improveOtherSet: 'The other set is missing',
   improveOtherSetText:
@@ -111,13 +111,13 @@ export const enImprove: Record<keyof typeof ptImprove, string> = {
   improveSeeSet: 'See set {n}',
   improveOtherCharacter: 'This is another character',
   improveOtherCharacterText:
-    'The pieces are of whoever is in the game, and the build on the screen is of another. The app only compares with the right build.',
+    'The items are of whoever is in the game, and the build on the screen is of another. The app only compares with the right build.',
   improveOpenBuild: 'Open their build',
-  improveBringBuild: 'Bring their build',
+  improveBringBuild: 'Import their build',
   improveWho: 'Nothing to change here',
   improveWhoText:
     'The app does not know yet whether the character in the game is the one of this build.',
-  improveNoGoal: 'The build names no pieces',
+  improveNoGoal: 'The build names no items',
   improveNoGoalText: 'Without them, the app has nothing to compare yours with.',
   improveKeep: 'Keep {piece}',
   improveNoMeasure: 'No measure for {piece}',

@@ -4,7 +4,7 @@ export const ptAttachments = {
   attachBuild: 'Build',
   attachLevel: 'nível {n}',
   attachBuilds: '{n} builds',
-  attachRemove: 'Tirar {name}',
+  attachRemove: 'Remover {name}',
   attachDrop: 'Solte para anexar à mensagem',
   attachSize: 'Grande demais: {name}. O máximo é {n} MB por arquivo.',
   attachCount: 'Dá para anexar até {n} arquivos por mensagem. Ficou de fora: {name}.',

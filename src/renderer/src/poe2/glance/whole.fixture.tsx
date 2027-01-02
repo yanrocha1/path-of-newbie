@@ -74,7 +74,7 @@ function Scene(props: {
       ? placeColumn(game, 0, seen)
       : placeWhole({ x: innerWidth * 0.8, y: innerHeight * 0.65 }, game, seen)
   const card = { ...SEARCHED_CARD, worth: range(4, 5), ...of }
-  const chose = (card.adjusted?.found ?? card.forSale)?.chose
+  const chose = card.adjusted?.found?.chose
   const given = lines ?? linesIn(language)
   return (
     <div className="poe2">

@@ -3,23 +3,25 @@ import { createPortal } from 'react-dom'
 import type { CopiedItemCard } from '../../../../shared/poe2/copied-item'
 import { SLACKS, type AdjustChoice, type Slack } from '../../../../shared/poe2/trade'
 import type { Poe2Texts, TextKey } from '../i18n/texts'
-import { Button, IconButton } from '../system/Button'
+import { Button } from '../system/Button'
 import { Choice } from '../system/Choice'
 import { Field } from '../system/Field'
+import { NameTip } from '../system/NameTip'
 import { Moment } from '../system/Rows'
 import { AdsForSale } from './AdsForSale'
-import { aboutLine, nameOfLine } from './adjust-words'
+import { aboutLine } from './adjust-words'
 import { whyNoneAtValue } from './ads-beside-value'
 import {
   choiceOf,
   nowOf,
   sayNow,
   sayWrong,
-  slacksOf,
+  slackOf,
   withSlack,
   wrongIn,
   type Row
 } from './by-lines'
+import { lineBesideNumber } from './line-without-number'
 import { sayWorth, valueToShow } from '../prices/price-words'
 
 /** Ticks each second, only until then. */
@@ -47,44 +49,23 @@ const SLACK_NAMES: Record<Slack, TextKey> = {
   10: 'adjustSlackTen',
   20: 'adjustSlackTwenty'
 }
-/** The person wrote numbers of their own. */
-const OWN_NUMBERS = -1
-
 function LineToAdjust(props: {
   row: Row
   texts: Poe2Texts
-  /** Its most and what is said of it only once the person opens it. */
+  /** In a narrow place, why it cannot be searched is said in fewer words. */
   compact: boolean
   onChange: (change: Partial<Row>) => void
 }): React.JSX.Element {
   const { row, texts, compact, onChange } = props
-  const { line, isOn, least, most } = row
-  const [isOpen, setOpen] = useState(most !== '')
-  const isWhole = !compact || isOpen
+  const { t } = texts
+  const { line, isOn } = row
   const id = useId()
-  const name = nameOfLine(line, texts)
+  const { name, own } = lineBesideNumber(line, texts)
   // The base may give the same words as a line of the item's own.
   const short = line.cannot ? 'adjustCannot' : line.isImplicit ? 'adjustOfBase' : null
-  const about =
-    isWhole && !(compact && line.cannot) ? aboutLine(line, texts) : short && texts.t(short)
-  const mostField =
-    line.value !== null && isWhole ? (
-      <Field
-        label={texts.t(compact ? 'adjustMost' : 'adjustMax', { name })}
-        labelHidden={!compact}
-        inputMode="decimal"
-        autoComplete="off"
-        value={most}
-        disabled={!isOn}
-        onChange={(event) => onChange({ most: event.target.value })}
-      />
-    ) : null
+  const about = compact ? short && t(short) : aboutLine(line, texts)
   return (
-    <li
-      data-cannot={line.cannot}
-      data-open={(compact && isOpen) || undefined}
-      data-wrong={wrongIn(row, texts) ? true : undefined}
-    >
+    <li data-cannot={line.cannot} data-wrong={wrongIn(row, texts) ? true : undefined}>
       <label>
         <input
           type="checkbox"
@@ -95,34 +76,25 @@ function LineToAdjust(props: {
         />
         <span>
           {name}
+          {own ? <span className="search-by-lines-own"> {own}</span> : null}
           {about ? <small id={id}>{about}</small> : null}
         </span>
       </label>
-      {line.value === null ? null : (
-        <>
-          <Field
-            label={texts.t('adjustMin', { name })}
-            labelHidden
-            inputMode="decimal"
-            autoComplete="off"
-            value={least}
-            disabled={!isOn}
-            onChange={(event) => onChange({ least: event.target.value })}
-          />
-          {compact ? (
-            <IconButton
-              symbol="more"
-              aria-expanded={isOpen}
-              name={texts.t('adjustOpenLine', { name })}
-              tip="left"
-              // What is asked for is never out of sight.
-              aria-disabled={(isOpen && most !== '') || undefined}
-              onClick={() => setOpen(!isOpen || most !== '')}
+      {line.value === null
+        ? null
+        : (['least', 'most'] as const).map((end) => (
+            <Field
+              key={end}
+              label={t(end === 'least' ? 'adjustMin' : 'adjustMax', { name })}
+              labelHidden
+              inputMode="decimal"
+              autoComplete="off"
+              placeholder="–"
+              value={row[end]}
+              disabled={!isOn}
+              onChange={(event) => onChange({ [end]: event.target.value, isOwn: true })}
             />
-          ) : null}
-          {mostField}
-        </>
-      )}
+          ))}
     </li>
   )
 }
@@ -144,7 +116,7 @@ export function SearchByLines(props: {
   unsought?: string | null
   /** Where the button goes; under the lines without it. Null until that place is there. */
   footIn?: Element | null
-  /** For a narrow place: of each line, its most only once it is opened. */
+  /** For a narrow place. */
   compact?: boolean
 }): React.JSX.Element {
   const {
@@ -166,10 +138,6 @@ export function SearchByLines(props: {
   // The search of the person is of what they chose, and never of the value above.
   const why = !mine && found ? whyNoneAtValue(card, found) : null
   const left = useLeft(now && 'until' in now ? (now.until ?? null) : null)
-  const [picked, setPicked] = useState<Slack | null>(null)
-  const slacks = slacksOf(rows, texts)
-  const slack = slacks.find((one) => one === picked) ?? slacks[0] ?? OWN_NUMBERS
-
   const wrong = sayWrong(rows, texts)
   const isBusy = now?.is === 'looking' || now?.is === 'queued'
   /** The app would ask nothing before then. */
@@ -213,11 +181,10 @@ export function SearchByLines(props: {
           <Choice
             label={t('adjustSlack')}
             even
-            value={slack as number}
+            value={slackOf(rows) as number}
             onChange={(next) => {
               const one = SLACKS.find((known) => known === next)
               if (one !== undefined) {
-                setPicked(one)
                 onRows(withSlack(rows, one, texts))
               }
             }}
@@ -230,12 +197,14 @@ export function SearchByLines(props: {
                   : `${texts.n(one)}%`
             }))}
           />
-          {compact ? null : (
-            <p aria-hidden="true" className="search-by-lines-heads">
-              <span>{t('adjustLeast')}</span>
-              <span>{t('adjustMost')}</span>
-            </p>
-          )}
+          <p className="search-by-lines-heads">
+            <span aria-hidden="true">{t('adjustLeast')}</span>
+            <NameTip name={t('adjustMostTip')} side="bottom">
+              <button type="button" aria-label={`${t('adjustMost')}. ${t('adjustMostTip')}`}>
+                {t('adjustMost')}
+              </button>
+            </NameTip>
+          </p>
         </header>
         <ul>
           {rows.map((row) => (

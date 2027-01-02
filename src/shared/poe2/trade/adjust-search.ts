@@ -13,8 +13,12 @@ const MOST = 1_000_000
 const isOfItself = ({ type, filters }: TradeStatGroup): boolean =>
   type === 'and' || filters.some(({ id }) => id === USES_LEFT)
 
-const isAmount = (value: unknown): value is number =>
-  typeof value === 'number' && Number.isFinite(value) && value > 0 && value <= MOST
+/** Only of a line that is below zero in the item may it be that too. */
+const isAmount = (value: unknown, isBelow: boolean): value is number =>
+  typeof value === 'number' &&
+  Number.isFinite(value) &&
+  (value > 0 || isBelow) &&
+  Math.abs(value) <= MOST
 
 /** The choice as the screen sent it, against the lines of this very item. Null when it is not of it, or asks
  *  for nothing. */
@@ -41,10 +45,11 @@ export function chosenOf(of: Adjustable, said: unknown): readonly AdjustChosen[]
         ...(min !== null && value !== null && min > value && ({ isAbove: true } as const))
       }
     })
+  const below = new Set(lines.flatMap(({ key, value }) => ((value ?? 0) < 0 ? [key] : [])))
   const isWhole = chosen.every(
-    ({ min, max }) =>
-      (min === null || isAmount(min)) &&
-      (max === undefined || (isAmount(max) && (min === null || max >= min)))
+    ({ key, min, max }) =>
+      (min === null || isAmount(min, below.has(key))) &&
+      (max === undefined || (isAmount(max, below.has(key)) && (min === null || max >= min)))
   )
   return isWhole && chosen.length === said.length && wanted.size === said.length ? chosen : null
 }
@@ -80,7 +85,11 @@ export function adjustedSearch(
   const numbers = (isOfHeader: boolean): Record<string, { min?: number; max?: number }> =>
     Object.fromEntries(
       parts.flatMap(({ line: { number, ids }, min, max }) =>
-        number && ids.length === 0 && min !== null && number.startsWith('map_') === isOfHeader
+        number &&
+        ids.length === 0 &&
+        // Without either there is nothing to ask of it.
+        (min !== null || max !== undefined) &&
+        number.startsWith('map_') === isOfHeader
           ? [[number, between(min, max)]]
           : []
       )
@@ -97,9 +106,9 @@ export function adjustedSearch(
             value: { min: 1 },
             filters: ids.map((id) => ({
               id,
-              ...(min !== null && {
+              ...((min !== null || max !== undefined) && {
                 value: isLess
-                  ? { ...(max !== undefined && { min: -max }), max: -min }
+                  ? between(max === undefined ? null : -max, min === null ? undefined : -min)
                   : between(min, max)
               })
             }))
@@ -108,7 +117,7 @@ export function adjustedSearch(
   )
   const like = parts.map(({ line, min }): LikePart => ({
     keys: keysOf(line),
-    value: min ?? 0,
+    value: Math.max(0, min ?? 0),
     worth: 1
   }))
   const has = (key: string): boolean => chosen.some((one) => one.key === key)
@@ -119,7 +128,9 @@ export function adjustedSearch(
     says.some((line) => resistanceIn(line) > 0) &&
     !has(key) &&
     !has('resistance')
-  const unsaid = lines.flatMap((line) => (line.isUnread || isLeftOut(line) ? line.says : []))
+  const unsaid = lines.flatMap((line) =>
+    (line.isUnread && !has(line.key)) || isLeftOut(line) ? line.says : []
+  )
   const inSearch = new Set(
     parts.flatMap(({ line }) => (line.isImplicit || line.number === 'resistance' ? line.says : []))
   )

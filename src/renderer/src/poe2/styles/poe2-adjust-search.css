@@ -53,9 +53,21 @@
   color: var(--poe2-muted);
   font: var(--poe2-letter-1);
 }
-.poe2 .search-by-lines-heads > span {
-  width: 5.2em;
+.poe2 .search-by-lines-heads > * {
+  width: 4.6em;
+  padding: 0;
+  color: inherit;
+  font: inherit;
   text-align: center;
+}
+/* What a most does is in its hint. */
+.poe2 .search-by-lines-heads > button {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  cursor: help;
+}
+.poe2 .search-by-lines-own {
+  color: var(--poe2-muted);
 }
 /* What is for sale, the cheapest first. */
 .poe2 .ads-for-sale {
@@ -191,6 +203,7 @@
 .poe2 .search-by-lines .po-field {
   flex: none;
   width: 4.6em;
+  font: var(--poe2-letter-1);
 }
 .poe2 .search-by-lines .po-field-box {
   padding: 0 var(--poe2-space-1);

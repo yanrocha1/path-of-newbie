@@ -25,7 +25,7 @@ export const nameOfLine = (
 
 /** What is worth knowing under the name of a line. */
 export function aboutLine(line: AdjustLine, { t }: Poe2Texts): string | null {
-  const { cannot, isUnread, number, within, isMiddle, isImplicit } = line
+  const { cannot, isUnread, number, within, isImplicit } = line
   if (number && !cannot) {
     return WITH_QUALITY.has(number)
       ? t('adjustQuality')
@@ -36,8 +36,7 @@ export function aboutLine(line: AdjustLine, { t }: Poe2Texts): string | null {
   const said = [
     isImplicit ? t('adjustOfBase') : null,
     cannot ? t(isUnread ? 'adjustUnread' : 'adjustCannot') : null,
-    within ? t('adjustWithin', { what: t(NUMBERS[within]) }) : null,
-    isMiddle ? t('adjustMiddle') : null
+    within ? t('adjustWithin', { what: t(NUMBERS[within]) }) : null
   ].filter((one) => one !== null)
   return said.length > 0 ? said.join('. ') : null
 }
@@ -76,10 +75,18 @@ function numberIn(text: string, texts: Poe2Texts): number {
   return /^\d+(?:[.,]\d+)?$/.test(plain) ? Number(plain.replace(',', '.')) : 0
 }
 
-/** As the person writes it in their language; null when it is no least to ask for. */
-export function readNumber(text: string, texts: Poe2Texts): number | null {
-  const value = numberIn(text, texts)
-  return value > 0 && value <= MOST ? value : null
+const BELOW = /^\s*[-−]/
+
+/** As the person writes it in their language; null when it is no number to ask for. `mayBeBelow`: of a line
+ *  that is below zero in the item. */
+export function readNumber(text: string, texts: Poe2Texts, mayBeBelow = false): number | null {
+  if (mayBeBelow && /^0+$/.test(text.trim())) {
+    return 0
+  }
+  const isBelow = mayBeBelow && BELOW.test(text)
+  const value = numberIn(isBelow ? text.replace(BELOW, '') : text, texts)
+  return value > 0 && value <= MOST ? (isBelow ? -value : value) : null
 }
 
-export const isTooBig = (text: string, texts: Poe2Texts): boolean => numberIn(text, texts) > MOST
+export const isTooBig = (text: string, texts: Poe2Texts): boolean =>
+  numberIn(text.replace(BELOW, ''), texts) > MOST

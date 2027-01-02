@@ -227,15 +227,37 @@ a:has(> .icon) {
 .top a:hover {
   color: var(--ember);
 }
-.top .brand {
+:is(.top, footer) .brand {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-right: auto;
   color: var(--text);
   font: 500 1.4375rem/1 var(--serif);
   letter-spacing: -0.03em;
   white-space: nowrap;
+}
+.brand {
+  --mascot: 48px;
+}
+.brand img {
+  width: var(--mascot);
+  height: var(--mascot);
+}
+.top .brand {
+  margin-right: auto;
+}
+/* Under the mouse they look around and blink, once: six frames side by side, over the still one. */
+@media (hover: hover) {
+  .moving .top .brand:is(:hover, :focus-visible)::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    width: var(--mascot);
+    height: var(--mascot);
+    background: url('images/mascot-look.webp') 0 0 / 600% 100%;
+    animation: look 920ms step-end;
+  }
 }
 .top nav {
   display: flex;
@@ -1251,6 +1273,9 @@ footer {
   border-top: 1px solid var(--line);
   font-size: 0.9375rem;
 }
+footer .brand {
+  grid-column: 1 / -1;
+}
 footer .links li {
   padding: 0 0 8px;
 }
@@ -1320,9 +1345,8 @@ footer .links li {
     gap: 8px;
     font-size: 1.1875rem;
   }
-  .brand img {
-    width: 38px;
-    height: 38px;
+  .brand {
+    --mascot: 38px;
   }
   .languages {
     padding: 0;
@@ -1982,6 +2006,27 @@ footer .links li {
 @keyframes reveal {
   from {
     color: transparent;
+  }
+}
+@keyframes look {
+  0% {
+    background-position-x: 0;
+  }
+  18.5% {
+    background-position-x: 20%;
+  }
+  33% {
+    background-position-x: 40%;
+  }
+  60% {
+    background-position-x: 60%;
+  }
+  69% {
+    background-position-x: 80%;
+  }
+  80%,
+  100% {
+    background-position-x: 100%;
   }
 }
 @keyframes puzzle {

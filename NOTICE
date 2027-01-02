@@ -98,10 +98,18 @@ to Grinding Gear Games. Section 7 says how they were made.
    Files:   site/images/app/en, site/images/app/pt
    Source:  the app's own screens in version 0.16, drawn from its code. They are not photos of a
             running game. The builds, items, prices and conversations with the AI in them are invented.
-            The game's art that shows in them is Grinding Gear Games', as in section 6.
-   Changed: cropped, made smaller and converted to WebP
+            The screens show the art of Grinding Gear Games for gems, flasks and pieces, as the app
+            shows it with internet. It was fetched once, for these pictures, from the two sites of
+            section 4: web.poecdn.com, and www.poe2wiki.net/images, whose larger copies of the same
+            art are the ones drawn. It is theirs, here without a license, as in section 6.
+   Changed: cropped, made smaller and converted to WebP. In a few screens the picture of a piece or a
+            gem was drawn smaller than in the app, or closer, and a flask takes the place of an icon
             game.webp is our own drawing of the game's screen, darkened, with the loot-* paintings in
             the stash and the bag. Only the ring being copied in it is the game's picture.
 
    Files:   site/images/bot.webp
    Source:  src/renderer/src/poe2/assets/bots/candle.webp, made smaller. Ours, MIT.
+
+   Files:   site/images/mascot.webp, site/images/mascot-look.webp, site/images/icon-*.png
+   Source:  the app's mascot and icon, made smaller. mascot-look.webp is its gesture, in six frames.
+            Ours, MIT.

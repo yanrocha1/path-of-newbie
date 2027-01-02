@@ -77,6 +77,8 @@ export type BrokenStep =
       readonly kind: 'socket'
       readonly point: number
       readonly count: number
+      /** What the best lines of a jewel would give there. */
+      readonly wishes?: readonly Poe2PieceWish[]
     }
 
 export type FreeStep =

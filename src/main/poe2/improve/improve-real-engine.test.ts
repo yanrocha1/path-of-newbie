@@ -13,8 +13,14 @@ import {
 import { openRealImprove, type RealImprove } from './improve-real.test-support'
 
 const BROKEN = ['attribute', 'spirit', 'resistance', 'empty', 'charm', 'socket']
-const stageOf = ({ kind }: ImproveStep): number =>
-  BROKEN.includes(kind) ? 0 : kind === 'piece' ? 2 : 1
+const stageOf = (step: ImproveStep): number => {
+  const { kind } = step
+  // A socket the engine has nothing to say of only closes the list.
+  if (step.kind === 'socket' && !step.wishes) {
+    return 3
+  }
+  return BROKEN.includes(kind) ? 0 : kind === 'piece' ? 2 : 1
+}
 
 // The bundled Lua runtime is Windows DLLs, so nothing outside Windows can load it.
 describe.runIf(process.platform === 'win32')('what to improve, with the real engine', () => {

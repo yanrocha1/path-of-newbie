@@ -4061,25 +4061,28 @@ end
 -- O que mudar em uma peca que a pessoa usa: a mesma peca com um mod a mais, ou melhor, e o resto como esta. Pedidos curtos,
 -- porque o Ctrl+C de um item espera o que estiver em andamento.
 do
-	local WISH_BUDGET_MS, MOST_ON_SIDE = 150, 3
+	local WISH_BUDGET_MS = 150
+	-- Uma joia rara tem dois mods de cada lado; uma peca, tres.
+	local function mostOnSide(item) return item.type == "Jewel" and 2 or 3 end
 
 	-- Quem escreveu cada linha da peca. Sem certeza, a linha conta dos dois lados e fica onde esta: nunca sobra uma vaga que nao existe.
 	local function wornAffixes(item)
 		local present, list = wornRolls(item), {}
 		local count, groups = { Prefix = 0, Suffix = 0 }, {}
+		local mods = item.type == "Jewel" and data.itemMods.Jewel or data.itemMods.Item
 		for index, modLine in ipairs(item.explicitModLines) do
 			local line = modLine.range and itemLib.applyRange(modLine.line, modLine.range, modLine.valueScalar) or modLine.line
 			if item:CheckModLineVariant(modLine) and not line:find("^[SDI]%a+: %d+") then
 				local template, sides = modTemplate(line), {}
 				local families = present[template] and likelyFamilies(item, template, present) or {}
 				for _, tiers in ipairs(families) do
-					local mod = data.itemMods.Item[tiers[1].id]
+					local mod = mods[tiers[1].id]
 					sides[mod.type], groups[mod.group] = true, true
 				end
 				for side in pairs(count) do
 					if sides[side] or #families == 0 then count[side] = count[side] + 1 end
 				end
-				local own = #families == 1 and data.itemMods.Item[families[1][1].id]
+				local own = #families == 1 and mods[families[1][1].id]
 				if own and #own == 1 and not modLine.extra then
 					list[#list + 1] = { index = index, line = line, value = present[template], side = own.type, key = own.type .. "|" .. own.group }
 				end
@@ -4102,6 +4105,7 @@ do
 	local function wishesFor(worn, level)
 		local list, affixes = {}, affixesFor(worn, level, {})
 		local own, count, groups = wornAffixes(worn)
+		local most = mostOnSide(worn)
 		for _, one in ipairs(own) do list[#list + 1] = { gone = one, lines = {} } end
 		for _, affix in ipairs(affixes) do
 			local side, mine = affix.mod.type, nil
@@ -4114,7 +4118,7 @@ do
 					wish.gone, wish.better = mine, true
 					list[#list + 1] = wish
 				end
-			elseif not groups[affix.group] and count[side] < MOST_ON_SIDE then
+			elseif not groups[affix.group] and count[side] < most then
 				list[#list + 1] = wish
 			elseif not groups[affix.group] then
 				for _, one in ipairs(own) do
@@ -4122,7 +4126,7 @@ do
 				end
 			end
 		end
-		return list, { prefix = math.max(0, MOST_ON_SIDE - count.Prefix), suffix = math.max(0, MOST_ON_SIDE - count.Suffix) }
+		return list, { prefix = math.max(0, most - count.Prefix), suffix = math.max(0, most - count.Suffix) }
 	end
 
 	-- So os mods que podem dar isto, e as provas do que se perde em cada linha.
@@ -4146,7 +4150,14 @@ do
 			local slotName = assert(opts.slot, "slot obrigatorio")
 			local slot = build.itemsTab.slots[slotName]
 			local worn = slot and slotInUse(build, slotName) and build.itemsTab.items[slot.selItemId]
-			if not worn or not worn.base or not isValueInArray(PIECE_SLOTS, slotName) then return { ok = true, supported = false } end
+			local isJewel = slotName:find("^Jewel %d+$") ~= nil
+			-- Num encaixe comum e vazio, o que vale e o que uma joia qualquer daria ali.
+			if isJewel and not worn and slot and slotInUse(build, slotName) and build.spec.nodes[tonumber(slotName:match("%d+$"))].type == "Socket" then
+				worn = bareJewel("Diamond")
+			end
+			if not worn or not worn.base or not isJewel and not isValueInArray(PIECE_SLOTS, slotName) or isJewel and (changesTree(worn) or opensTree(worn)) then
+				return { ok = true, supported = false }
+			end
 			if worn.rarity == "UNIQUE" or worn.rarity == "RELIC" then return { ok = true, supported = true, unique = true } end
 			local startedAt, level = GetTime(), math.min(build.characterLevel or 1, tonumber(opts.level) or 100)
 			-- A peca que ja esta no lugar nao e recusada por pedir mais nivel: a da build vem antes de a pessoa chegar la. Os mods seguem o nivel dela.

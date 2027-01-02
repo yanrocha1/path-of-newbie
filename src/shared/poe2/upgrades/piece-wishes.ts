@@ -3,6 +3,8 @@ import type { Poe2PieceWish, Poe2PieceWishes, Poe2WishGain } from '../engine/pie
 import type { DamageSkill } from '../engine/shown-numbers'
 import type { Poe2MeasuredChange, Poe2UpgradeMends } from '../engine/upgrade-values'
 import { losesNothing, worthOf } from './gain'
+import { lineRoles, type WithoutLine } from './line-roles'
+import { changeIn, PLAIN, resistanceGain, RESISTS, WORTH_LOOKING, worthGain } from './wish-gain'
 
 type Numbers = Readonly<Record<string, number>>
 
@@ -27,16 +29,11 @@ export type WishesTried = {
   /** Lines whose loss PoB2 shows in some number. */
   readonly seen: readonly string[]
   readonly tried: readonly WishTried[]
+  /** The same piece without each of its lines. */
+  readonly without?: readonly WithoutLine[]
 }
 
 export const MOST_WISHES = 3
-const WORTH_LOOKING = 0.01
-const RESISTS = { fire: 'FireResist', cold: 'ColdResist', lightning: 'LightningResist' } as const
-const ELEMENTS = ['fire', 'cold', 'lightning'] as const
-type Element = (typeof ELEMENTS)[number]
-
-/** What it does is all known, even when it does nothing today because the limit was reached. */
-const PLAIN = /^\+[\d.]+% to (?:Fire|Cold|Lightning|all Elemental) Resistances?$/
 
 const WHAT_BROKE = ['spirit', 'str', 'dex', 'int'] as const
 
@@ -51,57 +48,6 @@ type Wish = {
   /** Between two of the same size: the deepest hole, then what it is worth besides. */
   readonly tie: number
   readonly gain: Poe2WishGain
-}
-
-const changeIn = (
-  { before }: Pick<WishesTried, 'before'>,
-  { after }: WishTried,
-  name: string
-): number => (after[name] ?? before[name] ?? 0) - (before[name] ?? 0)
-
-/** The elements that rise the most, together when they rise by the same. */
-function resistanceGain(
-  all: WishesTried,
-  one: WishTried,
-  elements: readonly Element[]
-): Extract<Poe2WishGain, { is: 'number' }> | null {
-  const rises = elements.map((element) => changeIn(all, one, `=${RESISTS[element]}`))
-  const by = Math.max(0, ...rises)
-  return by >= 1
-    ? {
-        is: 'number',
-        what: elements.filter((_, at) => rises[at] === by),
-        minion: false,
-        by,
-        short: null
-      }
-    : null
-}
-
-/** One number the person knows; the whole toughness only when no other says it. */
-function worthGain(all: WishesTried, one: WishTried): Poe2WishGain {
-  const { minion, skill } = all
-  const damage = worthOf(one.gain, 'damage', minion)
-  if (damage >= worthOf(one.gain, 'toughness', minion)) {
-    const by = (minion ? one.gain.hits : one.gain.damage) ?? 0
-    return { is: 'share', what: 'damage', minion, by, ...(skill !== undefined && { skill }) }
-  }
-  for (const [name, what] of [
-    ['=Life', 'life'],
-    ['=EnergyShield', 'shield']
-  ] as const) {
-    const by = changeIn(all, one, name)
-    if (by >= 1) {
-      return { is: 'number', what: [what], minion: false, by, short: null }
-    }
-  }
-  const chaos = changeIn(all, one, '=ChaosResist')
-  return (
-    resistanceGain(all, one, ELEMENTS) ??
-    (chaos >= 1
-      ? { is: 'number', what: ['chaos'], minion: false, by: chaos, short: null }
-      : { is: 'share', what: 'effectiveLife', minion: false, by: one.gain.toughness ?? 0 })
-  )
 }
 
 function wishOf(
@@ -179,8 +125,17 @@ export function pieceWishes(
     } else {
       taken.add(gone)
     }
-    chosen.push({ lines, instead: gone, better, gain })
+    const { damage, hits, toughness } = from.gain
+    const both = { damage: (all.minion ? hits : damage) ?? 0, defence: toughness ?? 0 }
+    chosen.push({ lines, instead: gone, better, gain, both })
   }
   const status = chosen.length > 0 ? 'wishes' : helpful.length > 0 ? 'costs' : 'good'
-  return { status, wishes: chosen }
+  return {
+    status,
+    wishes: chosen,
+    ...(all.without && {
+      lines: lineRoles(all, all.without, chosen),
+      free: all.room.prefix + all.room.suffix
+    })
+  }
 }

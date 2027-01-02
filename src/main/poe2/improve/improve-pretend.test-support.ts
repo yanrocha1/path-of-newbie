@@ -113,6 +113,7 @@ export function pretendImproveEngine(read: () => PretendCharacter): ImproveEngin
         spare: async () => 0,
         held: async () => null,
         places: Object.keys(CATEGORY),
+        apart: [],
         bare: [],
         unknown: [],
         canCopy: true,
@@ -126,6 +127,7 @@ export function pretendImproveEngine(read: () => PretendCharacter): ImproveEngin
               } as never),
         asks: async () => calculated(more.asks as Poe2BuildAsks),
         stats: async () => calculated(statsOf(damage)),
+        otherStats: async () => calculated(statsOf(damage)),
         wishes: async (slot, shortOf) => {
           const all = (wishes[slot] ?? []).filter(
             ({ gain }) => !shortOf || (gain.is === 'mend' && gain.what === shortOf.what)

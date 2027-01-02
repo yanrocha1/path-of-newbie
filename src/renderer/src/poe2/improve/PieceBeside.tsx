@@ -1,11 +1,12 @@
-import { socketOf } from '../../../../shared/poe2/live'
-import type { ImproveBuy } from '../../../../shared/poe2/improve'
+import { isOwnSlot, socketOf, type OwnSlot } from '../../../../shared/poe2/live'
 import type { Poe2LineRole, Poe2PieceWish } from '../../../../shared/poe2/engine'
+import type { TradeQuery } from '../../../../shared/poe2/trade/trade-link'
 import { openTrade } from '../browser/open-trade'
 import { goToChecked } from '../check-up/go-to-checked'
 import { useText } from '../i18n/use-text'
 import type { TextKey } from '../i18n/texts'
 import { Icon, type IconName } from '../shell/Icon'
+import { sayBare } from '../live/own-pieces-store'
 import { lookLines } from '../shopping/improve-words'
 import { linesOf } from '../shopping/piece-look'
 import { Button } from '../system/Button'
@@ -48,7 +49,10 @@ function Today({ cell, known }: { cell: WornCell; known: Known }): React.JSX.Ele
                 <small>
                   {icon ? <Icon name={icon} inherit size={14} /> : null}
                   {t(word)}
-                  {role?.is === 'holds' && role.gives ? `: ${givesWords(role.gives, known)}` : null}
+                  {role?.is === 'holds' && role.asked ? `: ${t('wornLineAsked')}` : null}
+                  {role?.is === 'holds' && role.gives
+                    ? `: +${givesWords(role.gives, known)}`
+                    : null}
                 </small>
               ) : null}
             </li>
@@ -105,7 +109,12 @@ function ToSeek(props: {
               <tr key={at}>
                 <th scope="row">
                   {look ? `${look.name}: ${look.wanted}` : words.lines(wish.lines).join(' ')}
-                  {isMend ? <small>{givesWords(wish.gain, known)}</small> : null}
+                  {isMend ? (
+                    <small>
+                      {wish.gain.is === 'number' ? '+' : null}
+                      {givesWords(wish.gain, known)}
+                    </small>
+                  ) : null}
                 </th>
                 {wish.both && hasBoth ? (
                   <>
@@ -127,19 +136,29 @@ function ToSeek(props: {
   )
 }
 
+function IsBare({ slot }: { slot: OwnSlot }): React.JSX.Element {
+  const { t } = useText()
+  return (
+    <div className="wn-acts">
+      <Button onClick={() => void sayBare([slot])}>{t('foundIsBare')}</Button>
+    </div>
+  )
+}
+
 /** The chosen place: its piece as it is today, and what to look for in another. */
 export function PieceBeside(props: {
   cell: WornCell | null
   /** What the step asks for, which may be less than all the piece could have. */
-  buy: ImproveBuy | null
+  wishes?: readonly Poe2PieceWish[]
+  search?: TradeQuery
   known: Known
   /** The title is already of this piece. */
   isStep: boolean
 }): React.JSX.Element {
-  const { cell, buy, known, isStep } = props
+  const { cell, known, isStep } = props
   const { t } = useText()
-  const wishes = buy?.wishes ?? cell?.report?.wishes ?? []
-  const search = buy?.search ?? cell?.report?.search ?? null
+  const wishes = props.wishes ?? cell?.report?.wishes ?? []
+  const search = props.search ?? cell?.report?.search ?? null
   const socket = cell ? socketOf(cell.slot) : null
   return (
     <>
@@ -155,11 +174,15 @@ export function PieceBeside(props: {
               {cell.why.is === 'ask' ? t('wornNotYet') : t(VERDICT[cell.verdict].word)}
             </b>
             <p>{whyWords(cell.why, known)}</p>
+            {cell.report && cell.slot.endsWith('Swap') && !cell.report.idle ? (
+              <p>{t('wornSecondSet')}</p>
+            ) : null}
           </div>
         </div>
       ) : null}
       {cell && cell.item.name !== null ? <Today cell={cell} known={known} /> : null}
       <ToSeek cell={cell} wishes={wishes} known={known} />
+      {cell?.verdict === 'unseen' && isOwnSlot(cell.slot) ? <IsBare slot={cell.slot} /> : null}
       {search ? (
         <div className="wn-acts">
           <Button kind="main" onClick={() => void openTrade(search)}>

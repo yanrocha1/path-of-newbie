@@ -18,15 +18,9 @@ import { Button } from '../system/Button'
 import { Leather } from '../system/Leather'
 import { PicturePlace } from '../system/PicturePlace'
 import { ScreenTitle } from '../system/ScreenTitle'
+import { cardLines, withoutResistances } from './card-lines'
 import { CopyPieces } from './CopyPieces'
-import {
-  aboutWords,
-  cardLines,
-  stepWords,
-  withoutResistances,
-  type Known,
-  type StepWords
-} from './found-words'
+import { aboutWords, stepWords, type Known, type StepWords } from './found-words'
 import { useKnown } from './use-known'
 import { PieceBeside } from './PieceBeside'
 import { StepPath } from './StepPath'
@@ -211,8 +205,11 @@ export function FoundSteps(props: {
     0,
     steps.findIndex(({ done }) => !done)
   )
-  const first = steps.find((step) => !step.done && 'buy' in step)
-  const cells = useWornCells(state, known.of, next !== -1 && first ? slotOf(first) : null)
+  const firstBuy = steps.find((step) => !step.done && 'buy' in step)
+  const cells = useWornCells(state, known.of, (slot) => {
+    const one = steps.find((step) => 'buy' in step && step.buy.slot === slot && !step.done)
+    return one && 'buy' in one ? { isFirst: one === firstBuy, wishes: one.buy.wishes } : null
+  })
   const old = 'levelNow' in state ? oldWords(state, known.texts) : null
   const notes = [
     isWorking
@@ -233,8 +230,10 @@ export function FoundSteps(props: {
 
   const words = (one: ImproveStep): StepWords => stepWords(one, known, known.of, about ?? {})
   const said = (one: ImproveStep): string => {
-    const [wish] = 'buy' in one ? one.buy.wishes : []
-    return wish && one.kind === 'piece' ? givesWords(wish.gain, known) : words(one).short
+    const [wish] = 'buy' in one ? one.buy.wishes : one.kind === 'socket' ? (one.wishes ?? []) : []
+    return wish && (one.kind === 'piece' || one.kind === 'socket')
+      ? givesWords(wish.gain, known)
+      : words(one).short
   }
   const toCopy = cells.flatMap((one) =>
     one.verdict === 'unseen' && isOwnSlot(one.slot) && !/Swap|Flask|Charm/.test(one.slot)
@@ -244,6 +243,8 @@ export function FoundSteps(props: {
   const isFirstUse =
     known.of === 'person' &&
     picked === null &&
+    state.status !== 'failed' &&
+    !(state.status === 'changed' && state.knowsPieces) &&
     cells.every((one) => one.item.name === null || !isOwnSlot(one.slot)) &&
     toCopy.length > 0
   const none =
@@ -268,9 +269,11 @@ export function FoundSteps(props: {
       : -1
   const looks = isWorking ? (
     <Button onClick={() => void stopImproving()}>{t('foundStop')}</Button>
-  ) : state.status === 'none' ? null : (
+  ) : state.status !== 'none' ? (
     <Button onClick={findImprovements}>{t('foundAgain')}</Button>
-  )
+  ) : isFirstUse || cell ? (
+    <Button onClick={findImprovements}>{t('foundLook')}</Button>
+  ) : null
   return (
     <div className="im wn">
       <PicturePlace side="all">
@@ -328,10 +331,17 @@ export function FoundSteps(props: {
               ) : null}
             </header>
           )}
-          {isFirstUse ? null : cell ? (
+          {isFirstUse ? null : cell || step?.kind === 'socket' ? (
             <PieceBeside
               cell={cell}
-              buy={step && 'buy' in step ? step.buy : null}
+              wishes={
+                step && 'buy' in step
+                  ? step.buy.wishes
+                  : step?.kind === 'socket'
+                    ? step.wishes
+                    : undefined
+              }
+              search={step && 'buy' in step ? step.buy.search : undefined}
               known={known}
               isStep={step !== undefined}
             />

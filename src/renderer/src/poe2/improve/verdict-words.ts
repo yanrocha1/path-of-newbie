@@ -47,6 +47,7 @@ export function whyWords(why: VerdictWhy, known: Known): string {
 const PLAIN = {
   costs: 'wornCosts',
   full: 'wornFull',
+  asked: 'wornAsked',
   unique: 'wornUnique',
   bare: 'wornBare',
   copy: 'wornCopy',

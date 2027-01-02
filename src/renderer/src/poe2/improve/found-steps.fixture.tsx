@@ -271,7 +271,20 @@ export const campaign = scene(
     [
       { kind: 'empty', slot: 'Belt', buy: buy('Belt') },
       { kind: 'charm', count: 1, buy: buy('Charm 1') },
-      { kind: 'socket', point: 48401, count: 2 },
+      {
+        kind: 'socket',
+        point: 48401,
+        count: 2,
+        wishes: [
+          {
+            lines: ['14% increased Chaos Damage'],
+            instead: null,
+            better: false,
+            gain: { is: 'share', what: 'damage', minion: false, by: 0.034 },
+            both: { damage: 0.034, defence: 0 }
+          }
+        ]
+      },
       { kind: 'point', point: 48401, to: null }
     ],
     { unsure: ['resistance', 'spirit'] }
@@ -347,13 +360,15 @@ export const allRight = scene(ready([]))
 export const allRightEnglish = scene(ready([]), { language: 'en' })
 export const nothingFound = scene(ready([], { unsure: ['attribute'], unknownDamage: 'zero' }))
 export const stopped = scene(ready([RESISTANCE], {}, true))
-export const looking = scene({
+const LOOKING: ImproveState = {
   status: 'working',
   stage: 'broken',
   since: 0,
   steps: [],
   about: null
-})
+}
+export const looking = scene(LOOKING)
+export const lookingEnglish = scene(LOOKING, { language: 'en' })
 export const firstReady = scene({
   status: 'working',
   stage: 'free',

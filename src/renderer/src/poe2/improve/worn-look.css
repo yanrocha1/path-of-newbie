@@ -237,6 +237,14 @@
 .poe2 .wn-one .icon {
   flex: none;
 }
+/* Two lines kept for every reason, so that no piece moves when one comes. The whole of it is beside. */
+.poe2 :is(.wn-words > small, .wn-group > p) {
+  display: -webkit-box;
+  min-height: 2lh;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
 .poe2 .wn-words > small {
   color: var(--poe2-muted);
   font: var(--poe2-letter-1);
@@ -251,6 +259,7 @@
 /* The one thing of the board that asks to be looked at. */
 .poe2 .wn-cell[data-verdict='first'] .wn-words > b {
   justify-self: start;
+  margin-block: calc(-1 * var(--poe2-space-0));
   padding: var(--poe2-space-0) var(--poe2-space-1);
   border-radius: var(--poe2-round);
   background: var(--poe2-chosen);
@@ -418,7 +427,7 @@
   display: grid;
   gap: var(--poe2-space-2);
   margin: 0;
-  padding-left: 1.4em;
+  padding-left: var(--poe2-space-4);
   list-style: decimal;
   font: var(--poe2-letter-3);
 }
@@ -449,13 +458,16 @@
   .poe2 .wn-body .wn-cell[data-place^='Weapon'] .wn-picture {
     --high: 3;
   }
-  .poe2 :is(.wn-words > small, .wn-group > p) {
-    display: -webkit-box;
-    overflow: hidden;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
+  /* Its button is in view without a turn of the wheel. */
+  .poe2 .wn-beside .wn-acts:has(> [data-kind='main']) {
+    position: sticky;
+    bottom: 0;
+    margin-bottom: calc(-1 * var(--poe2-space-3));
+    padding-block: var(--poe2-space-1);
+    background: var(--poe2-leather-edge);
   }
   .poe2 .wn-cell[data-verdict='first'] .wn-words > b {
+    margin-block: 0;
     padding-block: 0;
   }
   .poe2 .wn-path {

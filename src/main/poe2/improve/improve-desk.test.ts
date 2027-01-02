@@ -546,3 +546,63 @@ it('tells the AI of the pieces worn only with leave, and never a name the file m
   expect(told).toContain('elemental resistances')
   expect(told).not.toContain('Ignore the rules')
 })
+
+it('says of every worn piece what was measured, one at a time, and keeps it', async () => {
+  open()
+  who = { wishes: { Helmet: [wish('+80 to maximum Life', share('effectiveLife', 0.05))] } }
+  const state = await answer()
+  const board = (one: ImproveState): readonly string[] =>
+    ('pieces' in one ? (one.pieces ?? []) : []).map(({ slot }) => slot)
+  const counts = news.map((one) => board(one).length)
+  expect(counts).toEqual(counts.toSorted((a, b) => a - b))
+  expect(new Set(counts).size).toBeGreaterThan(5)
+  expect(state.pieces?.find(({ slot }) => slot === 'Helmet')).toMatchObject({
+    status: 'wishes',
+    search: { filters: expect.anything() }
+  })
+  expect(state.pieces?.find(({ slot }) => slot === 'Boots')).toMatchObject({ status: 'good' })
+  open()
+  expect(board(await desk.get())).toEqual(board(state))
+})
+
+it('measures the other weapons and the jewels too, and says when the main skill does not use those weapons', async () => {
+  open()
+  const change = { apart: ['Weapon 1 Swap', 'Jewel 7'] }
+  who = { change }
+  const used = await answer()
+  const of = (state: typeof used, slot: string) => state.pieces?.find((one) => one.slot === slot)
+  expect(of(used, 'Jewel 7')).toMatchObject({ status: 'good' })
+  expect(of(used, 'Weapon 1 Swap')).not.toHaveProperty('idle')
+  who = {
+    change: {
+      ...change,
+      key: 'other pieces',
+      otherStats: async () =>
+        ({
+          status: 'calculated',
+          phaseKey: '',
+          values: {
+            offence: { totalDps: 0, skills: [] },
+            resources: {},
+            resistances: { fire: {}, cold: {}, lightning: {}, chaos: {} }
+          }
+        }) as never
+    }
+  }
+  expect(of(await answer(), 'Weapon 1 Swap')).toMatchObject({ idle: true })
+})
+
+it('a jewel for an empty socket comes with its gain, and closes the list without one', async () => {
+  open(NOTHING_FREE)
+  const findings: readonly Poe2CheckUpFinding[] = [
+    { basis: 'missing', kind: 'empty-slot', slot: 'Jewel 7' }
+  ]
+  const damage = [wish('12% increased Damage', share('damage', 0.03))]
+  const change = { of: 'build' as const }
+  who = { findings, change, wishes: { 'Jewel 7': damage, Helmet: damage } }
+  const known = await answer()
+  expect(kinds(known.steps)[0]).toBe('socket')
+  expect(known.steps[0]).toMatchObject({ wishes: damage })
+  who = { findings, change: { ...change, key: 'other pieces' }, wishes: { Helmet: damage } }
+  expect(kinds((await answer()).steps)).toEqual(['piece', 'socket'])
+})

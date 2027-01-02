@@ -59,7 +59,12 @@ function Cell(props: Choosing & { cell: WornCell; brief?: boolean }): React.JSX.
       data-verdict={isTaken ? undefined : verdict}
       data-empty={item.name === null || undefined}
       aria-pressed={chosen === slot}
-      aria-label={[item.slotName, item.name, isTaken ? null : said, reason]
+      aria-label={[
+        set === 2 ? `${item.slotName}, ${t('wornSet', { n: 2 })}` : item.slotName,
+        item.name,
+        isTaken ? null : said,
+        reason
+      ]
         .filter(Boolean)
         .join('. ')}
       title={brief ? `${item.slotName}: ${said}. ${reason}` : undefined}
@@ -97,7 +102,8 @@ function Group(
     title: string
     cells: readonly WornCell[]
     none: string
-    /** In the place of what would be said of each. */ notice?: string | null
+    /** In the place of what would be said of each. */
+    notice?: string | null
   }
 ) {
   const { title, cells, none, known, notice } = props

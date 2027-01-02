@@ -54,6 +54,13 @@ export async function findPieceWishes(
       seen: results.flatMap(({ key, gone, after }) =>
         key === undefined && Object.keys(amounts(after)).length > 0 ? [String(gone)] : []
       ),
+      ...(shortOf === null && {
+        without: results.flatMap((result) =>
+          result.key === undefined && typeof result.gone === 'string'
+            ? [{ ...normalizeChange(result), line: result.gone, after: amounts(result.after) }]
+            : []
+        )
+      }),
       tried: results.flatMap((result): WishTried[] =>
         typeof result.key === 'string'
           ? [

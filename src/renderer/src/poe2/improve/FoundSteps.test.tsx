@@ -1,13 +1,20 @@
 // @vitest-environment happy-dom
+import { readFileSync } from 'node:fs'
 import { cleanup, render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { ImproveState } from '../../../../shared/poe2/improve'
+import { MOST_IMPROVE_STEPS, type ImproveState } from '../../../../shared/poe2/improve'
+import { NO_PIECES } from '../../../../shared/poe2/live'
 import { useCopiedItem } from '../copied-item/copied-item-store'
 import { updatePreferences } from '../preferences/preferences-store'
+import { useOwnPieces } from '../live/own-pieces-store'
 import { FoundSteps } from './FoundSteps'
 import { isImproveOpen } from './improve-store'
+import { REPORTS, SOCKETS, WORN_PIECES } from './worn-board.fixture-data'
+import { useLive } from '../live/live-store'
 
 vi.mock('../atlas/ask-ai', () => ({ useAiCanAnswer: () => false }))
+
+const TREE = JSON.parse(readFileSync('resources/poe2-trees/1_0.json', 'utf8'))
 
 const READY: ImproveState & { status: 'ready' } = {
   status: 'ready',
@@ -30,8 +37,10 @@ beforeEach(() => {
   window.api = {
     fs: { writeFile: async () => {} },
     app: {},
-    poe2Engine: { getTreeData: async () => null }
+    poe2Engine: { getTreeData: async () => TREE }
   } as never
+  useCopiedItem.setState({ state: { on: true } as never })
+  useOwnPieces.setState({ pieces: NO_PIECES })
   updatePreferences({ language: 'pt', setupDone: true, character: 'build' })
 })
 
@@ -62,11 +71,12 @@ describe('the pieces the app does not know', () => {
     render(<FoundSteps state={{ ...READY, about, steps }} menu={null} />)
   }
 
-  it('names them, and what the person wears nowhere is said to be empty', () => {
+  it('names them, and what the person wears nowhere is said to be empty', async () => {
     const sayBare = vi.fn(async () => ({}))
     window.api.poe2Live = { sayBare } as never
     show(true)
-    screen.getByText('Botas')
+    screen.getByRole('button', { name: /^1 Copie/ }).click()
+    await screen.findByText('O que falta copiar')
     expect(screen.queryByRole('button', { name: 'Ligar' })).toBeNull()
     screen.getByRole('button', { name: 'Está vazio: Botas' }).click()
     screen.getByRole('button', { name: 'O resto está vazio' }).click()
@@ -92,5 +102,56 @@ describe('the pieces the app does not know', () => {
     screen.getByRole('button', { name: 'Ligar' }).click()
     await vi.waitFor(() => expect(screen.queryByRole('button', { name: 'Ligar' })).toBeNull())
     expect(setOn).toHaveBeenCalledWith(true)
+  })
+})
+
+describe('the whole equipment', () => {
+  const placesOf = (): readonly (string | undefined)[] =>
+    screen
+      .getAllByRole('button')
+      .filter((one) => one.classList.contains('wn-cell'))
+      .map((one) => one.dataset.place)
+  const LOOKING: ImproveState = {
+    status: 'working',
+    stage: 'broken',
+    since: 0,
+    steps: [],
+    about: null
+  }
+
+  it('is all there from the start, and every step has its place before it comes', () => {
+    useOwnPieces.setState({ pieces: WORN_PIECES })
+    const { rerender } = render(<FoundSteps state={LOOKING} menu={null} />)
+    const before = placesOf()
+    const rows = (): number => screen.getByRole('list', { name: /Os passos/ }).children.length
+    expect(before).toEqual(expect.arrayContaining(['Weapon 1', 'Weapon 1 Swap', 'Belt', 'Charm 3']))
+    expect(rows()).toBe(MOST_IMPROVE_STEPS)
+    rerender(<FoundSteps state={{ ...LOOKING, steps: READY.steps, pieces: REPORTS }} menu={null} />)
+    expect(placesOf()).toEqual(before)
+    expect(rows()).toBe(MOST_IMPROVE_STEPS)
+  })
+
+  it('tells the two sets of weapons apart by name', () => {
+    render(<FoundSteps state={READY} menu={null} />)
+    expect(screen.getAllByRole('button', { name: /^Arma\./ })).toHaveLength(1)
+    screen.getByRole('button', { name: /^Arma, Conjunto 2\./ })
+  })
+
+  it('jewels it was never told of are one notice, and no step', async () => {
+    useLive.setState({
+      state: { character: { name: 'Nobody', taken: SOCKETS } } as never
+    })
+    render(<FoundSteps state={{ ...READY, steps: [] }} menu={null} />)
+    expect(await screen.findAllByText(/não sabe quais joias você usa/)).toHaveLength(1)
+    expect(screen.getByRole('list', { name: /Os passos/ }).textContent).not.toMatch(/joia/i)
+  })
+
+  it('who copied nothing reads what to do, and not what is wrong with them', () => {
+    const { rerender } = render(<FoundSteps state={{ status: 'none' }} menu={null} />)
+    screen.getByRole('heading', { name: 'Mostre as suas peças' })
+    screen.getByText(/aperte Ctrl\+C duas vezes/)
+    // A search that did not work still says why.
+    rerender(<FoundSteps state={{ status: 'failed', reason: 'engine-error' }} menu={null} />)
+    expect(screen.queryByRole('heading', { name: 'Mostre as suas peças' })).toBeNull()
   })
 })

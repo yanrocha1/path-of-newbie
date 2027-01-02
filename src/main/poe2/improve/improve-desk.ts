@@ -109,6 +109,7 @@ export class ImproveDesk {
       ? {
           status: 'ready',
           stopped: kept.stopped,
+          ...(kept.board && { pieces: kept.board }),
           about: kept.about,
           ...ofLevel(
             stillToCopy(kept.steps, subject).map((step) =>
@@ -240,7 +241,8 @@ export class ImproveDesk {
             plan,
             stopped,
             steps: so.steps,
-            about: so.about
+            about: so.about,
+            ...(so.pieces && { board: so.pieces })
           }
         : null
     if (kept) {
@@ -281,6 +283,7 @@ const working = ({ stage, since, so, whose, levelNow, toCopy }: Run): ImproveSta
   stage,
   since,
   about: so.whole === 0 ? null : so.about,
+  ...(so.pieces && { pieces: so.pieces }),
   ...ofLevel(stillToCopy(so.steps.slice(0, so.whole), toCopy), whose?.saidLevel ?? null, levelNow)
 })
 

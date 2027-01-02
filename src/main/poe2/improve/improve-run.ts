@@ -2,7 +2,6 @@ import { uncountedRewards } from '../../../shared/poe2/build/campaign-rewards'
 import type {
   Poe2CalculatedStats,
   Poe2CheckUp,
-  Poe2ItemModValues,
   Poe2PhaseReading,
   Poe2PieceWishes,
   Poe2PlanGem,
@@ -15,7 +14,8 @@ import {
   type FreeStep,
   type ImproveAbout,
   type ImproveStage,
-  type ImproveStep
+  type ImproveStep,
+  type PieceReport
 } from '../../../shared/poe2/improve'
 import { brokenSteps } from '../../../shared/poe2/improve/broken-steps'
 import {
@@ -30,6 +30,7 @@ import type { PlanGoal, PlanState } from '../../../shared/poe2/plan'
 import { losesNothing, worthOf } from '../../../shared/poe2/upgrades'
 import type { PlanByTheApp } from '../plan/plan-desk'
 import type { ImproveEngine, ImproveSubject } from './improve-engine'
+import { pieceBoard } from './piece-board'
 import { withoutTurnedOff } from './turned-off'
 
 /** The engine says nothing of this build. */
@@ -42,6 +43,7 @@ export class NotMeasured extends Error {
 export type ImproveSteps = {
   readonly steps: readonly ImproveStep[]
   readonly about: ImproveAbout | null
+  readonly pieces?: readonly PieceReport[]
   /** Where to find what is missing is still to be measured from this one on. */
   readonly whole?: number
 }
@@ -70,6 +72,7 @@ type Need = Extract<BrokenStep, { kind: 'attribute' | 'spirit' | 'resistance' }>
  *  one is told as soon as it is known, and one already told never changes place. */
 export async function findImprovements(parts: ImproveRunParts): Promise<{
   readonly steps: readonly ImproveStep[]
+  readonly pieces: readonly PieceReport[]
   readonly about: ImproveAbout
 }> {
   const { engine, subject, signal, plan, tell } = parts
@@ -88,20 +91,8 @@ export async function findImprovements(parts: ImproveRunParts): Promise<{
     }
     return answer.values
   }
-  const wishes = new Map<string, Poe2PieceWishes>()
-  const wishesOf = async (slot: string): Promise<void> => {
-    if (!wishes.has(slot)) {
-      const found = await valued(subject.wishes(slot, null, signal))
-      wishes.set(slot, found ?? { status: 'not-measured', wishes: [] })
-    }
-  }
-  const values = new Map<string, Poe2ItemModValues | null>()
-  const valuesOf = async (slot: string): Promise<Poe2ItemModValues | null> => {
-    if (!values.has(slot)) {
-      values.set(slot, await valued(subject.values(slot, signal)))
-    }
-    return values.get(slot) ?? null
-  }
+  const board = pieceBoard(subject, valued, signal)
+  const { wishes, wishesOf, valuesOf } = board
 
   tell('broken', { steps, about: null })
   const checked = await subject.checkUp(signal)
@@ -163,9 +154,16 @@ export async function findImprovements(parts: ImproveRunParts): Promise<{
   }
   const told = (stage: ImproveStage): void => {
     const whole = steps.findIndex((step) => unmeasured.has(step))
-    tell(stage, { steps, about: about(), ...(whole !== -1 && { whole }) })
+    tell(stage, {
+      steps,
+      about: about(),
+      pieces: board.pieces(),
+      ...(whole !== -1 && { whole })
+    })
   }
-  steps = broken.slice(0, MOST_IMPROVE_STEPS)
+  // What a jewel would give is asked first; with no answer the step only closes the list.
+  const socket = broken.find((step) => step.kind === 'socket')
+  steps = broken.filter((step) => step !== socket).slice(0, MOST_IMPROVE_STEPS)
   steps.filter(isNeed).forEach((step) => unmeasured.add(step))
   const room = (): number => MOST_IMPROVE_STEPS - steps.length
   if (room() > 0 && subject.point?.next) {
@@ -193,6 +191,19 @@ export async function findImprovements(parts: ImproveRunParts): Promise<{
     }
   }
 
+  let unknownSocket: ImproveStep | null = null
+  if (socket && room() > 0) {
+    const slot = `Jewel ${socket.point}`
+    await wishesOf(slot)
+    const found = wishes.get(slot)?.wishes ?? []
+    if (found.length > 0) {
+      steps = [...steps, { ...socket, wishes: found }]
+      told('broken')
+    } else {
+      unknownSocket = socket
+    }
+  }
+
   if (room() > 0) {
     told('free')
     if (room() > 0 && !isFarBelow(await subject.stepsFrom())) {
@@ -200,12 +211,14 @@ export async function findImprovements(parts: ImproveRunParts): Promise<{
     }
   }
 
-  if (room() > 0 && !withoutPieces) {
+  if (!withoutPieces) {
     told('pieces')
     for (const slot of theirs) {
       await wishesOf(slot)
+      told('pieces')
     }
-    const order = pieceOrder(wishes, { today: own, knowsDamage, broken: steps.filter(isBroken) })
+    const ofBody = new Map([...wishes].filter(([slot]) => theirs.includes(slot)))
+    const order = pieceOrder(ofBody, { today: own, knowsDamage, broken: steps.filter(isBroken) })
     for (const { slot, wishes: ofSlot } of order) {
       if (room() === 0) {
         break
@@ -217,8 +230,13 @@ export async function findImprovements(parts: ImproveRunParts): Promise<{
         told('pieces')
       }
     }
+    if (unknownSocket && room() > 0) {
+      steps = [...steps, unknownSocket]
+      told('pieces')
+    }
+    await board.finish(knowsDamage, () => told('pieces'))
   }
-  return { steps, about: about() }
+  return { steps, about: about(), pieces: board.pieces() }
 
   /** Where to find what is missing without losing what the worn piece holds up. */
   async function withFix(step: Need): Promise<Need> {
@@ -230,7 +248,8 @@ export async function findImprovements(parts: ImproveRunParts): Promise<{
       )
     )
     const places = theirs.toSorted((a, b) => orderOf(a) - orderOf(b))
-    const found = step.kind === 'resistance' ? wishes : new Map<string, Poe2PieceWishes>()
+    const asked = new Map<string, Poe2PieceWishes>()
+    const found = step.kind === 'resistance' ? wishes : asked
     const shortOf =
       step.kind === 'resistance'
         ? null
@@ -244,7 +263,7 @@ export async function findImprovements(parts: ImproveRunParts): Promise<{
       }
       const some = await valued(subject.wishes(slot, shortOf, signal))
       if (some) {
-        found.set(slot, some)
+        asked.set(slot, some)
       }
       if (some?.wishes.some(({ gain }) => gain.is === 'mend' && gain.left === 0)) {
         break

@@ -10,7 +10,7 @@ export type PieceReport = {
   /** How many more lines the piece takes. */
   readonly free: number
   readonly search: TradeQuery | null
-  /** No skill of theirs hits with this set of weapons. */
+  /** The main skill deals no damage with this set of weapons. */
   readonly idle?: true
 }
 
@@ -44,6 +44,8 @@ export type VerdictWhy =
   /** Everything that would help takes something else away. */
   | { readonly is: 'costs' }
   | { readonly is: 'full' }
+  /** What the step is for is in none of its lines. */
+  | { readonly is: 'asked' }
   | { readonly is: 'unique' }
   | { readonly is: 'bare' }
   | { readonly is: 'copy' }
@@ -64,8 +66,8 @@ export type PieceKnown = {
   readonly is: 'worn' | 'bare' | 'unknown'
   readonly report: PieceReport | null
   readonly space: PieceSpace
-  /** The first step of the list is about this piece. */
-  readonly isFirst: boolean
+  /** The step that asks for another piece here, with what was measured for it. */
+  readonly step: { readonly isFirst: boolean; readonly wishes: readonly Poe2PieceWish[] } | null
   readonly search: 'none' | 'working' | 'done'
   /** Other pieces the app was not told of: the numbers would be of somebody else. */
   readonly lacksPieces: boolean
@@ -105,18 +107,18 @@ function wantingWhy({ lines, wishes, free }: PieceReport, space: PieceSpace): Ve
       ? { is: 'low', line: instead }
       : { is: role?.is === 'spare' ? 'spare' : 'weak', line: instead }
   }
-  return free > 0 ? { is: 'line', free } : (spaceWhy(space) ?? { is: 'full' })
+  return free > 0 ? { is: 'line', free } : (spaceWhy(space) ?? { is: 'asked' })
 }
 
 /** What the page says of one place. A piece is good or wanting only by what was measured with it on. */
 export function judgePiece(known: PieceKnown): Judged {
-  const { slot, is, report, space, isFirst, search, lacksPieces, knowsDamage } = known
+  const { slot, is, report, space, step, search, lacksPieces, knowsDamage } = known
   const unmeasured = (why: VerdictWhy): Judged => ({ verdict: 'unmeasured', why })
   if (is === 'unknown') {
     return { verdict: 'unseen', why: { is: slot.startsWith('Jewel') ? 'copy-jewel' : 'copy' } }
   }
   if (is === 'bare') {
-    return { verdict: isFirst ? 'first' : 'empty', why: { is: 'bare' } }
+    return { verdict: step?.isFirst ? 'first' : 'empty', why: { is: 'bare' } }
   }
   if (UNMEASURED_KIND.test(slot)) {
     return unmeasured({ is: 'kind' })
@@ -134,10 +136,13 @@ export function judgePiece(known: PieceKnown): Judged {
   if (report.status === 'unique' || report.status === 'not-measured') {
     return unmeasured({ is: report.status === 'unique' ? 'unique' : 'failed' })
   }
-  if (isFirst) {
-    return { verdict: 'first', why: wantingWhy(report, space) }
+  if (step && step.wishes.length > 0) {
+    return {
+      verdict: step.isFirst ? 'first' : 'better',
+      why: wantingWhy({ ...report, wishes: step.wishes }, space)
+    }
   }
-  if (!knowsDamage && /^Weapon 1/.test(slot)) {
+  if (!knowsDamage && slot.startsWith('Weapon 1')) {
     return unmeasured({ is: 'without-damage' })
   }
   if (report.status === 'wishes') {

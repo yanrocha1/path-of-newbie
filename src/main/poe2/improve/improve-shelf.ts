@@ -1,6 +1,6 @@
 import path from 'node:path'
 import { rm } from 'node:fs/promises'
-import type { ImproveAbout, ImproveStep } from '../../../shared/poe2/improve'
+import type { ImproveAbout, ImproveStep, PieceReport } from '../../../shared/poe2/improve'
 import { readText, writeWhole } from '../saved-data/held-files'
 
 export const POE2_IMPROVE_FILE = 'poe2-improve.json'
@@ -18,6 +18,8 @@ export type KeptImprove = {
   readonly stopped: boolean
   readonly steps: readonly ImproveStep[]
   readonly about: ImproveAbout
+  /** What was said of each worn piece. */
+  readonly board?: readonly PieceReport[]
 }
 
 function isKept(value: unknown): value is KeptImprove {
@@ -33,7 +35,8 @@ function isKept(value: unknown): value is KeptImprove {
     Array.isArray(kept.steps) &&
     kept.steps.every((step) => typeof step?.kind === 'string') &&
     Boolean(kept.about) &&
-    typeof kept.about === 'object'
+    typeof kept.about === 'object' &&
+    (kept.board === undefined || Array.isArray(kept.board))
   )
 }
 

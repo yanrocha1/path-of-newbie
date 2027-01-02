@@ -9,6 +9,7 @@ import {
 } from '../../../../shared/poe2/live'
 import { itemFromText } from '../../../../shared/poe2/copied-item'
 import { placeOf } from '../../../../shared/poe2/live/worn-place'
+import type { Poe2PieceWish } from '../../../../shared/poe2/engine'
 import type { ImproveState } from '../../../../shared/poe2/improve'
 import {
   judgePiece,
@@ -57,7 +58,8 @@ export function spaceIn(slot: string, text: string | undefined): PieceSpace {
 export function useWornCells(
   state: ImproveState,
   of: 'person' | 'build',
-  firstSlot: string | null
+  /** The step about each place. */
+  stepIn: (slot: string) => { isFirst: boolean; wishes: readonly Poe2PieceWish[] } | null
 ): readonly WornCell[] {
   const { t } = useText()
   const words = useGameWords()
@@ -83,7 +85,7 @@ export function useWornCells(
         is,
         report,
         space,
-        isFirst: slot === firstSlot,
+        step: stepIn(slot),
         search,
         lacksPieces: about?.withoutPieces === true,
         knowsDamage: !about?.unknownDamage

@@ -32,7 +32,8 @@ const CHECKS: Readonly<Record<string, Check>> = {
   [POE2_BUILD_STORAGE_FILE]: isPoe2Build,
   [POE2_SWAPS_FILE]: Array.isArray,
   [POE2_PLANS_FILE]: Array.isArray,
-  [POE2_IMPROVE_FILE]: ofVersion(1),
+  // The shelf drops version 1 by itself: it is old, not broken.
+  [POE2_IMPROVE_FILE]: ofVersion(1, 2),
   [POE2_SHOPPING_FILE]: ofVersion(1),
   [POE2_LEVELING_FILE]: ofVersion(1),
   [POE2_LEVELING_AI_FILE]: ofVersion(1),

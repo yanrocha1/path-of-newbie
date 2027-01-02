@@ -12,7 +12,7 @@ import type {
   Poe2PieceWishes
 } from '../../../shared/poe2/engine'
 import { leftAt } from '../../../shared/poe2/leveling/person-rewards'
-import type { OwnSlot } from '../../../shared/poe2/live/own-pieces'
+import { isJewelSlot, type OwnSlot } from '../../../shared/poe2/live/own-pieces'
 import { placesUnknown } from '../../../shared/poe2/live/unknown-places'
 import type { Poe2CompactTree } from '../../../shared/poe2/tree'
 import type { SavedBuild } from '../build/build-files'
@@ -60,6 +60,8 @@ export type ImproveSubject = {
   readonly held: () => Promise<readonly number[] | null>
   /** The worn places, by the engine's names. */
   readonly places: readonly string[]
+  /** What they have in the hands of the other set of weapons, and in the sockets of the tree. */
+  readonly apart: readonly string[]
   /** Those the person said to be empty. */
   readonly bare: readonly OwnSlot[]
   /** Those of the body the app knows nothing of: while there is one, no resistance, attribute or
@@ -78,6 +80,8 @@ export type ImproveSubject = {
     shortOf: ShortOf | null,
     signal: AbortSignal
   ) => Promise<Poe2PhaseReading<Poe2PieceWishes>>
+  /** With the other set of weapons in the hands. */
+  readonly otherStats: (signal: AbortSignal) => Promise<Poe2PhaseReading<Poe2CalculatedStats>>
   readonly values: (
     slot: string,
     signal: AbortSignal
@@ -150,8 +154,15 @@ export function improveEngine(
         dressed = again.status === 'calculated' ? without : dressed
         return again
       }
-      const hands =
-        own.stage.weaponSet === 2 ? ['Weapon 1 Swap', 'Weapon 2 Swap'] : ['Weapon 1', 'Weapon 2']
+      const inHand = own.stage.weaponSet === 2 ? 2 : 1
+      const handsOf = (set: 1 | 2): readonly string[] =>
+        set === 2 ? ['Weapon 1 Swap', 'Weapon 2 Swap'] : ['Weapon 1', 'Weapon 2']
+      const hands = handsOf(inHand)
+      const otherHands = handsOf(inHand === 2 ? 1 : 2)
+      const others = dressedAs({
+        ...own,
+        stage: { ...own.stage, weaponSet: inHand === 2 ? 1 : 2 }
+      })
       const level = own.level ?? build.character.level
       const bare = found?.bare ?? []
       // A flask or a charm less changes none of the numbers.
@@ -183,12 +194,12 @@ export function improveEngine(
             ? null
             : (own.points?.taken ?? (level < levelOfTree(build, await tree()) ? [] : null)),
         places: [...hands, ...PLACES],
+        apart: own.pieces
+          .map(({ slot }) => slot)
+          .filter((slot) => otherHands.includes(slot) || isJewelSlot(slot)),
         bare,
         // A whole build answers for itself, and a guide of the planner has no plain pieces.
-        unknown:
-          has || build.source.kind === 'planner'
-            ? placesUnknown(worn, bare, own.stage.weaponSet === 2 ? 2 : 1)
-            : [],
+        unknown: has || build.source.kind === 'planner' ? placesUnknown(worn, bare, inHand) : [],
         canCopy: found !== null,
         wears: (slot) => own.pieces.some((piece) => piece.slot === slot),
         checkUp: async (signal) => {
@@ -211,8 +222,18 @@ export function improveEngine(
         asks: (signal) => read(readBuildAsks, signal),
         stats: (signal) => read(statsNow, signal),
         wishes: (slot, shortOf, signal) =>
-          read((send) => findPieceWishes(send, { slot, level }, shortOf), signal),
-        values: (slot, signal) => read(itemModValues(slot), signal)
+          otherHands.includes(slot)
+            ? service.readAs(
+                others,
+                (send) => findPieceWishes(send, { slot, level }, shortOf),
+                signal
+              )
+            : read((send) => findPieceWishes(send, { slot, level }, shortOf), signal),
+        otherStats: (signal) => service.readAs(others, statsNow, signal),
+        values: (slot, signal) =>
+          otherHands.includes(slot)
+            ? service.readAs(others, itemModValues(slot), signal)
+            : read(itemModValues(slot), signal)
       }
     }
   }

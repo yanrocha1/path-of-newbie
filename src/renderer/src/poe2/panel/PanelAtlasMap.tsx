@@ -8,20 +8,18 @@ import type { Poe2Texts } from '../i18n/texts'
 /** The part of the tree of the Atlas that the app sent, as a tree of its own. */
 function treeOf({ points, language }: PanelAtlas): AtlasTree {
   const known = new Set(points.map(({ id }) => id))
-  const nodes = points.map(
-    ({ id, x, y, point, name, stats, edges, icon }): AtlasNode => ({
-      id,
-      x,
-      y,
-      kind: point === 'notable' ? 'notable' : 'small',
-      point,
-      name,
-      stats,
-      edges: edges.filter((one) => known.has(one)),
-      options: [],
-      ...(icon && { icon })
-    })
-  )
+  const nodes = points.map(({ id, x, y, point, name, stats, edges, icon }): AtlasNode => ({
+    id,
+    x,
+    y,
+    kind: point === 'notable' ? 'notable' : 'small',
+    point,
+    name,
+    stats,
+    edges: edges.filter((one) => known.has(one)),
+    options: [],
+    ...(icon && { icon })
+  }))
   return {
     id: 'panel',
     kind: 'main',

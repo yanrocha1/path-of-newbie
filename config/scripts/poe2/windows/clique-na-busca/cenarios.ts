@@ -1,4 +1,4 @@
-// Abre a busca do app (whole-window, keyboard-return, rest-app) sobre um jogo de mentira, com a janela
+// Abre a busca do app (whole-window, keyboard-return, rest-app) e o painel (panel-window) sobre um jogo de mentira, com a janela
 // principal em cada estado, e clica, digita e fecha. A principal nunca pode passar à frente do jogo, e cada
 // letra tem de cair onde a pessoa clicou.
 //   electron cenarios.cjs <sem|com> <cena> <jogo-de-mentira.exe>
@@ -6,6 +6,7 @@ import { app, BrowserWindow, screen } from 'electron'
 import { spawn } from 'node:child_process'
 import { createInterface } from 'node:readline'
 import { followKeyboard } from '../../../../../src/main/poe2/windows/keyboard-return'
+import { createPanelWindow } from '../../../../../src/main/poe2/windows/panel-window'
 import { createWholeWindow } from '../../../../../src/main/poe2/windows/whole-window'
 import { windowsInFront } from '../../../../../src/main/poe2/windows/windows-in-front'
 
@@ -19,6 +20,8 @@ const named = (window: BrowserWindow, name: string): BrowserWindow => {
 const page = (color: string): string => `data:text/html,<body style="background:${color}">`
 /** Two fields that share the page: the left half and the right one. */
 const FIELDS = `data:text/html,<style>input{position:fixed;top:0;height:100vh;width:50vw;border:0;background:rgba(0,80,0,.7)}</style><input id=a style=left:0><input id=b style=left:50vw>`
+/** Counts the presses that reach it. */
+const PRESSED = `data:text/html,<body style="background:rgba(0,0,80,.7)"><script>times=0;onmousedown=()=>times++</script>`
 /** `sem` is without the fix: the proof has to see the defect where it is. */
 const follow = (window: BrowserWindow): ReturnType<typeof followKeyboard> =>
   how === 'sem' ? followKeyboard(window, undefined, () => {}) : followKeyboard(window)
@@ -87,13 +90,17 @@ async function prove(): Promise<boolean> {
     main!.show()
   }
   await wait(500)
-  if (scene === 'minimizado' || scene === 'minimizado-e-de-volta') {
+  if (
+    scene === 'minimizado' ||
+    scene === 'minimizado-e-de-volta' ||
+    scene === 'painel-minimizado'
+  ) {
     main!.minimize()
     await wait(300)
   }
   if (scene === 'minimizado-e-de-volta') {
     main!.showInactive()
-  } else if (scene === 'bandeja') {
+  } else if (scene === 'bandeja' || scene === 'painel-bandeja') {
     main!.hide()
   } else if (scene === 'duas-janelas') {
     const second = new BrowserWindow({ x: 300, y: 200, width: 700, height: 500, show: false })
@@ -141,23 +148,51 @@ async function prove(): Promise<boolean> {
     await game.ask('clicar 6 6')
   }
   await check('antes', 'jogo')
-  let mini: BrowserWindow | null = null
-  if (scene.startsWith('mini') && !scene.startsWith('minimizado')) {
-    mini = named(new BrowserWindow({ ...over, x: 20, y: 20, width: 380, height: 340 }), 'mini')
-    mini.setAlwaysOnTop(true, 'screen-saver')
-    const follows = follow(mini)
-    await mini.loadURL(FIELDS)
-    mini.showInactive()
-    follows.look()
-    await wait(400)
-    await check('mini aberta', 'jogo')
-    if (scene === 'mini') {
-      await game.ask('clicar 100 200')
-      await check('clique na mini', 'mini')
-      await toField(mini, 'a', 'mn')
-      await game.ask('clicar 600 600')
-      await check('de volta ao jogo', 'jogo')
-      await toGame('de volta ao jogo', 'g')
+  let drawn: BrowserWindow | null = null
+  const found = { window: Number(gameNumber), place: bounds, hidesOthers: false }
+  const panel = createPanelWindow({
+    open: (place) => {
+      drawn = named(new BrowserWindow({ ...place, ...clear, focusable: false }), 'painel')
+      drawn.setAlwaysOnTop(true, 'screen-saver')
+      void drawn.loadURL(PRESSED)
+      return drawn
+    },
+    begins: () => {},
+    game: {
+      find: async () => found,
+      isFront: (window: number) => windowsInFront()!.front() === window
+    } as never,
+    areaOf: () => bounds,
+    cursor: () => screen.getCursorScreenPoint(),
+    kept: () => ({ x: 20, y: 20, width: 400, height: 480 }),
+    keep: () => {},
+    tell: () => {},
+    mayShow: () => true,
+    tellHidden: () => {},
+    changed: () => {},
+    moved: () => {}
+  })
+  const pressPanel = async (times: number): Promise<void> => {
+    await game.ask('clicar 200 300')
+    await check('clique no painel', 'jogo')
+    const got = await drawn!.webContents.executeJavaScript('window.times')
+    say(`o painel recebeu ${got} clique(s)`, got === times)
+    await toGame('depois do clique no painel', 'g')
+  }
+  if (scene.startsWith('painel')) {
+    await panel.toggle()
+    await wait(800)
+    await check('painel aberto', 'jogo')
+    await toGame('painel aberto, sem clicar', 'p')
+    await pressPanel(1)
+    await pressPanel(2)
+    await panel.toggle()
+    await wait(300)
+    await check('painel fechado', 'jogo')
+    await toGame('painel fechado', 'f')
+    if (scene !== 'painel-e-busca') {
+      game.end()
+      return isRight
     }
   }
   let search: BrowserWindow | null = null
@@ -170,7 +205,7 @@ async function prove(): Promise<boolean> {
     },
     begins: () => {},
     game: {
-      find: async () => ({ window: Number(gameNumber), place: bounds, hidesOthers: false }),
+      find: async () => found,
       isFront: (window: number) => windowsInFront()!.front() === window
     } as never,
     cursor: () => screen.getCursorScreenPoint(),
@@ -221,10 +256,11 @@ async function prove(): Promise<boolean> {
     await check('fechada', 'jogo')
     await toGame('fechada', 'w')
   }
-  if (scene === 'mini-e-busca') {
-    await game.ask('clicar 100 200')
-    await check('clique na mini depois', 'mini')
-    await toField(mini!, 'a', 'mn')
+  if (scene === 'painel-e-busca') {
+    await panel.toggle()
+    await wait(800)
+    await pressPanel(1)
+    panel.close()
   }
   if (scene === 'volta-ao-app') {
     await game.ask(`clicar ${middle + 200} 300`)

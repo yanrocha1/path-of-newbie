@@ -33,7 +33,9 @@ export function PanelRates(props: {
         </dl>
       ) : null}
       <p>
-        <span>{rates ? t('panelRates', { when: whenOf(rates.at, texts) }) : t('panelNoRates')}</span>
+        <span>
+          {rates ? t('panelRates', { when: whenOf(rates.at, texts) }) : t('panelNoRates')}
+        </span>
         <span>{t('panelCloses', { keys: shortcut })}</span>
       </p>
     </footer>

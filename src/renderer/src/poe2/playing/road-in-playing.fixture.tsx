@@ -111,9 +111,7 @@ function at(told: Told): ReturnType<typeof defineFixture> {
         await pause()
       }
     },
-    render: () => (
-      <Full>{told.isSecond ? <Fed chat={QUIET} card={null} /> : <Poe2Shell />}</Full>
-    )
+    render: () => <Full>{told.isSecond ? <Fed chat={QUIET} card={null} /> : <Poe2Shell />}</Full>
   })
 }
 

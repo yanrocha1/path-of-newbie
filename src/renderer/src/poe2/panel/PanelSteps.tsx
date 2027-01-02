@@ -71,13 +71,7 @@ export function PanelCampaign(props: {
       </p>
       <ul className="pn-steps pn-scroll">
         {act.steps.map((step) => (
-          <StepRow
-            key={step.id}
-            step={step}
-            who={who}
-            texts={texts}
-            isNow={step.id === act.now}
-          />
+          <StepRow key={step.id} step={step} who={who} texts={texts} isNow={step.id === act.now} />
         ))}
       </ul>
     </div>

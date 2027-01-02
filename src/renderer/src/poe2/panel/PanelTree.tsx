@@ -22,7 +22,9 @@ export function PanelTree(props: {
 }): React.JSX.Element {
   const { view, tree: path, texts, near = false } = props
   const tree = useTreeOf(path.version)
-  const art = useTreeArt(path.version, readTree)
+  const drawn = useTreeArt(path.version, readTree)
+  // The drawing behind each group is a file of 27 MB once open, too much beside the game.
+  const art = useMemo(() => drawn && { ...drawn, patterns: [] }, [drawn])
   const words = useWordsIn(view.gameLanguage, view.gameTexts)
   const data = useMemo(
     (): PlayingTreeData | null | undefined =>

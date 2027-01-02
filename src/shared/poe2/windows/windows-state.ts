@@ -95,12 +95,7 @@ export type Poe2WindowsChange =
   /** The app's, for the window that shows without the app having told it anything else. */
   | { name: 'language'; value: 'pt' | 'en' }
 
-const SWITCHES = [
-  'second',
-  'choosingShortcut',
-  'over',
-  'panel'
-] as const
+const SWITCHES = ['second', 'choosingShortcut', 'over', 'panel'] as const
 
 const refused = (what: string): Error => new Error(`Blocked by Path of Newbie: ${what}`)
 
@@ -117,10 +112,7 @@ export function readWindowsChange(raw: unknown): Poe2WindowsChange {
   if (name === 'overHidden' && value === false) {
     return { name, value }
   }
-  if (
-    (name === 'panelShortcut' || name === 'wholeShortcut') &&
-    typeof value === 'string'
-  ) {
+  if ((name === 'panelShortcut' || name === 'wholeShortcut') && typeof value === 'string') {
     const read = readShortcut(value)
     if (read.ok) {
       return { name, value: read.accelerator }

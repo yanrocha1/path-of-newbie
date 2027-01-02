@@ -140,9 +140,7 @@ function Feed(): React.JSX.Element | null {
 
 /** Feeds the second screen and the panel over the game. With all closed it only listens. */
 export function WindowsFeed(): React.JSX.Element | null {
-  const someOpen = useWindows(({ state }) =>
-    Boolean(state?.secondOpen || state?.panelShown)
-  )
+  const someOpen = useWindows(({ state }) => Boolean(state?.secondOpen || state?.panelShown))
   const language = usePoe2Preferences((state) => state.language)
   useEffect(() => watchWindows(), [])
   // The answer over the game shows with neither of them open, so nothing else tells it.

@@ -80,7 +80,7 @@ describe('the one big thing', () => {
       })
     )
     expect(now).toMatchObject({ is: 'must', step: { id: 'spirit' } })
-    expect('then' in now && now.then.map(({ id }) => id)).toEqual(['b', 'c', 'd'])
+    expect('after' in now && now.after.map(({ id }) => id)).toEqual(['b', 'c', 'd'])
   })
 
   it('is the Atlas and then the next improvement in the endgame, and never the campaign', () => {

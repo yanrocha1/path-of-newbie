@@ -21,7 +21,7 @@ export type PanelNow =
       /** What cannot be left behind is still said, in one line under it. */
       readonly also: PanelStep | null
     }
-  | { readonly is: 'must' | 'step'; readonly step: PanelStep; readonly then: readonly PanelStep[] }
+  | { readonly is: 'must' | 'step'; readonly step: PanelStep; readonly after: readonly PanelStep[] }
   | { readonly is: 'atlas'; readonly atlas: PanelAtlas }
   | { readonly is: 'better'; readonly better: NonNullable<PanelReport['better']> }
   | { readonly is: 'rest'; readonly soon: PanelReport['soon'] }
@@ -62,10 +62,10 @@ export function nowOf(snapshot: GlanceSnapshot | null): PanelNow {
   }
   const step = isEndgame ? null : panel.step
   if (must) {
-    return { is: 'must', step: must, then: afterIn(panel, must) }
+    return { is: 'must', step: must, after: afterIn(panel, must) }
   }
   if (step) {
-    return { is: 'step', step, then: afterIn(panel, step) }
+    return { is: 'step', step, after: afterIn(panel, step) }
   }
   if (isEndgame && panel.atlas) {
     return { is: 'atlas', atlas: panel.atlas }

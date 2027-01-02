@@ -1,5 +1,8 @@
+import { ptPanel } from './pt-panel'
+
 /** The second screen and the small window over the game. */
 export const ptWindows = {
+  ...ptPanel,
   winSecondText: 'Mostra só o essencial, para deixar ao lado do jogo.',
   winSecondClose: 'Fechar',
   winNeedsWindowed:

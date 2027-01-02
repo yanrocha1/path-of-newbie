@@ -26,10 +26,7 @@ export const QUIET: GlanceChat = {
 }
 
 /** The second screen as main feeds it: through what it lets pass. */
-export function Fed(props: {
-  chat: GlanceChat
-  card: CopiedItemCard | null
-}) {
+export function Fed(props: { chat: GlanceChat; card: CopiedItemCard | null }) {
   const { view, act } = usePlaying()
   const { language } = usePoe2Preferences()
   const { secondChat, copied } = useWindow()

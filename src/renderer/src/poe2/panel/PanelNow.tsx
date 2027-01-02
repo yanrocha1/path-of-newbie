@@ -35,7 +35,7 @@ function OneStep(props: {
 }): React.JSX.Element {
   const { now, who, texts } = props
   const { t } = texts
-  const { step, then } = now
+  const { step, after } = now
   return (
     <>
       <div className="pn-big" data-due={now.is === 'must' || undefined}>
@@ -47,11 +47,11 @@ function OneStep(props: {
           {step.did}
         </Button>
       </div>
-      {then.length > 0 ? (
+      {after.length > 0 ? (
         <section className="pn-then">
           <p className="pn-quiet">{t('panelThen')}</p>
           <ul className="pn-steps">
-            {then.map((one) => (
+            {after.map((one) => (
               <StepRow key={one.id} step={one} who={who} texts={texts} />
             ))}
           </ul>
@@ -89,9 +89,7 @@ export function PanelNow(props: {
   const { now, snapshot, texts } = props
   const { t } = texts
   const playing = snapshot?.playing
-  const openApp = (
-    <Button onClick={() => act({ name: 'open-app' })}>{t('winOpenApp')}</Button>
-  )
+  const openApp = <Button onClick={() => act({ name: 'open-app' })}>{t('winOpenApp')}</Button>
   switch (now.is) {
     case 'waiting':
       return <Said symbol="sync" title={t('winWaiting')} />

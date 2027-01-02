@@ -1,6 +1,8 @@
+import { enPanel } from './en-panel'
 import type { ptWindows } from './pt-windows'
 
 export const enWindows: Record<keyof typeof ptWindows, string> = {
+  ...enPanel,
   winSecondText: 'Shows only the essentials, to keep beside the game.',
   winSecondClose: 'Close',
   winNeedsWindowed:

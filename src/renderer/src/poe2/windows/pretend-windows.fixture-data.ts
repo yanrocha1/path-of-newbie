@@ -1,9 +1,6 @@
 import { DEFAULT_PANEL } from '../../../../shared/poe2/windows/panel'
 import { DEFAULT_WHOLE } from '../../../../shared/poe2/windows/whole'
-import {
-  DEFAULT_OVER,
-  type Poe2WindowsState
-} from '../../../../shared/poe2/windows/windows-state'
+import { DEFAULT_OVER, type Poe2WindowsState } from '../../../../shared/poe2/windows/windows-state'
 
 /** Neither the second screen nor the panel was ever opened. */
 export const noWindows: Poe2WindowsState = {

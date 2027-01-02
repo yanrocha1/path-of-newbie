@@ -33,10 +33,7 @@ const inWindow = (story: Story, more?: () => void) =>
     },
     render: () => (
       <Full>
-        <Fed
-          chat={story.chat ?? QUIET}
-          card={story.card === undefined ? CARD : story.card}
-        />
+        <Fed chat={story.chat ?? QUIET} card={story.card === undefined ? CARD : story.card} />
       </Full>
     )
   })

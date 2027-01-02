@@ -4088,7 +4088,7 @@ end
 -- O que mudar em uma peca que a pessoa usa: a mesma peca com um mod a mais, ou melhor, e o resto como esta. Pedidos curtos,
 -- porque o Ctrl+C de um item espera o que estiver em andamento.
 do
-	local WISH_BUDGET_MS = 150
+	local WISH_BUDGET_MS = 90
 	-- Uma joia rara tem dois mods de cada lado; uma peca, tres.
 	local function mostOnSide(item) return item.type == "Jewel" and 2 or 3 end
 

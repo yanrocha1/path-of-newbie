@@ -52,6 +52,10 @@
     justify-content: flex-end;
     gap: var(--poe2-space-0);
   }
+  /* Three pictures is the most: clearly off beside the one that still works. */
+  .report .tools .po-icon-button:disabled {
+    color: color-mix(in srgb, var(--poe2-quiet) 45%, var(--poe2-raised));
+  }
   /* In ember and with its word: nobody is heard without knowing. */
   .report .compose-box[data-recording] {
     outline: 2px solid var(--poe2-accent);
@@ -80,6 +84,11 @@
     .report .compose-box textarea {
       min-height: max(3em, round(down, 24vh, 1px));
       max-height: round(down, 32vh, 1px);
+    }
+    /* With a picture in the box, all of what goes along still shows above the buttons. */
+    .report .compose-box:has(.photos) textarea {
+      min-height: max(3em, round(down, 15vh, 1px));
+      max-height: round(down, 15vh, 1px);
     }
   }
   .report .along .po-row > div {
@@ -125,6 +134,19 @@
     z-index: -1;
     inset: calc(-1 * var(--poe2-space-2)) 0 calc(-1 * var(--poe2-space-4));
     background: var(--poe2-chat-background);
+  }
+  /* There is more behind the buttons: a shade that leaves when all of it was seen. It goes by the scroll,
+     and not by time, so it is there without motion too. */
+  .report form > footer::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 calc(100% + var(--poe2-space-2));
+    height: calc(var(--poe2-space-5) * 2);
+    background: linear-gradient(transparent, var(--poe2-chat-background));
+    opacity: 0;
+    pointer-events: none;
+    animation: poe2-report-more linear !important;
+    animation-timeline: scroll(nearest) !important;
   }
   .report > [role='status'] {
     position: relative;
@@ -223,5 +245,14 @@
   }
   .report [role='status']:empty {
     display: none;
+  }
+}
+@keyframes poe2-report-more {
+  0%,
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
   }
 }

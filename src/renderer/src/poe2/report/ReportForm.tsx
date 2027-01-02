@@ -42,6 +42,12 @@ export function ReportForm({ canSend, onNotice, mine }: ReportFormProps): React.
     changeDraft({ happened: `${before} ${text}`.trim().slice(0, REPORT_LIMITS.text) })
     field.current?.focus()
   })
+  // The symbols and the bar of the voice take each other's place, and the keyboard was on one of them.
+  useEffect(() => {
+    if (document.activeElement === document.body) {
+      field.current?.focus()
+    }
+  }, [voice.step.kind])
   const isHeld = voice.step.kind === 'recording' || voice.step.kind === 'writing' || isShooting
   const isFull = draft.photos.length >= REPORT_LIMITS.images
 

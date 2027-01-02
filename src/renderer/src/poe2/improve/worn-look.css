@@ -259,8 +259,7 @@
 /* The one thing of the board that asks to be looked at. */
 .poe2 .wn-cell[data-verdict='first'] .wn-words > b {
   justify-self: start;
-  margin-block: calc(-1 * var(--poe2-space-0));
-  padding: var(--poe2-space-0) var(--poe2-space-1);
+  padding-inline: var(--poe2-space-1);
   border-radius: var(--poe2-round);
   background: var(--poe2-chosen);
   color: var(--poe2-ink);
@@ -465,10 +464,6 @@
     margin-bottom: calc(-1 * var(--poe2-space-3));
     padding-block: var(--poe2-space-1);
     background: var(--poe2-leather-edge);
-  }
-  .poe2 .wn-cell[data-verdict='first'] .wn-words > b {
-    margin-block: 0;
-    padding-block: 0;
   }
   .poe2 .wn-path {
     min-height: calc(3 * 1.45 * 12px + 2 * var(--poe2-space-0));

@@ -48,6 +48,8 @@ export type VerdictWhy =
   | { readonly is: 'asked' }
   | { readonly is: 'unique' }
   | { readonly is: 'bare' }
+  /** A build that names no piece there, which is not the same as none. */
+  | { readonly is: 'not-in-build' }
   | { readonly is: 'copy' }
   | { readonly is: 'copy-jewel' }
   | { readonly is: 'looking' }
@@ -63,7 +65,7 @@ export type Judged = { readonly verdict: PieceVerdict; readonly why: VerdictWhy 
 
 export type PieceKnown = {
   readonly slot: string
-  readonly is: 'worn' | 'bare' | 'unknown'
+  readonly is: 'worn' | 'bare' | 'unknown' | 'not-said'
   readonly report: PieceReport | null
   readonly space: PieceSpace
   /** The step that asks for another piece here, with what was measured for it. */
@@ -117,7 +119,10 @@ export function judgePiece(known: PieceKnown): Judged {
   if (is === 'unknown') {
     return { verdict: 'unseen', why: { is: slot.startsWith('Jewel') ? 'copy-jewel' : 'copy' } }
   }
-  if (is === 'bare') {
+  if (is === 'not-said' && !step) {
+    return unmeasured({ is: 'not-in-build' })
+  }
+  if (is === 'bare' || is === 'not-said') {
     return { verdict: step?.isFirst ? 'first' : 'empty', why: { is: 'bare' } }
   }
   if (UNMEASURED_KIND.test(slot)) {

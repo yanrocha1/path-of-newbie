@@ -217,13 +217,9 @@ export async function findImprovements(parts: ImproveRunParts): Promise<{
       await wishesOf(slot)
       told('pieces')
     }
-    const ofBody = new Map([...wishes].filter(([slot]) => theirs.includes(slot)))
-    const order = pieceOrder(ofBody, { today: own, knowsDamage, broken: steps.filter(isBroken) })
-    for (const { slot, wishes: ofSlot } of order) {
-      if (room() === 0) {
-        break
-      }
-      const measured = await valuesOf(slot)
+    const order = pieceOrder(wishes, { today: own, knowsDamage, broken: steps.filter(isBroken) })
+    for (const { slot, wishes: ofSlot } of order.filter((one) => theirs.includes(one.slot))) {
+      const measured = room() > 0 ? await valuesOf(slot) : null
       if (measured) {
         const search = searchFor(measured, goalIn(slot, knowsDamage))
         steps = [...steps, { kind: 'piece', buy: { slot, wishes: ofSlot, search } }]

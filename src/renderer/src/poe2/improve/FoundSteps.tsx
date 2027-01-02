@@ -267,13 +267,15 @@ export function FoundSteps(props: {
           (one) => one.kind === 'plan' && one.plan === step.plan && one.step === step.step - 1
         )
       : -1
+  const find = t(state.status === 'none' ? 'foundLook' : 'foundAgain')
+  // With nothing else beside the board, the way on is said there.
+  const isAlone = !step && !cell && !isFirstUse
+  const findsBeside = isAlone && ['none', 'changed', 'failed'].includes(state.status)
   const looks = isWorking ? (
     <Button onClick={() => void stopImproving()}>{t('foundStop')}</Button>
-  ) : state.status !== 'none' ? (
-    <Button onClick={findImprovements}>{t('foundAgain')}</Button>
-  ) : isFirstUse || cell ? (
-    <Button onClick={findImprovements}>{t('foundLook')}</Button>
-  ) : null
+  ) : findsBeside ? null : (
+    <Button onClick={findImprovements}>{find}</Button>
+  )
   return (
     <div className="im wn">
       <PicturePlace side="all">
@@ -322,10 +324,10 @@ export function FoundSteps(props: {
             <header>
               <h2>{none[0]}</h2>
               <p>{none[1]}</p>
-              {state.status === 'none' ? (
+              {findsBeside ? (
                 <div className="wn-acts">
                   <Button kind="main" onClick={findImprovements}>
-                    {t('foundLook')}
+                    {find}
                   </Button>
                 </div>
               ) : null}

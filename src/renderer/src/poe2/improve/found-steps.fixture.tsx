@@ -141,7 +141,14 @@ const ready = (
   status: 'ready',
   stopped,
   steps,
-  ...(about.withoutPieces || about.of === 'build' ? {} : { pieces: REPORTS }),
+  ...(about.withoutPieces
+    ? {}
+    : {
+        pieces:
+          about.of === 'build'
+            ? REPORTS.map((one) => ({ ...one, status: 'good' as const, lines: [], wishes: [] }))
+            : REPORTS
+      }),
   about: { ...ABOUT, ...about }
 })
 

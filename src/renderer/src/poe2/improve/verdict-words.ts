@@ -16,9 +16,13 @@ export const VERDICT = {
   waiting: { icon: 'dots', word: 'wornWaiting' }
 } as const satisfies Record<PieceVerdict, { icon: IconName; word: TextKey }>
 
+const PERCENT = new Set<string>(['fire', 'cold', 'lightning', 'chaos'])
+
 /** What one line gives: "12% dano". */
 export const givesWords = (gain: Poe2WishGain, { texts, words, list }: Known): string =>
-  gainWords(gain, texts, words, {}, list).short
+  gainWords(gain, texts, words, {}, list).short.replace(/^\S+/, (n) =>
+    gain.is === 'number' && !n.endsWith('%') && PERCENT.has(gain.what[0] ?? '') ? `${n}%` : n
+  )
 
 /** One short and true sentence under the verdict. */
 export function whyWords(why: VerdictWhy, known: Known): string {
@@ -50,6 +54,7 @@ const PLAIN = {
   asked: 'wornAsked',
   unique: 'wornUnique',
   bare: 'wornBare',
+  'not-in-build': 'wornNotInBuild',
   copy: 'wornCopy',
   'copy-jewel': 'wornJewelsUnknown',
   looking: 'wornLooking',

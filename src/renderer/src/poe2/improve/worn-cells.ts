@@ -15,6 +15,7 @@ import {
   judgePiece,
   NO_SPACE,
   type Judged,
+  type PieceKnown,
   type PieceReport,
   type PieceSpace
 } from '../../../../shared/poe2/improve/piece-verdict'
@@ -73,7 +74,7 @@ export function useWornCells(
   const search = state.status === 'working' ? 'working' : state.status === 'ready' ? 'done' : 'none'
   const judge = (
     slot: OwnPlace,
-    is: 'worn' | 'bare' | 'unknown',
+    is: PieceKnown['is'],
     space: PieceSpace
   ): Pick<WornCell, 'report' | 'space' | keyof Judged> => {
     const report = bySlot.get(slot) ?? null
@@ -98,12 +99,16 @@ export function useWornCells(
     const item = (of === 'person' ? ownIn : goalIn)[set](place)
     const text = of === 'person' ? ownPieceIn(worn, set, place)?.text : undefined
     const isTaken = of === 'person' && isHandTaken(worn, set, place)
-    const isBare = of === 'build' || isTaken || isSaidBare(bare, set, place)
+    const isBare = isTaken || isSaidBare(bare, set, place)
     return {
       slot,
       item,
       isTaken,
-      ...judge(slot, item.name !== null ? 'worn' : isBare ? 'bare' : 'unknown', spaceIn(slot, text))
+      ...judge(
+        slot,
+        item.name !== null ? 'worn' : isBare ? 'bare' : of === 'build' ? 'not-said' : 'unknown',
+        spaceIn(slot, text)
+      )
     }
   })
   const jewels = (of === 'person' ? sockets : []).map((socket): WornCell => {

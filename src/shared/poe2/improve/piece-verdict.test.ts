@@ -57,6 +57,10 @@ describe('good and wanting come only from what was measured', () => {
     expect(judge({ is: 'unknown' }, null).verdict).toBe('unseen')
     expect(judge({ is: 'unknown', slot: 'Jewel 7' }, null).why).toEqual({ is: 'copy-jewel' })
     expect(judge({ is: 'bare' }, null).verdict).toBe('empty')
+    expect(judge({ is: 'not-said' }, null)).toEqual({
+      verdict: 'unmeasured',
+      why: { is: 'not-in-build' }
+    })
   })
 })
 

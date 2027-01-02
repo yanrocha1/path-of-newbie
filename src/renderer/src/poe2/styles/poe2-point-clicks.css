@@ -14,7 +14,10 @@
     /* The map goes on behind the top of the app, and this does not. */
     inset: calc(var(--over-top, 0px) + 14px) 12px 64px;
     display: flex;
+    flex-wrap: wrap;
+    gap: var(--poe2-space-2);
     align-items: start;
+    align-content: start;
     justify-content: center;
     pointer-events: none;
   }

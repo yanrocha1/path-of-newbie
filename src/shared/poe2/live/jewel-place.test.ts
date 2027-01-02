@@ -85,6 +85,28 @@ it('is the same jewel with a price, copied with its details, or after a change',
   expect(place(HERALD.replace('Emerald', 'Ruby'), has)).toEqual(put(ONE))
 })
 
+it('asks of another rare that only drew the same name, for most of its lines are others', () => {
+  const has = { [TWO]: HERALD }
+  const [first, second, third] = [
+    ['4% increased Attack Speed', '9% increased Cast Speed'],
+    ['14% increased Elemental Ailment Threshold', '11% increased maximum Mana'],
+    ['Herald Skills deal 24% increased Damage', '7% increased Projectile Speed']
+  ] as const
+  const swapped = (...lines: readonly (readonly [string, string])[]): string =>
+    lines.reduce((text, [from, to]) => text.replace(from, to), HERALD)
+  const another = ask('same-name', [TWO, ONE, THREE])
+  expect(place(swapped(first, second, third), has)).toEqual(another)
+  expect(place(swapped(first, second), has)).toEqual(another)
+  // One of them taken for another, or many more on it, and it is still the same.
+  const renew = { is: 'renew', slot: TWO }
+  expect(place(swapped(first), has)).toEqual(renew)
+  const grown = `${HERALD}\r\n11% increased maximum Mana\r\n9% increased Cast Speed\r\n3% increased Spirit\r\n6% increased Area Damage`
+  expect(place(grown, has)).toEqual(renew)
+  // Without an empty one, which comes out is the question, as for any other.
+  const full = { ...has, [ONE]: SHIELD, [THREE]: AROUND }
+  expect(place(swapped(first, second), full)).toEqual(ask('full-sockets', [ONE, TWO, THREE]))
+})
+
 it('asks of one with the name of another and other lines, when nothing says how many there may be', () => {
   const unique = UNIQUE.replace('Limited to: 3\r\n--------\r\n', '')
   const has = { [TWO]: unique }

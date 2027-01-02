@@ -37,17 +37,20 @@ const linesIn = (text: string): readonly string[] => {
 }
 
 /** Of the item and not of what it does. */
-const STATE = /^(?:Corrupted$|Mirrored|Fractured Item|Sanctified|Historic|Unidentified)\b/
+const STATE =
+  /^(?:(?:Twice )?Corrupted$|Mirrored|Fractured Item|Sanctified|Historic|Unidentified|Unmodifiable$)\b/
+/** What its owner asks for it in the stash. */
+const NOTE = /^(?:Note|Nota): /
 
 /** Every line of what it does, with the ending that says where it is from. */
 export function writtenMods(text: string): readonly string[] {
   const lines = linesIn(text).map((line) => line.trim())
-  const after = lines.findIndex((line) => line.startsWith('Item Level:'))
+  const after = lines.findIndex((line) => /^(?:Item Level|Nível do Item):/.test(line))
   const sections: string[][] = [[]]
   for (const line of lines.slice(after + 1)) {
     if (RULE.test(line)) {
       sections.push([])
-    } else if (line !== '' && !/^[{(]/.test(line) && !STATE.test(line)) {
+    } else if (line !== '' && !/^[{(]/.test(line) && !STATE.test(line) && !NOTE.test(line)) {
       sections.at(-1)!.push(line)
     }
   }

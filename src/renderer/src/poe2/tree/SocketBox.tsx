@@ -218,7 +218,8 @@ export function SocketNews(
             </button>
           </span>
         </p>
-      ) : news ? (
+      ) : null}
+      {news ? (
         <p>
           {sayJewelNews(news, texts)}
           {news.is === 'placed' || news.is === 'out' ? (

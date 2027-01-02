@@ -253,11 +253,11 @@ Valem para as pessoas e para as IAs.
     - a joia depende de onde fica (raio, ligação na árvore ou linha que o app não entende) e há mais de um vazio;
     - todos os encaixes estão cheios: a pessoa diz qual joia sai;
     - a árvore já tem quantas o jogo deixa ("Limited to"), mesmo com encaixe vazio: a pessoa diz qual delas sai. "1 Historic" conta pelo grupo, não pelo nome;
-    - já há uma com o mesmo nome e outras linhas, e nada diz quantas cabem: pode ser a mesma, mudada, ou outra;
-  - joia rara com o mesmo nome e a mesma base de uma que já está lá é ela mesma depois de uma mudança (corrompida, melhorada): entra no lugar dela, o cartão diz isso e tem Desfazer. Nota de preço e cópia com os detalhes (Ctrl+Alt+C) não fazem dela outra (`same-one.ts`);
-  - linha que não está em nenhuma frase do jogo conta como não entendida nos dois idiomas (`english-lines.ts`);
+    - já há uma com o mesmo nome e outras linhas, e nada diz quantas cabem: pode ser a mesma, mudada, ou outra. Vale também para duas raras de mesmo nome e mesma base com a maior parte das linhas diferente;
+  - joia rara com o mesmo nome e a mesma base de uma que já está lá é ela mesma depois de uma mudança (corrompida, melhorada), se ao menos metade das linhas continua, sem olhar o número de cada uma: entra no lugar dela, o cartão diz isso e tem Desfazer. Nota de preço e cópia com os detalhes (Ctrl+Alt+C) não fazem dela outra (`same-one.ts`);
+  - linha que não está em nenhuma frase do jogo conta como não entendida nos dois idiomas (`english-lines.ts`). Nota de preço e estado do item, como corrompido, não são linha do que ele faz;
   - **em dúvida:** "Limitado a" e "Raio" do jogo em português ainda não foram vistos numa joia copiada de verdade. O app aceita os dois;
-  - a pergunta aberta muda junto com a árvore: joia que entrou depois dela nunca é oferecida para sair;
+  - a pergunta aberta muda junto com a árvore: joia que entrou depois dela nunca é oferecida para sair. Duas joias seguidas que precisam de pergunta: as duas aparecem, uma de cada vez (`jewel-questions.ts`);
   - o Desfazer, de joia ou de outra peça, devolve tudo o que aquela mudança tirou ou moveu, também depois de fechar o app (`take-back.ts`). Ele só vale para a mudança dele: se outra veio depois, essa fica, e apertar duas vezes desfaz uma só. Se o lugar de antes já tem outra peça, ela fica e o app diz isso;
   - onde o cartão não recebe clique, ele ensina o gesto em vez de mostrar o botão. Nas três versões do Ctrl+C, copiar duas vezes diz que a peça foi guardada e que dá para desfazer no app. Com a leitura do Ctrl+C desligada, a dica das joias diz como ligar;
   - com encaixe pego e vazio, a joia copiada é comparada só com ele, porque nada precisa sair. As dos encaixes cheios só entram na comparação quando não há vazio, ou quando é no lugar de uma delas que ela entraria;

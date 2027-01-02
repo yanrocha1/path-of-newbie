@@ -145,6 +145,20 @@ it('takes the place of the same jewel as it was before a change, and counts once
   expect((await pieces.state()).jewels).toEqual([{ slot: ONE, text: corrupted }])
 })
 
+it('keeps both of two rares that only share their name, each in the socket the person says', async () => {
+  const { pieces } = open()
+  const all = [ONE, TWO, THREE]
+  const other = HERALD.replace('increased Attack Speed', 'increased Cast Speed').replace(
+    'Elemental Ailment Threshold',
+    'maximum Mana'
+  )
+  await pieces.wear([{ slot: TWO, text: HERALD }])
+  expect(await pieces.wearInSocket(other, all, true)).toBe('same-name')
+  expect((await pieces.state()).jewels).toEqual([{ slot: TWO, text: HERALD }])
+  await pieces.wear([{ slot: ONE, text: other }])
+  expect((await pieces.state()).jewels).toHaveLength(2)
+})
+
 it('undoes a jewel put in by copying with all that was there, also after a restart', async () => {
   const { pieces } = open()
   await pieces.wear([{ slot: ONE, text: SHIELD }])

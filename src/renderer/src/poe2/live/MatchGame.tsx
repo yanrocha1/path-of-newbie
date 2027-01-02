@@ -30,7 +30,7 @@ const ROWS: readonly (readonly (readonly [SaidNumber, TextKey])[])[] = [
     ['int', 'intelligence']
   ],
   [
-    ['energyShield', 'shield'],
+    ['energyShield', 'shieldShort'],
     ['mana', 'mana'],
     ['spirit', 'tipSpirit']
   ],

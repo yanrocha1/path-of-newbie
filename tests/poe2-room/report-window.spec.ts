@@ -103,3 +103,17 @@ test('the keyboard stays in the window after See, Back, My reports and Send', as
     expect({ press, isInside: await focusIsInside(page) }).toEqual({ press, isInside: true })
   }
 })
+
+test('the name of a symbol shows over the window, and never under it', async ({ page }) => {
+  await page.setViewportSize(SIZES[0]!)
+  await open(page, 'empty')
+  for (const symbol of ['.shoot', '.add', '.speak']) {
+    await page.locator(`.report ${symbol}`).hover()
+    await page.locator('.poe2-tip[data-state$="open"]').waitFor()
+    expect(
+      await page.locator('.poe2-tip').evaluate((tip) => tip.closest('dialog[open]') !== null)
+    ).toBe(true)
+    await page.mouse.move(0, 0)
+    await page.locator('.poe2-tip').waitFor({ state: 'detached' })
+  }
+})

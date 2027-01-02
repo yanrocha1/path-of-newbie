@@ -257,16 +257,15 @@ describe('sending', () => {
     expect(arrived()).toEqual([])
   })
 
-  it('leaves out the version, the system and the errors when the person unticks them', async () => {
+  it('leaves out the version, the system, the screen and the errors when the person unticks them', async () => {
     const { id, summary } = await preview({
       ...REQUEST,
       errors: ['TypeError: x'],
       includeFacts: false
     })
-    expect(summary).not.toMatch(/0\.1\.1|Windows|TypeError|EPERM/)
-    expect(summary).toContain('Tela aberta: Jogando')
+    expect(summary).not.toMatch(/0\.1\.1|Windows|TypeError|EPERM|Tela aberta|Jogando/)
     await call('poe2-report:send', { id, summary, extras: null, number: NUMBER })
-    expect(arrived()[0]?.about).toMatchObject({ screen: 'playing', version: null, error: null })
+    expect(arrived()[0]?.about).toMatchObject({ screen: null, version: null, error: null })
   })
 
   it('photographs nothing for a window that is not of the app', async () => {

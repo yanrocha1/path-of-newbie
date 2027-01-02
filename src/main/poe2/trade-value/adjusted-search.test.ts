@@ -686,7 +686,7 @@ describe('a search with the lines the person chose', () => {
     clock += 60_000
     expect((await press(desk, ITEMS.tablet, await asCounted(desk, ITEMS.tablet))).came).toEqual({
       is: 'failed',
-      until: clock + 60_000
+      why: 'bad-search'
     })
     expect(kept).toEqual([])
     site.replies.search = found(4, 150)
@@ -710,15 +710,17 @@ describe('a search with the lines the person chose', () => {
       return fetch(...given)
     })
     const choice = await asCounted(desk, RING)
-    const until = clock + 60_000
-    expect((await press(desk, RING, choice)).came).toEqual({ is: 'failed', until })
+    // Once more by itself, two seconds later.
+    const until = clock + 2_000 + 5_000
+    const failed = { is: 'failed', why: 'lost', until }
+    expect((await press(desk, RING, choice)).came).toEqual(failed)
     isOn = true
     clock = until - 1
-    expect((await press(desk, RING, choice)).came).toEqual({ is: 'failed', until })
-    expect(asked).toBe(1)
+    expect((await press(desk, RING, choice)).came).toEqual(failed)
+    expect(asked).toBe(2)
     clock = until
     expect((await press(desk, RING, choice)).came).toMatchObject({ worth: { low: 5 } })
-    expect(asked).toBe(3)
+    expect(asked).toBe(4)
   })
 
   it('knows what is more than the item has', async () => {

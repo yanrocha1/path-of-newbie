@@ -29,7 +29,8 @@ export function saleAdvice(worth: ValueOfOne): SaleAdvice {
   if (sale === 'leave') {
     return { is: 'leave' }
   }
-  if (worth.atLeast) {
+  // Before the second search not even from where it goes up is known.
+  if (worth.atLeast && worth.why !== 'one-search') {
     return { is: 'above' }
   }
   if (worth.atMost) {

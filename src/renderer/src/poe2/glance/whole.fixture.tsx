@@ -137,7 +137,7 @@ const scene = (
 
 const UNASKED = { worth: undefined, forSale: undefined }
 /** Nobody answered: the internet, or the site, is down. */
-const unanswered = () => ({ is: 'failed', until: Date.now() + 45_000 }) as const
+const unanswered = () => ({ is: 'failed', why: 'lost', until: Date.now() + 5_000 }) as const
 const FAILED = { worth: { ...unanswered(), search }, forSale: undefined } as const
 const STOPPED = {
   worth: { is: 'stopped', until: Date.now() + 95_000, search },
@@ -174,6 +174,13 @@ export const failedMine = scene({ forSale: FOUND, adjusted: { now: unanswered() 
 export const better = scene({
   adjusted: { found: { ...LESS, worth: { ...range(3, 3), why: 'only-worse' } } }
 })
+/** The second search is still in line. */
+const HALF = {
+  worth: { ...range(3, 3), atLeast: true, trust: 'low', why: 'one-search' },
+  forSale: FOUND
+} as const
+export const half = scene(HALF)
+export const halfEnglish = scene(HALF, { language: 'en' })
 export const off = scene(UNASKED, { is: { unsought: 'off' } })
 export const empty = scene(undefined, { is: { card: null } })
 
@@ -187,6 +194,7 @@ export const columnWaiting = scene({ worth: { is: 'looking', search }, forSale: 
 export const columnRefused = scene({ ...STOPPED }, column)
 export const columnFailed = scene(FAILED, column)
 export const columnFailedMine = scene({ forSale: FOUND, adjusted: { now: unanswered() } }, column)
+export const columnHalf = scene(HALF, column)
 export const columnOff = scene(UNASKED, { ...column, is: { unsought: 'off' } })
 
 /** A weapon with runes and more: as many lines as an item gets. */

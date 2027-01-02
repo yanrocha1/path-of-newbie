@@ -8,15 +8,7 @@ import {
   type PretendPlayer
 } from './counting-trade-site.test-support'
 import { limitHeaders } from './pretend-trade-site.test-support'
-import {
-  byTheClock,
-  freeFrom,
-  heard,
-  heldUntil,
-  NO_LIMITS,
-  NOTHING_USED,
-  roomAt
-} from './trade-limits'
+import { byTheClock, freeFrom, heard, heldUntil, NO_LIMITS, NOTHING_USED } from './trade-limits'
 
 const SECOND = 1000
 const EVERY = 7.5 * SECOND
@@ -30,7 +22,7 @@ describe('a player who copies more than the site allows', () => {
   afterEach(() => player.done())
 
   /** The app never takes more than its share of any window, and is never refused. */
-  const expectWithin = (share = 0.8): void => {
+  const expectWithin = (share = 0.6): void => {
     expect(player.site.seen.refused).toBe(0)
     expect(player.site.seen.fullest).toBeLessThanOrEqual(share)
   }
@@ -38,7 +30,7 @@ describe('a player who copies more than the site allows', () => {
   it('forty in five minutes: slower, never silent', async () => {
     await copyFor(player, 40, EVERY)
     expectWithin()
-    expect(player.site.seen.searches).toHaveLength(24)
+    expect(player.site.seen.searches).toHaveLength(18)
     expect(player.seen.longestSaid).toBeLessThan(30 * SECOND)
     expect(longestSilence(player)).toBeLessThan(MINUTE)
     // And goes on like that.
@@ -52,14 +44,15 @@ describe('a player who copies more than the site allows', () => {
     await copyFor(player, 800, 54 * SECOND)
     expectWithin()
     expect(player.site.seen.searches.length).toBeGreaterThan(700)
-    expect(player.seen.longestSaid).toBeLessThan(3 * MINUTE)
-    expect(longestSilence(player)).toBeLessThan(3 * MINUTE)
+    expect(player.seen.longestSaid).toBeLessThan(2 * MINUTE)
+    // Once in the day, when the longest window fills: the second searches are in line too.
+    expect(longestSilence(player)).toBeLessThan(4 * MINUTE)
   })
 
   it('counts what is asked outside the app', async () => {
     await copyFor(player, 80, EVERY, (at) => (at % 4 === 0 ? player.site.outside() : undefined))
-    // The person's own go over that share, and the app gives way.
-    expectWithin(28 / 30)
+    // The person's own go over the app's share, and the app gives way.
+    expectWithin(0.8)
     expect(player.seen.longestSaid).toBeLessThan(3 * MINUTE)
   })
 
@@ -69,7 +62,7 @@ describe('a player who copies more than the site allows', () => {
       await player.time.pass(6 * SECOND)
     }
     await copyFor(player, 80, EVERY)
-    expectWithin()
+    expectWithin(21 / 30)
   })
 
   it('knows its own questions when opened again', async () => {
@@ -134,31 +127,6 @@ describe('a player who copies more than the site allows', () => {
     await copyFor(player, 5, 20 * SECOND)
     expect(player.seen.longestSaid).toBe(0)
     expect(player.seen.answered).toBe(answered + 5)
-  })
-})
-
-describe('the caution', () => {
-  const allowed = [{ most: 30, seconds: 300 }]
-  const asked = (times: number) => ({
-    ...NOTHING_USED,
-    own: Array.from({ length: times }, (_, at) => NOW - 10 * SECOND + at),
-    allowed
-  })
-
-  it('is for what the app does by itself, and the person may use more', () => {
-    expect(freeFrom(asked(13), NOW, 'app')).toBeGreaterThan(NOW)
-    expect(freeFrom(asked(13), NOW, 'person')).toBe(NOW)
-  })
-
-  it('leaves two free in the shortest window', () => {
-    const short = { ...asked(3), allowed: [{ most: 5, seconds: 10 }] }
-    expect(roomAt({ ...short, own: short.own.slice(1) }, NOW, 'person')).toBe(NOW)
-    expect(roomAt(short, NOW, 'person')).toBeGreaterThan(NOW)
-  })
-
-  it('keeps some for the person on the site, whoever asks', () => {
-    expect(freeFrom(asked(23), NOW, 'person')).toBeLessThan(NOW + 200 * SECOND)
-    expect(freeFrom(asked(24), NOW, 'person')).toBeGreaterThan(NOW + 200 * SECOND)
   })
 })
 

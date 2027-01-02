@@ -537,7 +537,7 @@ A completa tem duas colunas no mesmo couro do cartão: à esquerda, as linhas do
 - **Barra de tarefas:** o Windows encolhe a nossa janela no tanto que ela ocupa, mesmo com o jogo na tela toda. A busca é desenhada no tamanho que a janela tem, com a barra embaixo, em cima ou ao lado: Buscar e fechar sempre inteiros, e o resto rola. O lado do inventário é contado pelo jogo inteiro. Sem barra, nada muda. `tests/poe2-room/whole-fits.spec.ts` (na página de prova, `&bar=bottom`, `top`, `left` ou `right`).
 - **Menos de 540 de altura,** como 1366 × 768 com a letra do Windows a 130%: na média, as linhas e os anúncios dividem o que sobra, cada um com a sua rolagem.
 - **Nenhum anúncio com o preço do valor:** uma frase curta embaixo de "à venda" diz por quê, como "O preço é mais alto que os 10 mais baratos.". Com "a partir de" ela diz "É uma estimativa por baixo. Pode valer mais.", e com "até", "É uma estimativa por cima. Pode valer menos.". Estas duas cabem sempre em uma linha.
-- **Sem resposta do site:** o aviso conta quanto falta, e o Buscar fica apagado até lá. Depois diz "Já dá para buscar de novo.".
+- **Sem resposta do site:** o aviso diz que a conexão caiu e quando dá para buscar de novo. O Buscar só fica apagado para a mesma escolha de linhas que falhou; com outras linhas, ou se o que falhou foi o valor do app, continua aceso.
 - **Lugar:** do outro lado do item copiado, fora de vida, mana e efeitos (`src/shared/poe2/windows/whole.ts`).
 
 A média vai de cima a baixo, encostada no inventário do jogo e sem cobrir o baú:

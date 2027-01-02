@@ -1,8 +1,13 @@
 import type { Listed, TradeQuery } from '../../../shared/poe2/trade'
 import type { TradeAd } from '../../../shared/poe2/trade-tools'
-import type { Answer, Found } from '../trade-value/trade-site'
+import type { Found } from '../trade-value/trade-site'
 import { stopSignal } from './stop-signal'
-import { BETWEEN_MS, type NotAnswered, type TradeTurns } from '../trade-value/trade-turns'
+import {
+  BETWEEN_MS,
+  type Asked,
+  type NotAnswered,
+  type TradeTurns
+} from '../trade-value/trade-turns'
 
 const MINUTE = 60_000
 /** Together, whatever the AI asks for: well under what the site allows, so that what the person copies
@@ -29,7 +34,7 @@ export function createAskingForAi(turns: TradeTurns) {
 
   async function ask<T>(
     of: 'search' | 'read',
-    question: () => Promise<Answer<T>>,
+    question: () => Promise<Asked<T>>,
     giveUpAt: number,
     { most = MOST_SEARCHES, after = 0 } = {}
   ): Promise<Came<T>> {

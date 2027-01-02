@@ -4,15 +4,17 @@ import { copiesAt, FEW, playing, ring, SECOND, TEN } from './copies-in-a-row.tes
 
 const ENOUGH = 37
 
-it('ten in five minutes: each has its price in under fifteen seconds, and the site never sees too many', async () => {
+it('ten in five minutes: each has a price in under twenty seconds, and the site never sees too many', async () => {
   const { waited, site } = await copiesAt(TEN)
   for (const one of waited) {
-    expect(one.for, `copied at ${one.at}`).not.toBeNull()
-    expect(one.for!).toBeLessThan(15 * SECOND)
+    expect(one.first, `copied at ${one.at}`).not.toBeNull()
+    expect(one.first!).toBeLessThan(20 * SECOND)
     expect(one.said.at(-1)).toBe('range')
   }
+  // The last one stayed on the screen, and its second search came by itself.
+  expect(waited.at(-1)!.worth).not.toHaveProperty('atLeast')
   expect(site.seen.refused).toBe(0)
-  expect(site.seen.fullest).toBeLessThanOrEqual(0.8)
+  expect(site.seen.fullest).toBeLessThanOrEqual(0.6)
 })
 
 it.each([
@@ -102,5 +104,29 @@ it.each([15, 9])(
     }
     expect(wrong).toEqual([])
     expect(lines).toBeGreaterThan(20)
+  }
+)
+
+/** The same numbers each time. */
+const chances = (seed: number) => (): number => {
+  seed = (seed + 0x6d2b79f5) | 0
+  let mixed = Math.imul(seed ^ (seed >>> 15), 1 | seed)
+  mixed = (mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed)) ^ mixed
+  return ((mixed ^ (mixed >>> 14)) >>> 0) / 2 ** 32
+}
+
+it.each([2, 6, 12])(
+  'leaves room for what the person searches in the browser meanwhile (%i)',
+  async (seed) => {
+    const next = chances(seed * 7919)
+    const { copy, time, site } = playing(FEW)
+    for (let at = 0; at < 200; at += 1) {
+      if (next() < 0.15) {
+        site.outside(1 + Math.floor(next() * 3))
+      }
+      void copy(ring(at))
+      await time.pass((10 + next() * 10) * SECOND)
+    }
+    expect(site.seen.refused).toBe(0)
   }
 )

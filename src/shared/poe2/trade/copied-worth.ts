@@ -26,6 +26,11 @@ export type Checked = {
 /** What pieces with about the same number asked before, while the site says nothing of this one. */
 export type Guess = InCoin & { readonly middle: number }
 
+/** `lost`: the connection dropped, or the site is down. `bad-search`: the site does not take this search,
+ *  and as it is it never goes again. `try-without`: the same, and the next copy goes without what it did not
+ *  take. */
+export type WhyFailed = 'lost' | 'bad-search' | 'try-without'
+
 /** What the official trade site says of the copied item. Any window may show it: `sayWorth`, in the
  *  window's code, has its words. It is what people ask for others like it, never what one was sold for. */
 export type CopiedWorth =
@@ -58,6 +63,7 @@ export type CopiedWorth =
   | {
       /** The site did not answer, or not with what is expected. */
       readonly is: 'failed'
+      readonly why?: WhyFailed
       /** Before it the app does not ask for the same item again. In ms. */
       readonly until?: number
       readonly search: TradeQuery

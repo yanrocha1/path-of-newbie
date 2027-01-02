@@ -270,8 +270,8 @@ const WHOLE_FROM = 10
 const digitsOf = (value: number): number =>
   Number.isInteger(value) || value >= WHOLE_FROM ? 1 : Number.isInteger(value * 10) ? 10 : 100
 
-/** From that much less to that much more, rounded outwards so that the item is always within. Of 3 levels
- *  a tenth is nothing, and it is still 3. */
+/** From that much less to that much more, rounded inwards so that none is further from the item than that,
+ *  and the item itself is always within. Of 3 levels a tenth is nothing, and it is still 3. */
 export function rangeWith(
   value: number,
   slack: Slack
@@ -286,8 +286,8 @@ export function rangeWith(
   }
   const digits = digitsOf(value)
   return {
-    min: Math.max(1, Math.floor((value - step) * digits + 1e-6)) / digits,
-    max: Math.ceil((value + step) * digits - 1e-6) / digits
+    min: Math.min(value, Math.ceil((value - step) * digits - 1e-6) / digits),
+    max: Math.max(value, Math.floor((value + step) * digits + 1e-6) / digits)
   }
 }
 

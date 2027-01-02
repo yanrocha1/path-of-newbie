@@ -83,7 +83,7 @@ it('takes an empty field for no limit, and a number below zero only where the it
     Row
   ]
   const wrong = (row: Row, least: string, most: string) => wrongIn({ ...row, least, most }, en)
-  expect([cold.least, cold.most]).toEqual(['-14', '-10'])
+  expect([cold.least, cold.most]).toEqual(['-13', '-11'])
   expect([
     wrong(life, '', ''),
     wrong(life, '90', '80'),

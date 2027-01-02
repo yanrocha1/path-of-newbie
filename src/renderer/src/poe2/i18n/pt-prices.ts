@@ -94,6 +94,7 @@ export const ptPrices = {
   apartSockets: 'encaixe a mais',
   whyFewAlike: 'Poucos parecidos à venda',
   whyOnlyWorse: 'Só achei piores que este',
+  whyOneSearch: 'Falta a segunda busca, que pode subir',
   whyOfBase: 'Procurei só pela base, sem o resto do item',
   whyOfPart: 'Parte do item ficou fora da busca',
   whyUnderMany: 'Menos de {n} à venda',
@@ -176,6 +177,9 @@ export const ptPrices = {
   adjustDone: 'Pronto: {value}.',
   adjustFailed: 'Não deu para buscar agora. Tente de novo.',
   adjustFailedFor: 'Não deu para buscar no site. Tente de novo em {left}.',
+  adjustLost: 'A conexão com o site caiu. Pode buscar de novo.',
+  adjustLostFor: 'A conexão com o site caiu. Pode buscar de novo em {left}.',
+  adjustBadSearch: 'O site não aceitou esta busca. Mude as linhas e busque de novo.',
   adjustMine: 'Com as linhas que você escolheu ({n})',
   adjustMineShort: 'ajustado por você',
   adjustBetter: 'Você pediu mais do que o seu item tem: o preço é de itens melhores que o seu.',
@@ -228,6 +232,9 @@ export const ptPrices = {
   worthStopped: 'o site recusou a busca; o app só tenta depois de {when}',
   worthLeague: 'a liga mudou; atualize o app',
   worthFailed: 'não deu para ver agora; copie de novo em um minuto',
+  worthLost: 'a conexão com o site caiu; pode copiar de novo',
+  worthBadSearch: 'o site não aceitou esta busca',
+  worthTryWithout: 'o site não aceitou esta busca; copie de novo, que eu tento de outro jeito',
   worthQuestion:
     'No site de trocas, pedem {value} por parecidos com ele ({trust}). É o preço pedido, não o de venda.',
   worthFromQuestion:

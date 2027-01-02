@@ -138,7 +138,12 @@ export function SearchByLines(props: {
   const found = mine ?? (isOver ? card.forSale : null)
   // The search of the person is of what they chose, and never of the value above.
   const why = !mine && found ? whyNoneAtValue(card, found) : null
-  const left = useLeft(now && 'until' in now ? (now.until ?? null) : null)
+  const [pressed, setPressed] = useState<string | null>(null)
+  const choice = JSON.stringify(choiceOf(rows, texts))
+  // What failed shuts only the very search that failed, and never one with other lines.
+  const isOther = now?.is === 'failed' && (!card.adjusted?.now || choice !== pressed)
+  const leftOf = useLeft(now && 'until' in now ? (now.until ?? null) : null)
+  const left = isOther ? 0 : leftOf
   const wrong = sayWrong(rows, texts)
   const isBusy = now?.is === 'looking' || now?.is === 'queued'
   /** The app would ask nothing before then. */
@@ -167,7 +172,12 @@ export function SearchByLines(props: {
           kind="main"
           waiting={isBusy}
           aria-disabled={isShut || undefined}
-          onClick={() => !isShut && onSearch(choiceOf(rows, texts))}
+          onClick={() => {
+            if (!isShut) {
+              setPressed(choice)
+              onSearch(choiceOf(rows, texts))
+            }
+          }}
         >
           {t('adjustSearch')}
         </Button>

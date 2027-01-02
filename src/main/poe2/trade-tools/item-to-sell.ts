@@ -43,6 +43,7 @@ const WHY: Readonly<Record<ReasonSaid, string>> = {
     'its energy shield is high for this piece, and the ones found ask too little for that',
   'few-alike': 'few like it are for sale',
   'only-worse': 'all that came are worse than it',
+  'one-search': 'the second search, which may raise it, was not made',
   'under-many': 'fewer than a hundred like it are for sale',
   'not-same': 'those for sale are like it, but not quite the same',
   'some-spread': 'the prices vary a little',

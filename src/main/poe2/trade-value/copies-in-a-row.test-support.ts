@@ -21,16 +21,22 @@ export const TEN = [0, 5, 35, 40, 80, 120, 125, 180, 185, 270]
 
 type Waited = {
   readonly at: number
+  /** Until the last value it was given, and until the first. */
   readonly for: number | null
+  readonly first: number | null
   readonly said: readonly string[]
   readonly worth: CopiedWorth | undefined
 }
 
-export function playing(total: number) {
+/** `through`: what happens to a question on its way, or to its answer. */
+export function playing(
+  total: number,
+  through: (answer: typeof fetch) => typeof fetch = (answer) => answer
+) {
   const time = pretendTime()
   const site = countingSite(time, TOLD_LIMITS, total)
   const outside = {
-    site: createTradeSite('http://127.0.0.1:1', site.fetch),
+    site: createTradeSite('http://127.0.0.1:1', through(site.fetch)),
     league: 'Pretend League',
     remember: async () => NO_LIMITS,
     save: async () => undefined,
@@ -49,22 +55,28 @@ export function playing(total: number) {
   const desk = createTradeValueDesk({ ...outside, ...known }, turns)
   const begun = time.real()
   let last = new AbortController()
-  const copy = (text: string): Promise<Waited> => {
+  const copy = (
+    text: string,
+    tell: (worth: CopiedWorth) => void = () => undefined
+  ): Promise<Waited> => {
     last.abort()
     const { signal } = (last = new AbortController())
     const from = time.real()
     const said: string[] = []
     let answered: number | null = null
+    let first: number | null = null
     let now: CopiedWorth | undefined
     return desk
       .of(text, signal, (worth: CopiedWorth) => {
         said.push(worth.is)
+        tell(worth)
         now = worth
         if (worth.is === 'range') {
           answered = time.real() - from
+          first ??= answered
         }
       })
-      .then(() => ({ at: from - begun, for: answered, said, worth: now }))
+      .then(() => ({ at: from - begun, for: answered, first, said, worth: now }))
   }
   return { time, site, desk, turns, copy, signal: () => last.signal }
 }

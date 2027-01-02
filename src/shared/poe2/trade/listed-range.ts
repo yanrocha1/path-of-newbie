@@ -168,6 +168,20 @@ export function amountIn(
   return one && other ? (low * one) / other : null
 }
 
+/** The first search asked for too little and the second did not come: the item is worth this or more. */
+export function asBeforeSecond<Range extends ListedRange>(range: Range): Range {
+  const { sale: _none, glut: _few, atMost: _most, high: _high, also, ...rest } = range
+  const now = {
+    ...rest,
+    high: range.low,
+    ...(also && { also: also.map((one) => ({ ...one, high: one.low })) }),
+    atLeast: true,
+    trust: 'low',
+    why: 'one-search'
+  }
+  return now as unknown as Range
+}
+
 /** The price of the worse ones, as the least the item is worth. Far above the first of them it would only
  *  be the hope of who sells one. */
 export function asFloor(range: ListedRange): ListedRange {

@@ -144,6 +144,9 @@ export function createAdjustedValue(desk: {
         if (again) {
           return 'is' in again ? again : foundOf(again, of, adjustable, chose, text)
         }
+        if (turns.isBad(of.query)) {
+          return { is: 'failed', why: 'bad-search' }
+        }
         const held = turns.held()
         if (held) {
           return held
@@ -162,8 +165,15 @@ export function createAdjustedValue(desk: {
           return foundOf(first, of, adjustable, chose, text)
         }
         if (first.is === 'failed') {
-          const until = triedAgainAt(turns)
-          const failed = { is: 'failed', until } as const
+          if (first.badSearch) {
+            return { is: 'failed', why: 'bad-search' }
+          }
+          const until = triedAgainAt(turns, first.isDown)
+          const failed = {
+            is: 'failed',
+            until,
+            ...(first.isDown && { why: 'lost' as const })
+          } as const
           keep(key, failed, until - now())
           return failed
         }

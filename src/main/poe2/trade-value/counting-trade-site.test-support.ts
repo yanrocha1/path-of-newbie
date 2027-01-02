@@ -171,6 +171,11 @@ export async function pretendPlayer() {
       const worths: CopiedWorth[] = []
       void desk
         .of(text, signal, (worth) => {
+          // On the screen from here on, even while its second search is still in line.
+          if (worth.is === 'range' && worths.every(({ is }) => is !== 'range')) {
+            seen.answered += 1
+            seen.answers.push(time.real())
+          }
           worths.push(worth)
           if (worth.is === 'wait' || worth.is === 'stopped') {
             seen.longestSaid = Math.max(seen.longestSaid, worth.until - time.now())
@@ -178,12 +183,7 @@ export async function pretendPlayer() {
         })
         .then(() => {
           const worth = worths.at(-1)
-          if (worth?.is === 'range') {
-            seen.answered += 1
-            seen.answers.push(time.real())
-            return desk.closer(text, worth, signal)
-          }
-          return null
+          return worth?.is === 'range' ? desk.closer(text, worth, signal) : null
         })
     },
     /** What was kept is all that the next one knows. */

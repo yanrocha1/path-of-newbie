@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { AdjustedFound, CopiedItemCard } from '../../../../shared/poe2/copied-item'
@@ -163,32 +163,31 @@ it('says how long the site wants, and the button asks nothing before', () => {
   expect(onSearch).not.toHaveBeenCalled()
 })
 
-it.each([
-  ['their search', { adjusted: { now: { is: 'failed', until: 0 } } }],
-  ['the value', { worth: { is: 'failed', until: 0, search }, forSale: undefined }]
-] as const)('without an answer to %s, says when to try again and is shut until then', (_, card) => {
-  vi.useFakeTimers()
-  try {
-    const until = Date.now() + 45_000
-    const onSearch = open(
-      undefined,
-      undefined,
-      'adjusted' in card
-        ? { adjusted: { now: { ...card.adjusted.now, until } } }
-        : { ...card, worth: { ...card.worth, until } }
-    )
-    expect(
-      screen.getByText('Não deu para buscar no site. Tente de novo em 45 segundos.')
-    ).toBeDefined()
-    fireEvent.click(button())
-    expect(onSearch).not.toHaveBeenCalled()
-    act(() => vi.advanceTimersByTime(46_000))
-    expect(screen.getByText('Já dá para buscar de novo.')).toBeDefined()
-    fireEvent.click(button())
-    expect(onSearch).toHaveBeenCalledTimes(1)
-  } finally {
-    vi.useRealTimers()
-  }
+it('the connection that dropped for the value never shuts a search with these lines', () => {
+  const until = Date.now() + 5_000
+  const onSearch = open(undefined, undefined, {
+    worth: { is: 'failed', why: 'lost', until, search },
+    forSale: undefined
+  })
+  expect(screen.getByText('A conexão com o site caiu. Pode buscar de novo.')).toBeDefined()
+  fireEvent.click(button())
+  expect(onSearch).toHaveBeenCalledTimes(1)
+})
+
+it('a search of theirs that failed is shut for its seconds, and one with other lines is not', () => {
+  const until = Date.now() + 45_000
+  const onSearch = open({ now: { is: 'failed', until } })
+  fireEvent.click(button())
+  expect(onSearch).toHaveBeenCalledTimes(1)
+  // The same one, which just failed.
+  expect(
+    screen.getByText('Não deu para buscar no site. Tente de novo em 45 segundos.')
+  ).toBeDefined()
+  fireEvent.click(button())
+  expect(onSearch).toHaveBeenCalledTimes(1)
+  fireEvent.click(box(/Fogo/))
+  fireEvent.click(button())
+  expect(onSearch).toHaveBeenCalledTimes(2)
 })
 
 it('asks nothing while the person does not want the site', () => {

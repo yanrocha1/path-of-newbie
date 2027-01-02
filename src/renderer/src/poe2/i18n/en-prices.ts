@@ -94,6 +94,7 @@ export const enPrices: typeof ptPrices = {
   apartSockets: 'an extra socket',
   whyFewAlike: 'Few similar for sale',
   whyOnlyWorse: 'I only found worse ones',
+  whyOneSearch: 'A second search is due and may raise it',
   whyOfBase: 'I looked only for the base, without the rest of it',
   whyOfPart: 'Part of the item was left out of the search',
   whyUnderMany: 'Fewer than {n} for sale',
@@ -175,6 +176,9 @@ export const enPrices: typeof ptPrices = {
   adjustDone: 'Done: {value}.',
   adjustFailed: 'Could not search now. Try again.',
   adjustFailedFor: 'Could not search the site. Try again in {left}.',
+  adjustLost: 'The connection to the site dropped. You can search again.',
+  adjustLostFor: 'The connection to the site dropped. You can search again in {left}.',
+  adjustBadSearch: 'The site did not accept this search. Change the lines and search again.',
   adjustMine: 'With the lines you chose ({n})',
   adjustMineShort: 'adjusted by you',
   adjustBetter: 'You asked for more than your item has: the price is of better items than yours.',
@@ -227,6 +231,9 @@ export const enPrices: typeof ptPrices = {
   worthStopped: 'the site refused the search; the app only tries after {when}',
   worthLeague: 'new league; update the app',
   worthFailed: 'could not look now; copy it again in a minute',
+  worthLost: 'the connection to the site dropped; you can copy it again',
+  worthBadSearch: 'the site did not accept this search',
+  worthTryWithout: 'the site did not accept this search; copy it again and I will try another way',
   worthQuestion:
     'On the trade site, people ask {value} for similar ones ({trust}). That is the asking price, not what one sold for.',
   worthFromQuestion:

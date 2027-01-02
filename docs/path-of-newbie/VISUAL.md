@@ -15,7 +15,7 @@ Este guia basta para montar uma tela. As outras regras do projeto estão em [REG
 | O que ainda está fora do sistema                             | `system/debt.json`                                         |
 | A ordem das folhas de estilo                                 | `styles/every-look.css`: base, sistema, telas              |
 
-Nenhum componente traz a própria folha: ela entra na lista de `styles/every-look.css` (e na de `every-look-glance.css`, se a segunda janela, a janela flutuante ou o cartão sobre o jogo a usam). Entre duas regras do mesmo peso vale a do arquivo que vem por último, e antes essa ordem era a da montagem: o app instalado saía diferente das páginas de prova. O teste `styles/every-look.test.ts` falha se alguém voltar a importar uma folha solta.
+Nenhum componente traz a própria folha: ela entra na lista de `styles/every-look.css` (e na de `every-look-glance.css`, se a segunda janela, o painel ou o cartão sobre o jogo a usam). Entre duas regras do mesmo peso vale a do arquivo que vem por último, e antes essa ordem era a da montagem: o app instalado saía diferente das páginas de prova. O teste `styles/every-look.test.ts` falha se alguém voltar a importar uma folha solta.
 
 Para ver o catálogo: `node node_modules/vite/bin/vite.js --config tests/poe2-room/vite.config.mts` e, no endereço que ele mostrar, `/fixtures.html?theme=dark&id=poe2/system/catalogue/Catalogue:rules` (ou `press`, `numbers`, `build`, `pieces`, `people`, `whole`; com `English` no fim, em inglês).
 
@@ -446,7 +446,7 @@ Uma coisa grande de cada vez, sobre a pintura da forja (`shopping/Showcase.tsx`)
 
 As páginas que a IA monta ([plano](PAGINAS.md)). A IA só escreve texto; as peças são nossas (`poe2/documents`), e o arquivo baixado usa as mesmas peças e a mesma folha, `poe2-document.css`, que por isso só depende das cores do tema. Apagar não pergunta antes: o aviso com Desfazer fica no pé da tela, sem cobrir a lista. Os exemplos da lista vazia e o Continuar mandam a mensagem no clique; Pedir mudança só cita o documento no campo, porque falta a pessoa dizer o quê.
 
-## Jogando, segunda tela e janela flutuante
+## Jogando, segunda tela e painel
 
 A árvore acesa é o fundo inteiro da aba. Por cima dela: o próximo ponto no título, com o fim em brasa, e embaixo dele os pontos gastos e quanto falta; os números no pé; o quadro de peças no canto de baixo; e a pintura da classe entrando pela direita, por trás do quadro. O próximo ponto tem um clarão de brasa, e cada conjunto, o clarão da cor dele, com o nome ao lado (`tree/draw-light.ts`). Com a tela em pé ou estreita, as partes vão uma embaixo da outra.
 À vista fica só o que falta para a fase. Clicar num ponto da árvore marca como pego, e clicar de novo desmarca; quando muda mais de um, uma frase curta diz quantos e traz Desfazer. O número para digitar, os pontos fora do caminho e o aviso de árvore antiga aparecem ao clicar no número; a dica dele também os diz, e o painel da skill repete os avisos. Quando o app está estimando, a linha diz "estimado" no lugar de "pontos". O texto ao lado diz de que são: "Faltam 18 pontos para a próxima fase". O tempo no nível fica em duas linhas curtas, e uma palavra do título nunca quebra no meio (`tests/poe2-room/next-point.spec.ts`).
@@ -457,7 +457,7 @@ A pessoa anda pela árvore com liberdade: arrastar, roda do mouse e pinça (semp
 
 **Pontos por conjunto.** A legenda diz quantos pontos cada conjunto tem do total ("24 de 24 pontos"), só com a etiqueta e sem o nome, que é do seletor das peças ao lado, e, tocada, recebe o número que o jogo mostra. Abaixo de 900 px de área sai a palavra pontos. Enquanto o app só supõe que um conjunto está sem lugar, a linha pede para conferir o número no jogo e não fala em devolver. Com mais pontos do que o jogo permite, ele diz que perdeu a conta, mostra "?" e pede o número dos dois conjuntos, sem ordem nenhuma. Com o número da pessoa, ou com o registro provando que os dois estão cheios, ela diz quantos devolver e quantos deles voltam depois; "Ver quais" troca a árvore para os pontos a devolver: número em quadrado claro com um sinal de menos, nunca o círculo dos que faltam pôr, e os dois nunca aparecem juntos. O que o app só supõe é dito como suposição. Fotos em `visual/pontos-por-conjunto`.
 
-Quando o jogo mostra um nível novo, um bloco pequeno no canto da árvore diz o que a build pede a partir dele: o próximo ponto, as gemas e os suportes que entram (a skill principal primeiro) e a fase que começou. No máximo três linhas; o resto espera em "e mais N". Fica até a pessoa clicar em Feito, e o que não foi feito soma com o próximo nível. Se nada muda, não aparece. Nunca vai para a janela flutuante.
+Quando o jogo mostra um nível novo, um bloco pequeno no canto da árvore diz o que a build pede a partir dele: o próximo ponto, as gemas e os suportes que entram (a skill principal primeiro) e a fase que começou. No máximo três linhas; o resto espera em "e mais N". Fica até a pessoa clicar em Feito, e o que não foi feito soma com o próximo nível. Se nada muda, não aparece. Nunca vai para o painel por cima do jogo.
 
 O bloco nunca cobre o próximo ponto: o mapa se centra no maior pedaço que sobra ao lado ou embaixo dele (`playing/uncovered.ts`). Num mapa pequeno, o bloco mostra só os desenhos e os nomes, e "Detalhes" abre o resto.
 
@@ -491,10 +491,8 @@ Sem o acompanhamento do jogo, o rótulo diz também a fase, e o convite para lig
 ![Segunda tela](visual/inteiro/segunda-tela.webp)
 ![Segunda tela com a conversa](visual/inteiro/segunda-tela-com-conversa.webp)
 ![Segunda tela em pé](visual/040/final/segunda-tela-em-pe-1080.webp)
-![Janela flutuante](visual/inteiro/janelinha.webp)
-![Janela flutuante com o item copiado](visual/inteiro/janelinha-item.webp)
 
-A janela flutuante só mostra: a conversa é no app e, se a pessoa quiser, na segunda tela.
+A conversa é no app e, se a pessoa quiser, na segunda tela. Nunca por cima do jogo.
 
 ### Resposta por cima do jogo
 
@@ -507,21 +505,23 @@ O lugar do valor já nasce com a altura final, com "vendo no site de trocas", e 
 
 ### Painel por cima do jogo
 
-F6 abre e fecha. Mostra quatro coisas, de cima para baixo: o último item com o valor, a única coisa grande; quanto valem Divine e Chaos; até três itens copiados antes, do mais caro ao mais barato, sem soma; e o próximo ponto da árvore. É um couro só, como o cartão, sem botão nem movimento (`glance/PanelOver.tsx`).
+F8 abre e fecha. É um couro só, como o cartão, de 400 por 560 em 1920, com abas pequenas no alto e as cotações no pé (`poe2/panel`). Cada aba tem um destaque só. A aba que não serve no momento não aparece: Campanha e Atlas nunca estão juntas.
 
-- **O valor é o do cartão:** o mesmo componente, com as mesmas palavras e a mesma confiança.
-- **Cada item tem a idade do valor.** "Do mais caro ao mais barato" só aparece quando o app sabe a cotação de todos; sem ela, ficam na ordem das cópias.
-- **Item sem valor diz por quê:** busca desligada, aviso do preço ainda não lido, ou o app ainda não sabe.
+- **Agora** mostra uma coisa grande: o próximo ponto num recorte da árvore, com o caminho, o nome e o que dá; ou a próxima etapa; ou o que não pode ficar para trás; ou o próximo ponto do Atlas. Se há um ponto para gastar e também um bônus a pegar, o bônus é uma linha embaixo.
+- **Árvore e Atlas** usam as peças do app, com as cores dos conjuntos de arma. Arrastar e aproximar funcionam; clicar num ponto não marca nada.
+- **Campanha** são as etapas do ato, com a atual em destaque; as feitas ficam apagadas, com um visto.
+- **Itens** tem o último copiado, com o valor grande, e os anteriores do mais caro ao mais barato. Essa frase só aparece quando o app sabe a cotação de todos. Cada item diz a idade do valor, e item sem valor diz por quê.
+- **No pé, sempre,** um Divine em Chaos, um Chaos em Exalted, um Divine em Exalted e a hora do preço.
 - **O que falta vira uma linha,** com o que fazer: copiar um item, trazer a build ou responder no app.
-- **Quatro lugares,** todos longe de vida, mana, minimapa e efeitos. O lugar cresce com a altura do jogo, então vale em tela larga (`src/shared/poe2/windows/panel-place.ts`). Onde a altura é pouca, a lista perde linhas. O painel encolhe até 10% para mostrar pelo menos um item, como em 1080p à direita, onde encolhe 3%.
+- **Lugar e tamanho:** nasce no alto, à esquerda, longe de vida, mana, minimapa e efeitos. O desenho inteiro cresce com a largura. Numa janela baixa, a lista rola.
 - **Nunca cobre o cartão:** o cartão vai para o lado. Se a tela não tem lugar para os dois, fica o cartão.
+- **Nada se mexe sozinho:** sem animação e sem botão que pisca.
 
-![Painel](visual/painel-jogo/painel-1920.webp)
-![Com o cartão do item](visual/painel-jogo/com-o-cartao-1920.webp)
-![Com a busca de preço desligada](visual/painel-jogo/busca-desligada-1920.webp)
-![Sem build e sem item](visual/painel-jogo/sem-nada-1920.webp)
-![Em tela larga](visual/painel-jogo/tela-larga-3440.webp)
-![Em Ajustes](visual/painel-jogo/ajustes-1440.webp)
+![Agora, em quatro momentos](visual/painel-unico/agora-1920.webp)
+![Árvore, Campanha, Atlas e Itens](visual/painel-unico/abas-1920.webp)
+![Em inglês](visual/painel-unico/ingles-1920.webp)
+![Por cima do jogo, com um fundo inventado](visual/painel-unico/no-jogo-1440.webp)
+![Em Ajustes](visual/painel-unico/ajustes-1440.webp)
 
 ### Busca por cima do jogo
 

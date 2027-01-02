@@ -14,7 +14,7 @@ A nuvem não tem Windows, o jogo nem o site de trocas. Falta ver isto com o jogo
 2. Em Ajustes > Geral, "O que o Ctrl+C abre no jogo" está em "Simples". Copie um item raro: aparece o cartão de sempre.
 3. Aperte F9. A média abre com o mesmo item. F9 de novo fecha. Escolha "Completa" e aperte F9: agora abre a completa.
 4. Vá para o navegador e aperte F9: nada do app abre, e a tecla continua do navegador.
-5. Em Ajustes, tente F6, que é do painel, F8, que é a foto do jogo, e F7, que é do app. As três são recusadas, com o motivo. Escolha outra e veja que ela funciona no jogo.
+5. Em Ajustes, tente F8, que é do painel, e F7, que é do app. As duas são recusadas, com o motivo. Escolha outra e veja que ela funciona no jogo.
 
 ## Ajustes
 

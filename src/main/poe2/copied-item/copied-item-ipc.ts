@@ -79,8 +79,8 @@ export function registerPoe2CopiedItem(
       return { ...about, reading }
     },
     ...(own && {
-      wear: async (text, head, compared) => {
-        const kept = await own.wear(text, head, compared)
+      wear: async (...worn) => {
+        const kept = await own.wear(...worn)
         if (kept.is === 'kept' && !knowsGesture) {
           knowsGesture = true
           keep().catch((error: NodeJS.ErrnoException) =>

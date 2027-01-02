@@ -46,7 +46,8 @@ export function createCopiedItemDesk(
       readonly wear?: (
         text: string,
         head: CopiedHead,
-        compared: string | null
+        compared: string | null,
+        isAllRead: boolean
       ) => Promise<CopiedKept>
       /** The person never used the gesture that keeps it. */
       readonly teaches?: () => boolean

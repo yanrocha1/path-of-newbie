@@ -101,7 +101,7 @@ const KEPT = {
   already: false,
   character: 'lich'
 } satisfies CopiedKept
-const wear = vi.fn(async (): Promise<CopiedKept> => KEPT)
+const wear = vi.fn(async (..._worn: unknown[]): Promise<CopiedKept> => KEPT)
 const read = vi.fn(async () => text)
 /** Each measuring waits here until the test answers it. */
 let measured: { text: string; signal: AbortSignal; answer: (reading: Reading) => void }[]
@@ -670,6 +670,8 @@ describe('the same item copied twice', () => {
     expect(await shown()).toMatchObject({ teach: true })
     await twice(item('Ring'))
     await vi.waitFor(async () => expect((await shown())?.kept).toEqual(KEPT))
+    // Whether the app knows all its lines goes along: a jewel it does not know asks for its socket.
+    expect(wear.mock.lastCall).toEqual([item('Ring'), expect.anything(), null, true])
     expect((await shown())?.result?.answer).toBe('same')
     // The pieces changed because of it: the card stays as it is.
     tellPieces([item('Ring')])

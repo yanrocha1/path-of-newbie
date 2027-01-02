@@ -97,7 +97,7 @@ const engine = {
 const judge = (text: string) => copied.judge(text, new AbortController().signal, headOfItem(text))
 const MY_WAND = wandOf('My Song', 1)
 /** What copying it twice does: kept for whoever is in play. */
-const wear = (text = MY_WAND) => copied.wear(text, headOfItem(text), null)
+const wear = (text = MY_WAND) => copied.wear(text, headOfItem(text), null, true)
 const written = (): Promise<void> =>
   writeFile(path.join(root, 'person', TEST_GAME_FOLDER, 'logs', 'Client.txt'), log.text())
 async function follow(): Promise<void> {
@@ -744,7 +744,7 @@ it('fills the empty place first, then says what came off, which can be undone', 
   expect(await wear(ring('One'))).toMatchObject({ ...kept, slot: 'Ring 1', instead: [] })
   expect(await wear(ring('One'))).toMatchObject({ slot: 'Ring 1', already: true })
   expect(await wear(ring('Two'))).toMatchObject({ ...kept, slot: 'Ring 2', instead: [] })
-  const third = await copied.wear(ring('Three'), headOfItem(ring('Three')), 'Ring 2')
+  const third = await copied.wear(ring('Three'), headOfItem(ring('Three')), 'Ring 2', true)
   // Both were just said to be worn: the older one gives way, wherever it was compared.
   expect(third).toMatchObject({ ...kept, slot: 'Ring 1', instead: ['One'] })
   const undo = mocks.handlers.get('poe2Live:undoWear') as (...all: unknown[]) => Promise<unknown>

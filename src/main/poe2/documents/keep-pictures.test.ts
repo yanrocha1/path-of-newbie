@@ -44,7 +44,10 @@ it('takes no more than a page can hold, and nothing that is no picture', async (
   const text = 'imagem: anexo 1'
   expect((await keepPictures(text, {}, async () => big)).pictures).toEqual({})
   const told = await keepPictures('imagem: anexo 9 | O seu anel', {}, async () => null)
-  expect(told).toMatchObject({ text: 'imagem: anexo img-000000000000 | O seu anel', missing: ['9'] })
+  expect(told).toMatchObject({
+    text: 'imagem: anexo img-000000000000 | O seu anel',
+    missing: ['9']
+  })
   expect((await keepPictures(told.text, {}, async () => null)).missing).toEqual([])
   const code = 'data:text/html;base64,AAAA'
   expect((await keepPictures(text, {}, async () => code)).pictures).toEqual({})

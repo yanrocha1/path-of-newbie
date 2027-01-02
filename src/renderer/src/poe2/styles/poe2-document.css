@@ -96,7 +96,8 @@
 }
 /* In the file, one that shows in several places is painted from a single copy. */
 .doc-photo {
-  background: var(--photo) center / 100% 100% no-repeat;
+  background-image: var(--photo);
+  background-size: 100% 100%;
   print-color-adjust: exact;
 }
 .doc-plate > img {

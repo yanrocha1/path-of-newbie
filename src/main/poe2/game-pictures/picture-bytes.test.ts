@@ -34,6 +34,8 @@ const jpeg = (width = 640, height = 400): Buffer => {
 it('takes a larger picture and a JPEG only from the wiki', () => {
   const large = madeUpPng({ padding: MOST_PICTURE_BYTES })
   expect([pictureType(large), pictureType(large, true)]).toEqual([null, 'image/png'])
+  const photo = madeUpPng({ padding: 3_900 * 1024 })
+  expect(pictureType(photo, true)).toBe('image/png')
   expect([pictureType(jpeg()), pictureType(jpeg(), true)]).toEqual([null, 'image/jpeg'])
   expect(pictureType(madeUpPng({ padding: MOST_PHOTO_BYTES }), true)).toBeNull()
   expect(pictureType(jpeg(5000), true)).toBeNull()

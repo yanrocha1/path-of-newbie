@@ -34,14 +34,18 @@ A IA escreve `imagem: nome | legenda` embaixo de `[pagina]`, `[aba]`, de uma pe�
 | O que ela escreve                | De onde vem                                                                                                     |
 | -------------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | o nome de um item, gema ou único | da PoE2 Wiki, que tem o desenho maior, ou do site do jogo; gema, só do site do jogo ou do endereço já conhecido |
-| `wiki Arquivo.png`               | da pasta de imagens da PoE2 Wiki; PNG, JPEG ou WebP de até 1,5 MB                                               |
+| `wiki Arquivo.png`               | da pasta de imagens da PoE2 Wiki; PNG, JPEG ou WebP de até 4 MB                                                 |
 | `pintura Lich`                   | nossa: uma das 37 classes, `atlas`, `forja` ou `estrada`                                                        |
 | `anexo 1`                        | a foto que a pessoa anexou naquela conversa, redesenhada pequena e guardada dentro do próprio documento         |
 
 - **O caminho é o mesmo das [imagens do jogo](IMAGENS-DO-JOGO.md):** quem busca é o processo principal, só nos dois endereços permitidos, quando aparece na tela, uma vez, e fica no PC. Da wiki o app recebe só o nome do arquivo, e a pasta sai de uma conta sobre o nome.
 - **Nada maior do que é.** Um item pequeno fica do tamanho dele, sobre uma placa de couro justa. A que não existe, ou chega quebrada, sai com o lugar dela.
 - **As fotos da prova usam imagens reais.** `node config/scripts/poe2/fotos-dos-guias.mjs`, num PC com internet, busca cada uma pelo caminho do app, fotografa os guias e diz o que não veio. Não abre janela. Desligar as imagens do jogo nos ajustes vale aqui também.
-- **Sem spoilers**, uma imagem da wiki só aparece se o nome do arquivo provar o que é: um item que o app conhece, ou só palavras de mecânica. As outras nem são buscadas. Uma foto da pessoa com um nome entre `||` na legenda também some.
+- **Sem spoilers**, uma imagem da wiki só aparece se o nome do arquivo provar o que é: um item que o app conhece, ou só palavras de mecânica. Na dúvida, não aparece, e nem é buscada; nome de lugar, de pessoa ou de missão nunca passa. Um item escondido que a pessoa abre mostra também a imagem dele. Uma foto da pessoa com um nome entre `||` na legenda também some.
+- **O que não é imagem volta a ser texto.** "Imagem: o mapa fica escuro", de um guia antigo, aparece inteiro e no lugar dele. Um pedido recusado, ou que não chegou, deixa a legenda.
+- **Jeitos errados que valem:** `[imagem] nome | legenda`, `[imagem: nome | legenda]`, `![legenda](nome)` e a linha com traço que começa com `imagem:`.
+- **No arquivo baixado**, uma foto maior que 960 por 540 é reduzida antes de entrar, e a mesma imagem entra uma vez só (`file/file-pictures.ts`).
+- **Gema** usa o desenho de 88 pontos das tabelas quando o app tem um; sem ele, o do site do jogo, no tamanho dele.
 - **A foto anexada** só entra pela conversa em que foi entregue. Vai com o documento para as cópias de segurança e some com ele.
 - **Imagem feita pela IA:** hoje nenhuma IA faz imagem dentro do app, porque isso está desligado no Codex e no OpenCode. Uma feita fora entra como anexo.
 - **O arquivo baixado leva as imagens dentro dele**, com o crédito. Antes levava só os nossos símbolos.

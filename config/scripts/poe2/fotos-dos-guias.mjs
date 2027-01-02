@@ -24,10 +24,13 @@ const PHOTOS = {
   campaign: 'guias/campanha',
   campaignSpoilers: 'guias/campanha-com-spoilers',
   mechanic: 'guias/mecanica',
+  mechanicSpoilers: 'guias/mecanica-com-spoilers',
   mechanicNoPictures: 'guias/mecanica-sem-imagens',
   piece: 'guias/peca',
   pieceEnglish: 'guias/peca-ingles',
   cheap: 'guias/ia-barata',
+  signs: 'guias/ia-barata-com-erros',
+  oldWords: 'guia-antigo/depois/imagem-que-e-texto',
   steps: 'guia-antigo/depois/campanha',
   bench: 'guia-antigo/depois/pecas'
 }

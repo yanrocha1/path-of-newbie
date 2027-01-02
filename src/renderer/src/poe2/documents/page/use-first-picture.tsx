@@ -19,11 +19,14 @@ const atHand = (keys: readonly PictureKey[]): Came | null => {
 export function useFirstPicture(keys: readonly PictureKey[]): {
   readonly came: Came | null
   readonly mark: React.JSX.Element | null
+  /** Its place was not seen yet, or the site did not answer for the first time. */
+  readonly isAsking: boolean
 } {
   const on = usePictures((state) => state.on)
   const place = useRef<HTMLTemplateElement>(null)
   const [found, setFound] = useState<(Came & { readonly of: string }) | null>(null)
   const of = keys.join('\n')
+  const [answered, setAnswered] = useState<string | null>(null)
   const came = on ? (found?.of === of ? found : atHand(keys)) : null
   const isWanted = on && of !== '' && came === null
   useEffect(() => {
@@ -51,7 +54,10 @@ export function useFirstPicture(keys: readonly PictureKey[]): {
           }
           if (next) {
             setFound({ ...next, of })
-          } else if (tries < PICTURE_AGAIN_MS.length) {
+            return
+          }
+          setAnswered(of)
+          if (tries < PICTURE_AGAIN_MS.length) {
             timer = window.setTimeout(look, PICTURE_AGAIN_MS[tries], tries + 1)
           }
         })
@@ -64,5 +70,9 @@ export function useFirstPicture(keys: readonly PictureKey[]): {
       stop()
     }
   }, [isWanted, of])
-  return { came, mark: isWanted ? <template ref={place} /> : null }
+  return {
+    came,
+    mark: isWanted ? <template ref={place} /> : null,
+    isAsking: isWanted && answered !== of
+  }
 }

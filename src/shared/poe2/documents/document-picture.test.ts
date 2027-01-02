@@ -1,12 +1,16 @@
 import { expect, it } from 'vitest'
 import { isPlainWikiFile, readDocument, readPicture, type Picture } from '.'
+import storyNames from '../leveling/spoiler-names.json'
+import { sayWords } from './document-words'
 import { hideStory } from './hide-story'
 import {
   CAMPAIGN_PT,
   CHEAP_PT,
   MECHANIC_PT,
+  OLD_WORDS_PT,
   PIECE_EN,
-  PIECE_PT
+  PIECE_PT,
+  SIGNS_PT
 } from './made-up-guides.fixture-data'
 
 const read = (value: string) => {
@@ -62,6 +66,90 @@ it('takes only what the name proves for a picture that tells nothing', () => {
   expect(others.filter((file) => isPlainWikiFile(file, isKnown))).toEqual([])
 })
 
+it.each([
+  'Atlas_passive_tree.png',
+  'Stash_tab.png',
+  'Strongbox_screenshot.png',
+  'Waystone_tier_15.png',
+  'Delirium_reward_screen.jpg',
+  'Orb_of_Alchemy_inventory_icon.png',
+  'Witch_class_icon.png',
+  'Sapphire_Ring_tooltip.png'
+])('knows that %s tells nothing of the story', (file) => {
+  const isKnown = (name: string): boolean => name === 'Sapphire Ring'
+  expect(isPlainWikiFile(file, isKnown)).toBe(true)
+})
+
+it('never shows a name of the story, alone or with plain words', () => {
+  const all = [...storyNames.areas, ...storyNames.people, ...storyNames.quests]
+  const shown = all.flatMap((name) =>
+    ['', '_icon', '_map', '_area_screenshot', '_inventory_icon']
+      .map((end) => `${name.replaceAll(' ', '_')}${end}.png`)
+      .filter((file) => isPlainWikiFile(file, () => false))
+  )
+  expect(shown).toEqual([])
+  for (const file of ['Riverhold_area_screenshot.jpg', 'Sandspit_(map)_area_screenshot.jpg']) {
+    expect(isPlainWikiFile(file, () => false)).toBe(false)
+  }
+})
+
+it('gives back as words the lines of an old guide that only look like a picture', () => {
+  const { page } = readDocument(OLD_WORDS_PT)
+  const say = (all: readonly (readonly unknown[])[]): string[] =>
+    all.map((words) => sayWords(words as never, null))
+  expect(say(page!.notes)).toEqual(['Imagem: o mapa abre no centro da tela.'])
+  const [tab] = page!.tabs
+  expect(say(tab!.about)).toEqual(['Figura: a parte escura é a que falta andar.'])
+  const [steps, table] = tab!.pieces
+  const entries = steps!.kind === 'steps' ? steps!.entries : []
+  // In its place, before what came after it.
+  expect(say(entries[0]!.text)).toEqual([
+    'Imagem: o ponto claro é você.',
+    'Depois procure a saída.'
+  ])
+  expect(say([entries[1]!.title])).toEqual(['Imagem: se ficar tudo escuro, aperte de novo'])
+  // The address is refused, and its caption stays; the name is for the app to know.
+  expect(say(entries[2]!.text)).toEqual(['E esta também'])
+  expect(entries[2]!.picture).toMatchObject({ name: 'Anel Que Ninguém Tem', at: 0 })
+  expect(say([entries[2]!.picture!.instead!])).toEqual([
+    'Figura: Anel Que Ninguém Tem | Esta frase fica'
+  ])
+  expect(say(table!.lead)).toEqual(['Picture: each line is a colour.'])
+})
+
+it('hides the words that come back where a spoiler was left open', () => {
+  const text = '[pagina] A\n[passos]\n- Um\n  ||Aqui\n  imagem: https://x.com/a.png | segredo'
+  const [steps] = readDocument(text).page!.pieces
+  const [entry] = steps!.kind === 'steps' ? steps!.entries : []
+  expect(entry!.text.map((words) => sayWords(words, '#'))).toEqual(['#', '#'])
+})
+
+it('takes the picture a weak AI asked for with the wrong signs', () => {
+  const { page, problems } = readDocument(SIGNS_PT)
+  expect(problems).toEqual([])
+  const named = (picture: Picture | null): string | null =>
+    picture && `${picture.name} | ${sayWords(picture.caption, null)}`
+  expect(named(page!.picture)).toBe('Sapphire Ring | O anel azul')
+  const [feature, steps, gallery, table] = page!.tabs[0]!.pieces
+  expect([feature, steps, gallery, table].map((piece) => piece!.kind)).toEqual([
+    'feature',
+    'steps',
+    'gallery',
+    'compare'
+  ])
+  expect(named(feature!.picture)).toBe('Sapphire Ring | Sai cedo')
+  const entriesOf = (piece: typeof steps) =>
+    piece!.kind === 'compare' ? [] : piece!.entries.map(({ picture }) => named(picture))
+  expect(entriesOf(steps)).toEqual([
+    'Sapphire Ring | Assim ele é',
+    'Amethyst Ring | Este é o outro'
+  ])
+  expect(entriesOf(gallery)).toEqual(['Sapphire Ring | O azul', 'Amethyst Ring | O roxo'])
+  // What only has that name between brackets is a piece, as it always was.
+  const old = readDocument('[pagina] A\n[imagem] O mapa por dentro\n- Uma linha').page!
+  expect(old.pieces).toMatchObject([{ kind: 'cards', entries: [{}] }])
+})
+
 it('puts each picture where it was asked for', () => {
   const { page, problems } = readDocument(CAMPAIGN_PT)
   expect(problems).toEqual([])
@@ -75,7 +163,7 @@ it('puts each picture where it was asked for', () => {
     null,
     null,
     null,
-    'Strongbox.png',
+    'Riverhold_area_screenshot.jpg',
     null
   ])
   expect(page!.tabs[2]!.pieces.map(({ kind }) => kind)).toEqual(['timeline', 'band'])

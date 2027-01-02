@@ -7,6 +7,7 @@ import {
 import {
   CAMPAIGN_PT,
   MECHANIC_PT,
+  OLD_WORDS_PT,
   PIECE_PT
 } from '../../../../../shared/poe2/documents/made-up-guides.fixture-data'
 import { readDocument } from '../../../../../shared/poe2/documents'
@@ -98,6 +99,49 @@ it('carries the pictures inside, and shows nothing where there is none', () => {
   expect(draw({ paintings: {} }).querySelectorAll('.doc-art')).toHaveLength(0)
 })
 
+it('carries a picture of several places once', () => {
+  const blue = 'data:image/png;base64,BLUE'
+  const text = `[pagina] A
+[galeria] B
+- {Sapphire Ring}
+- {Sapphire Ring}
+- {Amethyst Ring}
+- {Ruby Ring}`
+  const file = fileOfText(
+    text,
+    { ...choices(false), known },
+    {
+      ...PARTS,
+      pictures: {
+        'base:Sapphire Ring': blue,
+        // The same drawing under another name.
+        'base:Amethyst Ring': blue,
+        'base:Ruby Ring': 'data:image/png;base64,RED'
+      },
+      sizes: new Map([[blue, [108, 90]]])
+    },
+    '2026-01-05'
+  )!
+  expect(file.html.match(/base64,BLUE/g)).toHaveLength(1)
+  const images = [...read(file.html).querySelectorAll<HTMLImageElement>('.doc-figure img')]
+  expect(images).toHaveLength(4)
+  for (const image of images.slice(0, 3)) {
+    expect(decodeURIComponent(image.getAttribute('src')!)).toContain('width="108" height="90"')
+    expect(image.getAttribute('style')).toContain('var(--photo-1)')
+  }
+  expect(images[3]!.getAttribute('src')).toBe('data:image/png;base64,RED')
+})
+
+it('keeps the caption of a picture that does not show, and the words that were none', () => {
+  const html = (text: string): string => read(make(text)!.html).body.textContent
+  const old = html(OLD_WORDS_PT)
+  for (const line of OLD_WORDS_PT.match(/(?<=(?:Imagem|Figura|Picture): )[^|\n]+/g)!) {
+    expect(old).toContain(line.trim())
+  }
+  expect(old).toMatch(/Esta frase fica[\s\S]*E esta também/)
+  expect(html(CAMPAIGN_PT)).toContain('Olhe em volta antes de descer')
+})
+
 it('does not even ask for a picture that may tell the story', () => {
   const text = `[pagina] Guia
 imagem: wiki Captain_Example.png
@@ -162,7 +206,9 @@ it('never carries a line of code, wherever it was put', () => {
           for (const { name, value } of attributes) {
             expect(name).not.toMatch(/^on|^srcdoc$/)
             if (name === 'src' || name === 'style') {
-              expect(value).toMatch(/^(?:data:|--size:\d+$|--art:\s*var\(--painting-[\w-]+\);?$)/)
+              expect(value).toMatch(
+                /^(?:data:|--size:\d+$|--art:\s*var\(--painting-[\w-]+\);?$|--photo:\s*var\(--photo-\d+\);?$)/
+              )
             }
             if (name === 'href') {
               expect(value).toMatch(/^(?:https:\/\/|#(?:tab|piece)-\d+$)/)

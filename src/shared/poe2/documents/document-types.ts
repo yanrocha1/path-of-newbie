@@ -18,6 +18,11 @@ export type Picture = {
   readonly name: string
   readonly caption: Words
   readonly spoiler: boolean
+  /** The whole line, when it may be words that only look like a request. Shown if the app knows none
+   *  by that name; otherwise only the caption stays. */
+  readonly instead?: Words
+  /** How many paragraphs came before it, for its words to keep their place. */
+  readonly at?: number
 }
 
 type Pictured = { readonly picture: Picture | null }
@@ -104,6 +109,8 @@ export type PageDocument = Pictured & {
   readonly gameVersion: string | null
   readonly numbers: readonly { readonly value: string; readonly label: string }[]
   readonly unsure: boolean
+  /** What looked like a picture under the title, and is words. */
+  readonly notes: readonly Words[]
   /** Above the tabs, for all of them. */
   readonly pieces: readonly Piece[]
   readonly tabs: readonly DocumentTab[]

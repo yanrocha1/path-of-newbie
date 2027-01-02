@@ -13,8 +13,12 @@ import {
   CHEAP,
   madeUpGuides,
   MECHANIC,
+  OLD_WORDS,
+  OPENED,
   PIECE,
-  realPicture
+  realPicture,
+  SAME_TWICE,
+  SIGNS
 } from './made-up-guides.fixture-data'
 import { forgetDocuments, useDocuments, type KeptDocument } from './documents-store'
 import { tellPages, type Made } from './made-up-talk.fixture-data'
@@ -121,14 +125,20 @@ const guides = (language?: Poe2Language) => () => madeUpGuides(language)
 export const campaign = shown({ documents: guides(), open: CAMPAIGN })
 export const campaignSpoilers = shown({ documents: guides(), open: CAMPAIGN, spoilers: true })
 export const mechanic = shown({ documents: guides(), open: MECHANIC })
+export const mechanicSpoilers = shown({ documents: guides(), open: MECHANIC, spoilers: true })
 export const mechanicLower = shown({ documents: guides(), open: MECHANIC, down: 1100 })
 export const mechanicNoPictures = shown({
   documents: guides(),
   open: MECHANIC,
+  spoilers: true,
   pictures: 'none'
 })
 export const piece = shown({ documents: guides(), open: PIECE })
 export const pieceEnglish = shown({ documents: guides('en'), open: PIECE, language: 'en' })
+export const oldWords = shown({ documents: guides(), open: OLD_WORDS })
+export const signs = shown({ documents: guides(), open: SIGNS })
+export const sameTwice = shown({ documents: guides(), open: SAME_TWICE, spoilers: true })
+export const opened = shown({ documents: guides(), open: OPENED })
 export const cheap = shown({ documents: guides(), open: CHEAP })
 export const making = shown({
   documents: () => [beingMade(), ...madeUpList(2)],

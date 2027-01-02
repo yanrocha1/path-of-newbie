@@ -1,6 +1,14 @@
 import { DOCUMENT_LIMITS as MOST, type ComparePiece } from './document-types'
 import { readUnsure, splitParts } from './document-words'
-import { isTableRule, ITEM, readField, saysNo, type Growing, type LineReader } from './line-reader'
+import {
+  isTableRule,
+  ITEM,
+  readField,
+  readPictureItem,
+  saysNo,
+  type Growing,
+  type LineReader
+} from './line-reader'
 
 type OpenRow = Growing<ComparePiece['rows'][number], never>
 export type OpenTable = Omit<Growing<ComparePiece, 'lead'>, 'rows'> & { rows: OpenRow[] }
@@ -19,15 +27,16 @@ export function readTableLine(reader: LineReader, piece: OpenTable, text: string
     }
     return
   }
-  const said = readField(text)
   const item = ITEM.exec(text)?.[1]
+  const inItem = item === undefined ? null : readPictureItem(item)
+  const said = inItem ?? readField(text)
   if (said?.field === 'columns') {
     const names = cellsOf(said.value).map((cell) => reader.words(cell, 60))
     // `| A | B`: the first column has no name of its own.
     const isFirstBare = /^\|(?!\|)/.test(said.value) && !/(?<!\|)\|$/.test(said.value)
     piece.columns = (isFirstBare ? [[], ...names] : names).slice(0, MOST.columns)
   } else if (said?.field === 'picture') {
-    piece.picture = reader.picture(said.value, piece.picture)
+    piece.picture = reader.picture(said, piece.picture, piece.lead)
   } else if (said?.field === 'spoiler' || said?.field === 'unsure') {
     const marked = piece.rows.at(-1) ?? piece
     marked[said.field] = !saysNo(said.value)

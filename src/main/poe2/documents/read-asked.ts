@@ -2,7 +2,7 @@ import { cutTo } from '../../../shared/poe2/documents/document-words'
 import { headKind } from '../../../shared/poe2/documents/document-names'
 import { visible } from '../../../shared/poe2/documents'
 import { markdownPage } from './markdown-page'
-import { HEAD } from '../../../shared/poe2/documents/read-document'
+import { headOf } from '../../../shared/poe2/documents/read-document'
 
 export type Asked = {
   readonly action: 'list' | 'read' | 'write' | 'remove'
@@ -30,7 +30,7 @@ const ACTIONS: Readonly<Record<string, Asked['action']>> = {
 }
 
 const isHead = (line: string, kinds?: readonly string[]): boolean => {
-  const kind = HEAD.exec(visible(line.slice(0, 400)))?.[1]
+  const kind = headOf(visible(line.slice(0, 400)))?.[1]
   const known = kind === undefined ? null : headKind(kind)
   return known !== null && (kinds?.includes(known) ?? true)
 }

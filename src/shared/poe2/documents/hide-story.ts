@@ -2,7 +2,7 @@ import { markCampaignNames } from '../leveling/spoiler-names'
 import { headKind } from './document-names'
 import { visible } from './document-words'
 import { readField } from './line-reader'
-import { HEAD } from './read-document'
+import { headOf } from './read-document'
 
 /** A link, a name between braces or an address: a sign inside would break it, so it is hidden whole. */
 const WHOLE = /(\[[^[\]]{1,200}\]\([^()]{1,2000}\)|\{[^{}]*\}|https?:\/\/[^\s|]+)/g
@@ -41,7 +41,7 @@ export function hideStory(text: string): string {
     .split('\n')
     .map((written) => {
       const line = visible(written)
-      const head = HEAD.exec(line.trim())
+      const head = headOf(line.trim())
       if (head) {
         hidden = false
         kind = headKind(head[1]!)

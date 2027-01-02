@@ -27,7 +27,7 @@ Cinco paradas, nesta ordem. O resto pode esperar.
 - A torre do vento | Nv 5 | pule: Não paga o tempo
   São três andares e o baú costuma vir vazio.
 - O poço de moedas | Nv 6
-  imagem: wiki Strongbox.png | Procure a tampa de ferro
+  imagem: wiki Riverhold_area_screenshot.jpg | Olhe em volta antes de descer
   Desça pela corda e abra o baú do fundo.
 - O guarda do portão | Nv 8
   Quem guarda a saída é ||o Capitão Exemplo||. Bata depois do terceiro golpe. [?]
@@ -92,7 +92,7 @@ Vá direto na mordida e guarde o resto.
 - {Prolonged Duration II}
   Fica mais tempo no inimigo.
 [destaque] Um bom lugar para treinar
-imagem: wiki Breach.png | Muita gente, pouco espaço
+imagem: wiki Sandspit_area_screenshot.jpg | Muita gente, pouco espaço
 Procure onde eles chegam juntos. Um de cada vez não ensina nada.
 [cuidados] Onde se perde tudo
 - Morder antes de marcar.
@@ -231,4 +231,86 @@ assunto: itens
 - Guardar frasco velho.
 [fontes]
 - Caderno de testes do Path of Newbie | https://example.com/frascos
+`
+
+/** A guide from before there were pictures: in its lines, "Imagem:" and "Figura:" only begin words. */
+export const OLD_WORDS_PT = `[pagina] Como ler o mapa inventado
+promessa: O que cada cor quer dizer.
+versao: 0.9.9
+Imagem: o mapa abre no centro da tela.
+[aba] As cores
+Figura: a parte escura é a que falta andar.
+[passos] Para ler
+- Abra o mapa
+  Imagem: o ponto claro é você.
+  Depois procure a saída.
+- Imagem: se ficar tudo escuro, aperte de novo
+- Siga a borda
+  Figura: Anel Que Ninguém Tem | Esta frase fica
+  imagem: https://example.com/mapa.png | E esta também
+[comparacao] Duas cores
+Picture: each line is a colour.
+- Claro | já andou
+- Escuro | falta
+[fontes]
+- Caderno de testes do Path of Newbie | https://example.com/mapa
+`
+
+/** The mistakes of a weak AI when it asks for a picture. */
+export const SIGNS_PT = `[pagina] Dois anéis, sem mistério
+versao: 0.9.9
+classe: Lich
+assunto: itens
+[imagem: Sapphire Ring | O anel azul]
+[aba] Qual usar
+[destaque] O azul primeiro
+[imagem] Sapphire Ring | Sai cedo
+Segura o frio do começo.
+[passos] O caminho
+- Pegue o azul
+- imagem: Sapphire Ring | Assim ele é
+- Troque depois
+  ![Este é o outro](Amethyst Ring)
+[galeria] Os dois
+- imagem: Sapphire Ring | O azul
+- imagem: Amethyst Ring | O roxo
+[comparacao] Ainda na dúvida?
+colunas: | Azul | Roxo
+- **Preço** | Pouco | Muito [?]
+[fontes]
+- Caderno de testes do Path of Newbie | https://example.com/dois
+`
+
+/** Each of its four lines hides something, and has a picture that waits for it to be opened. */
+export const OPENED_PT = `[pagina] Quatro surpresas
+versao: 0.9.9
+assunto: itens
+[passos] Abra uma por vez
+- A primeira
+  spoiler: sim
+  imagem: Sapphire Ring
+- A de ||Nome Inventado||
+  imagem: ||Amethyst Ring||
+[destaque] Uma parte inteira
+spoiler: sim
+imagem: Solar Amulet
+Aqui dentro tem texto.
+[galeria] E uma peça
+- {Magus Tiara}
+  spoiler: sim
+[fontes]
+- Caderno de testes do Path of Newbie | https://example.com/quatro
+`
+
+/** One photo of the wiki in two places. */
+export const SAME_TWICE_PT = `[pagina] O mesmo lugar duas vezes
+versao: 0.9.9
+[destaque] De manhã
+imagem: wiki Riverhold_area_screenshot.jpg
+Comece por aqui.
+[destaque] De noite
+imagem: wiki Riverhold_area_screenshot.jpg
+Termine aqui.
+[fontes]
+- Caderno de testes do Path of Newbie | https://example.com/lugar
 `

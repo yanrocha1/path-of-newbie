@@ -1,7 +1,7 @@
 export const MOST_PICTURE_BYTES = 300 * 1024
 const MOST_PIXELS = 2048
 /** A photo of the wiki, of a screen or a thing of the game, is larger than an icon. */
-export const MOST_PHOTO_BYTES = 1_500 * 1024
+export const MOST_PHOTO_BYTES = 4 * 1024 * 1024
 const MOST_PHOTO_PIXELS = 4096
 
 const PNG_START = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])

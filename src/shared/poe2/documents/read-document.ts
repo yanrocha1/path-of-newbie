@@ -8,9 +8,17 @@ import {
   type Words
 } from './document-types'
 import { readUnsure, safeLink, splitParts, visible } from './document-words'
-import { ITEM, LineReader, readField, saysNo, type Growing } from './line-reader'
+import {
+  ITEM,
+  LineReader,
+  readField,
+  readPictureItem,
+  readPictureSign,
+  saysNo,
+  type Growing
+} from './line-reader'
 import { readListLine, type OpenList } from './read-list'
-import { NO_OPENING, readOpeningLine, type Opening } from './read-opening'
+import { noOpening, readOpeningLine, type Opening } from './read-opening'
 import { closeTable, readTableLine, type OpenTable } from './read-table'
 
 type OpenPiece = OpenList | OpenTable
@@ -18,7 +26,10 @@ type OpenTab = Omit<Growing<DocumentTab, 'about'>, 'pieces'> & { pieces: OpenPie
 
 /** `### [passos] What to do`: the signs before it are the Markdown an AI adds by habit. A link begins
  *  the same way, and `[x]` is a box to mark. */
-export const HEAD = /^[#*>\s]{0,8}\[\s*([\p{L}][\p{L}\p{M} _-]{1,28})\s*\](?!\s*\()[\s:*]*(.*)$/u
+const HEAD = /^[#*>\s]{0,8}\[\s*([\p{L}][\p{L}\p{M} _-]{1,28})\s*\](?!\s*\()[\s:*]*(.*)$/u
+/** Null for the line of a picture written in the same signs. */
+export const headOf = (text: string): RegExpExecArray | null =>
+  readPictureSign(text) ? null : HEAD.exec(text)
 const HALF_HEAD = /^[#*>\s]{0,8}\[[^\]]*$/
 
 const isTable = (piece: OpenPiece): piece is OpenTable => piece.kind === 'compare'
@@ -27,7 +38,7 @@ const withoutLinks = (words: Words): Words =>
 
 class DocumentReader extends LineReader {
   private place: 'nowhere' | 'page' | 'tab' | 'piece' | 'sources' = 'nowhere'
-  private readonly opening: Opening = { ...NO_OPENING }
+  private readonly opening: Opening = noOpening()
   private readonly pieces: OpenPiece[] = []
   private readonly tabs: OpenTab[] = []
   private readonly sources: Source[] = []
@@ -39,7 +50,7 @@ class DocumentReader extends LineReader {
     if (text === '' || /^(?:`{3,}|~{3,}|[-*_]{3,}$)/.test(text)) {
       return
     }
-    const head = HEAD.exec(text)
+    const head = headOf(text)
     if (head) {
       this.readHead(head[1]!, head[2]!)
     } else if (this.place === 'tab') {
@@ -114,16 +125,18 @@ class DocumentReader extends LineReader {
   }
 
   private readTab(tab: OpenTab, text: string): void {
-    if (ITEM.test(text)) {
+    const item = ITEM.exec(text)?.[1]
+    const asked = item === undefined || tab.picture ? null : readPictureItem(item)
+    if (item !== undefined && !asked) {
       // The piece was forgotten: a list alone in a tab is what to do in it.
       this.readPiece(this.beginOf('steps', [], false), text)
       return
     }
-    const said = readField(text)
+    const said = asked ?? readField(text)
     if (said?.field === 'spoiler' || said?.field === 'unsure') {
       tab[said.field] = !saysNo(said.value)
     } else if (said?.field === 'picture') {
-      tab.picture = this.picture(said.value, tab.picture)
+      tab.picture = this.picture(said, tab.picture, tab.about)
     } else if (said?.field === 'title' && tab.name.length === 0) {
       tab.name = this.words(said.value, MOST.title)
     } else {
@@ -186,7 +199,10 @@ class DocumentReader extends LineReader {
     const tabs = this.tabs
       .slice(0, MOST.tabs)
       .map((tab) => ({ ...tab, pieces: this.closed(tab.pieces, arriving) }))
-      .filter((tab) => arriving || tab.pieces.length > 0 || tab.about.length > 0)
+      .filter(
+        ({ pieces: own, about, picture }) =>
+          arriving || own.length > 0 || about.length > 0 || picture !== null
+      )
     this.line = 1
     if (!arriving) {
       if (opening.title.length === 0) {

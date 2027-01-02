@@ -21,10 +21,13 @@ export function picturesIn(raw: unknown): KeptPictures | undefined {
   return found.length > 0 ? Object.fromEntries(found) : undefined
 }
 
+/** A name no picture has: the caption stays on the page without it. */
+const NO_PICTURE = 'img-000000000000'
+
 function attachedIn(line: string): string | null {
   const said = readField(line.trim())
   const picture = said?.field === 'picture' ? readPicture(said.value) : null
-  return picture?.from === 'attached' ? picture.name : null
+  return picture?.from === 'attached' && picture.name !== NO_PICTURE ? picture.name : null
 }
 
 /** Brings each picture of the person the text asks for into the page, so that it does not depend on
@@ -75,13 +78,17 @@ export async function keepPictures(
     const name = names.get(written)
     if (!name) {
       missing.push(written)
+    }
+    const { label, value } = readField(line.trim())!
+    const end = /(?<!\|)\|(?!\|)/.exec(value)?.index ?? value.length
+    if (!name && end === value.length) {
       continue
     }
-    const at = line.search(/[:：]/) + 1
-    const rest = line.slice(at)
-    const end = /(?<!\|)\|(?!\|)/.exec(rest)?.index ?? rest.length
-    const hides = rest.slice(0, end).includes('||') ? '||' : ''
-    lines.push(`${line.slice(0, at)} ${hides}anexo ${name}${hides} ${rest.slice(end)}`.trimEnd())
+    const hides = value.slice(0, end).includes('||') ? '||' : ''
+    const indent = /^\s*/.exec(line)![0]
+    lines.push(
+      `${indent}${label}: ${hides}anexo ${name ?? NO_PICTURE}${hides} ${value.slice(end)}`.trimEnd()
+    )
   }
   return { text: lines.join('\n'), pictures, missing }
 }

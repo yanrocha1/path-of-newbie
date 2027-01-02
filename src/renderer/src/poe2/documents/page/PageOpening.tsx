@@ -2,9 +2,10 @@ import type { PageDocument, Subject } from '../../../../../shared/poe2/documents
 import type { TextKey } from '../../i18n/texts'
 import type { IconName } from '../../shell/Icon'
 import { usePage } from './page-context'
-import { Backdrop, PagePicture } from './PagePicture'
-import { PageWords, Unsure } from './PageWords'
+import { Backdrop } from './Backdrop'
+import { PageWords, Paragraphs, Unsure } from './PageWords'
 import { paintingOf, SUBJECT_PAINTING, type PaintingId } from './paintings'
+import { usePicture, withRest } from './use-picture'
 
 export const SUBJECT: Readonly<Record<Subject, { icon: IconName; label: TextKey }>> = {
   campaign: { icon: 'flag', label: 'docCampaign' },
@@ -27,6 +28,7 @@ export function PageOpening(props: {
   const { page } = props
   const painting = paintingOf(page.picture)
   const { t } = usePage()
+  const { figure, rest } = usePicture(painting ? null : page.picture)
   return (
     <header className="doc-opening">
       <Backdrop id={painting ?? props.art ?? SUBJECT_PAINTING[page.subject]} />
@@ -44,6 +46,7 @@ export function PageOpening(props: {
             <PageWords words={page.about} />
           </p>
         ) : null}
+        <Paragraphs of={withRest(page.notes, rest)} className="doc-promise" />
         {page.numbers.length > 0 ? (
           <ul className="doc-numbers">
             {page.numbers.map(({ value, label }, at) => (
@@ -55,7 +58,7 @@ export function PageOpening(props: {
           </ul>
         ) : null}
       </div>
-      {painting ? null : <PagePicture picture={page.picture} />}
+      {figure}
     </header>
   )
 }

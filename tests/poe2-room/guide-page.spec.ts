@@ -109,10 +109,11 @@ test('the menu follows the hand of the person too', async ({ page }) => {
 test('a picture that does not exist leaves no place for it', async ({ page }) => {
   await open(page, 'mechanicNoPictures')
   await page.locator('.docs-room').evaluate((room) => room.scrollTo(0, room.scrollHeight))
-  await expect(page.locator('.doc-figure, .doc-plate')).toHaveCount(0)
+  await expect(page.getByText('Muita gente, pouco espaço')).toBeVisible()
+  await expect(page.locator('.doc-figure[data-from="wiki"]')).toHaveCount(0)
   const columns = await page
     .locator('.doc-piece[data-kind="feature"]')
-    .first()
+    .last()
     .evaluate((piece) => getComputedStyle(piece).gridTemplateColumns.split(' ').length)
   expect(columns).toBe(1)
 })
@@ -170,4 +171,112 @@ test('the ring on Back is only for who walks by the keyboard', async ({ page }) 
   await page.keyboard.press('Enter')
   await back.waitFor()
   expect(await isRinged()).toBe(true)
+})
+
+/** The largest jump of light between one column of the picture and the next. */
+async function sharpestEdge(page: Page, shot: Buffer): Promise<number> {
+  return page.evaluate(async (data) => {
+    const image = new Image()
+    image.src = `data:image/png;base64,${data}`
+    await image.decode()
+    const canvas = document.createElement('canvas')
+    canvas.width = image.width
+    canvas.height = image.height
+    const brush = canvas.getContext('2d')!
+    brush.drawImage(image, 0, 0)
+    const { data: dots } = brush.getImageData(0, 0, image.width, image.height)
+    const light = Array.from({ length: image.width }, (_, x) => {
+      let sum = 0
+      for (let y = 0; y < image.height; y += 1) {
+        const at = (y * image.width + x) * 4
+        sum += dots[at]! + dots[at + 1]! + dots[at + 2]!
+      }
+      return sum / image.height / 3
+    })
+    return Math.max(...light.map((one, x) => Math.abs(one - (light[x - 1] ?? one))))
+  }, shot.toString('base64'))
+}
+
+for (const size of [...SIZES, { width: 2560, height: 1440 }]) {
+  test(`at ${size.width} the road fades out behind the words`, async ({ page }) => {
+    await page.setViewportSize(size)
+    await open(page, 'campaign')
+    const band = page.locator('.doc-piece[data-kind="band"]')
+    await band.scrollIntoViewIfNeeded()
+    await band.locator('.doc-words').evaluate((words) => {
+      words.style.visibility = 'hidden'
+      // All white and of the size of the road, so that only how it fades is measured.
+      const white = `<svg xmlns="http://www.w3.org/2000/svg" width="2008" height="783"><rect width="100%" height="100%" fill="#fff"/></svg>`
+      const art = words.parentElement!.querySelector<HTMLElement>('.doc-art')!
+      art.style.setProperty('--art', `url("data:image/svg+xml,${encodeURIComponent(white)}")`)
+    })
+    expect(await sharpestEdge(page, await band.screenshot())).toBeLessThan(2)
+  })
+
+  test(`at ${size.width} the piece of the opening stays off the face of the class`, async ({
+    page
+  }) => {
+    await page.setViewportSize(size)
+    for (const story of ['piece', 'pieceEnglish', 'signs']) {
+      await open(page, story)
+      const figure = page.locator('.doc-opening > .doc-figure')
+      await figure.locator('img').waitFor()
+      const at = await figure.evaluate((one) => {
+        const edge = one.closest('.doc')!.getBoundingClientRect()
+        const words = one.parentElement!.querySelector('.doc-words')!.getBoundingClientRect()
+        const range = document.createRange()
+        range.selectNodeContents(one.querySelector('figcaption')!)
+        const caption = range.getBoundingClientRect()
+        return {
+          under: one.getBoundingClientRect().top >= words.bottom,
+          right: (caption.right - edge.left) / edge.width
+        }
+      })
+      expect(at.under).toBe(true)
+      expect(at.right).toBeLessThan(0.6)
+    }
+  })
+}
+
+test('a gem shows the drawing of the tables on a plate close around it', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await open(page, 'mechanic')
+  const plate = page.locator('[data-kind="feature"] [data-kind="gem"] .doc-plate').first()
+  const inTable = await page.locator('thead .gem-stone img').first().getAttribute('src')
+  await expect(plate.locator('img')).toHaveAttribute('src', inTable!)
+  const sizes = await plate.evaluate((one) => [
+    one.querySelector('img')!.getBoundingClientRect().width,
+    one.getBoundingClientRect().width
+  ])
+  expect(sizes[0]).toBe(88)
+  expect(sizes[1]).toBeLessThan(130)
+})
+
+test('what was not confirmed is as large as the rest of the table', async ({ page }) => {
+  for (const story of ['mechanic', 'piece']) {
+    await open(page, story)
+    const letters = await page
+      .locator('.doc table .doc-unsure')
+      .first()
+      .evaluate((one) =>
+        [one, one.closest('tr')!.querySelector('td')!].map((each) => {
+          const { fontSize, fontFamily } = getComputedStyle(each)
+          return `${fontSize} ${fontFamily}`
+        })
+      )
+    expect(letters[0]).toBe(letters[1])
+  }
+})
+
+test('what the person opens shows its picture too', async ({ page }) => {
+  await open(page, 'opened')
+  const pictures = page.locator('.doc-figure img')
+  await expect(pictures).toHaveCount(0)
+  const closed = page.locator('.doc-spoiler')
+  const count = await closed.count()
+  expect(count).toBe(4)
+  for (let left = count; left > 0; left -= 1) {
+    await closed.first().click()
+    await expect(pictures).toHaveCount(count - left + 1)
+  }
 })

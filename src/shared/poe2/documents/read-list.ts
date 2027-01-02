@@ -11,6 +11,7 @@ import {
   isTableRule,
   ITEM,
   readField,
+  readPictureItem,
   saysNo,
   type Growing,
   type LineReader,
@@ -60,7 +61,7 @@ function tagOf(reader: LineReader, kind: DocumentTag['kind'], value: string): Do
 
 function readEntryField(reader: LineReader, entry: OpenEntry, said: Said): void {
   if (said.field === 'picture') {
-    entry.picture = reader.picture(said.value, entry.picture)
+    entry.picture = reader.picture(said, entry.picture, entry.text)
     return
   }
   const { text, unsure } = readUnsure(said.value)
@@ -99,9 +100,26 @@ export function readListLine(reader: LineReader, piece: OpenList, text: string):
     return
   }
   const item = isRow ? text.replace(/^\||\|$/g, '') : ITEM.exec(text)?.[1]
+  const asked = item === undefined ? null : readPictureItem(item)
+  if (asked && !piece.isFull) {
+    const before = piece.entries.at(-1)
+    if (before && !before.picture) {
+      readEntryField(reader, before, asked)
+      return
+    }
+    // In a gallery the picture is the thing itself.
+    if (!before && !piece.picture && piece.kind !== 'gallery') {
+      piece.picture = reader.picture(asked, null, piece.lead)
+      return
+    }
+  }
   if (item !== undefined) {
     if (piece.entries.length < MOST.entries) {
-      piece.entries.push(readEntry(reader, item))
+      const entry = readEntry(reader, asked ? '' : item)
+      piece.entries.push(entry)
+      if (asked) {
+        readEntryField(reader, entry, asked)
+      }
     } else {
       piece.isFull = true
       reader.tell('too-much', 'entries')
@@ -117,7 +135,7 @@ export function readListLine(reader: LineReader, piece: OpenList, text: string):
     const marked = last ?? piece
     marked[said.field] = !saysNo(said.value)
   } else if (said?.field === 'picture' && !last) {
-    piece.picture = reader.picture(said.value, piece.picture)
+    piece.picture = reader.picture(said, piece.picture, piece.lead)
   } else if (said && last) {
     readEntryField(reader, last, said)
   } else {

@@ -7,12 +7,13 @@ import { ItemIcon } from '../../shell/ItemIcon'
 import { PieceDrawing } from '../../shell/PieceFigure'
 import type { KnownName } from './known-names'
 import { usePage } from './page-context'
+import { Photo } from './Photo'
 import { keyOfKnown } from './picture-keys'
 
 /** Already in the file, or else our own symbol. */
 function InFile(props: { known: KnownName; children: React.ReactNode }): React.JSX.Element {
   const address = usePage().file?.picture([keyOfKnown(props.known)])
-  return address ? <img src={address} alt="" /> : <>{props.children}</>
+  return address ? <Photo address={address} alt="" /> : <>{props.children}</>
 }
 
 function Drawing({ known }: { known: KnownName }): React.JSX.Element {

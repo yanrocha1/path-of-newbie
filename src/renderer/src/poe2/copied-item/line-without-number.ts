@@ -4,7 +4,10 @@ import { nameOfLine } from './adjust-words'
 
 const NUMBER = String.raw`[+-]?\d+(?:[.,]\d+)*`
 /** "20 to 34", "20 a 34" and "de 20 a 34". */
-const RANGE = new RegExp(String.raw`(?:\bde )?(${NUMBER})(?: to | a | até |[-–])(${NUMBER})`, 'i')
+const RANGE = new RegExp(
+  String.raw`(?:\bde )?(${NUMBER})(?: to | a | até |[-\u2013])(${NUMBER})`,
+  'i'
+)
 const ONE = new RegExp(NUMBER)
 const EACH = new RegExp(NUMBER, 'g')
 const SAME = 0.011

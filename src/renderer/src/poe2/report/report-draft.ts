@@ -3,7 +3,6 @@ import { createNonSecureContextUuid } from '../../../../shared/identifiers/non-s
 import type {
   Poe2ReportKind,
   Poe2ReportPreview,
-  Poe2ReportScreen,
   Poe2ReportSent
 } from '../../../../shared/poe2/report'
 
@@ -13,8 +12,6 @@ export type NotSent = Exclude<Poe2ReportSent, 'sent' | 'queued' | 'expired'>
 /** What the person tells. Any change makes it another report, with another number. */
 export type ReportWords = {
   kind: Poe2ReportKind
-  /** Null while it is the one under the window. */
-  screen: Poe2ReportScreen | null
   happened: string
   photos: readonly File[]
   facts: boolean
@@ -46,7 +43,6 @@ export type ReportDraft = ReportWords & {
 
 const empty = (): ReportDraft => ({
   kind: 'broken',
-  screen: null,
   happened: '',
   photos: [],
   facts: true,

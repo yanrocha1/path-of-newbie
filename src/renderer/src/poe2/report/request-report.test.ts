@@ -11,7 +11,6 @@ it('sends the errors of the window as they were', async () => {
   window.poe2StartReport = { errors: ['the first error', 'the second error'] }
   const draft = {
     kind: 'broken' as const,
-    screen: null,
     happened: 'a',
     photos: [],
     facts: true,

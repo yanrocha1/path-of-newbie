@@ -148,6 +148,11 @@ export const ptLive = {
   matchWhich: 'Mais de uma combinação dá esses números. Qual é a sua?',
   matchMarked: 'Para ficar igual ao jogo, algo que você marcou teria de mudar. O que está certo?',
   matchLeave: 'Deixar como eu marquei',
+  matchMissed:
+    'Com esses números, falta a você um bônus que o app contava como seu. O que está certo?',
+  matchLacksNone: 'Não me falta nenhum',
+  matchAllThree: 'Para mudar um atributo, preencha os três.',
+  matchTookRest: 'Já peguei os bônus de depois da campanha',
   matchNone: 'Nenhum a mais',
   matchTook: 'Peguei {what} ({when})',
   matchDidNotTake: 'Não peguei {what} ({when})',

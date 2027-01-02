@@ -1,5 +1,5 @@
 import { headOfItem } from '../copied-item/item-text'
-import { sameOne, sameRare } from '../copied-item/same-one'
+import { sameOne, sameRare, sameRareName } from '../copied-item/same-one'
 import type { JewelSlot } from './own-pieces'
 
 /** Why only the person can say which socket: what it does changes with the socket, every one has a jewel,
@@ -67,9 +67,9 @@ export function placeOfJewel(of: {
   if (slot === undefined) {
     return { is: 'ask', why: 'full-sockets', among: sockets }
   }
-  // Two rares only share a name by chance.
-  if (limit === null && rarity !== 'rare' && named.length > 0) {
-    return { is: 'ask', why: 'same-name', among: [...named, ...empty] }
+  const twins = rarity === 'rare' ? named.filter((one) => sameRareName(textIn(one)!, text)) : named
+  if (limit === null && twins.length > 0) {
+    return { is: 'ask', why: 'same-name', among: [...twins, ...empty] }
   }
   return another !== undefined && (!isAllRead || DEPENDS.test(text))
     ? { is: 'ask', why: 'which-socket', among: empty }

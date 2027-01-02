@@ -120,7 +120,7 @@ export function ownNumbers(
     }
     const game = await gameData()
     const progress = progressAt(own.level)
-    const { left, assumed } = own.rewards ?? NO_REWARDS_KNOWN
+    const { left, assumed, isOnlyRest } = own.rewards ?? NO_REWARDS_KNOWN
     const emptySockets = own.taken.filter(
       (id) =>
         own.points.byId.get(id)?.isSocket && !own.pieces.some(({ slot }) => slot === jewelSlot(id))
@@ -205,6 +205,7 @@ export function ownNumbers(
         withoutAscendancy,
         progress,
         ...(LEANS.some((number) => left[number]) && { rewardsUnknown: true as const }),
+        ...(isOnlyRest && { restUnknown: true as const }),
         ...(assumed && { bonusesAssumed: true as const }),
         ...(emptySockets > 0 && { emptySockets }),
         attributes

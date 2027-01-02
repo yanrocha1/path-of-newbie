@@ -1,5 +1,5 @@
 import { ITEM_SLOTS } from '../highlight-targets'
-import { CAMPAIGN } from './campaign-table'
+import { actOfLevel, CAMPAIGN } from './campaign-table'
 import type { ActGem, ActPiece, ActPoints, ActSkill, BuildAct } from './guide-acts'
 import { LOOK_FOR } from './look-for'
 import {
@@ -20,12 +20,14 @@ export type LevelingMarks = {
   readonly points?: Readonly<Record<string, number>>
   /** Whether they took all the bonuses was asked, and they answered. */
   readonly asked?: true
+  /** Their no: of the bonuses up to this act. Without it, one said in an older version: of all. */
+  readonly notAll?: number
   /** What their yes marked, and at which level, to be taken back in one click. */
   readonly all?: { readonly level: number; readonly steps: readonly string[] }
   /** The numbers they read in the game and that the bonuses marked here explain. */
-  readonly matched?: readonly MatchedNumber[]
-  /** When they were read, and at which level: a bonus of after the campaign may have come since. */
-  readonly matchedAt?: { readonly level: number | null; readonly at: number }
+  readonly matched?: Readonly<Partial<Record<MatchedNumber, MatchedAt>>>
+  /** When they last matched any. */
+  readonly matchedAt?: number
   /** The steps those numbers marked: one marked by hand is in none of them, and weighs more. */
   readonly byMatch?: readonly string[]
 }
@@ -40,6 +42,8 @@ export const MATCHED_NUMBERS = [
   'energyShield'
 ] as const
 export type MatchedNumber = (typeof MATCHED_NUMBERS)[number]
+/** When a number was read, and at which level: a bonus of after the campaign may have come since. */
+export type MatchedAt = { readonly level: number | null; readonly at: number }
 
 /** What the AI wrote for one path of a build. A part it did not write stays as the guide has it. */
 export type LevelingEdits = {
@@ -160,7 +164,14 @@ export const LEVELS_AFTER = 2
 
 /** The answer to whether the person took every bonus of the levels behind them. One they may not have
  *  reached yet stays unknown, and one they said they do not have stays so. */
-export function withAllTaken(marks: LevelingMarks, level: number, all: boolean): LevelingMarks {
+export function withAllTaken(
+  before: LevelingMarks,
+  level: number,
+  all: boolean,
+  /** Where they are. */
+  act: LevelingActId = actOfLevel(level)
+): LevelingMarks {
+  const { notAll: _, ...marks } = before
   const due = CAMPAIGN.rewards.filter(
     (one) => one.level !== null && one.level + LEVELS_AFTER <= level
   )
@@ -172,12 +183,26 @@ export function withAllTaken(marks: LevelingMarks, level: number, all: boolean):
     ...marks,
     steps: { ...taken, ...marks.steps },
     asked: true,
+    ...(!all && { notAll: act }),
     ...(steps.length > 0 && { all: { level, steps } })
   }
 }
 
-/** They were asked whether they took every bonus, and said no. */
-export const saidNotAll = ({ asked, all }: LevelingMarks): boolean => asked === true && !all
+/** They said that they did not take every bonus, when they were in this act or further. */
+export const saidNotAll = (
+  { asked, all, notAll }: LevelingMarks,
+  { act }: { readonly act: number }
+): boolean => asked === true && !all && act <= (notAll ?? Infinity)
+
+/** They have all that comes after the campaign. */
+export function withRestTaken(marks: LevelingMarks): LevelingMarks {
+  const rest = CAMPAIGN.rewards.filter(({ level, node }) => level === null && node !== null)
+  const steps = rest.map(({ id }) => bonusStep(id))
+  return {
+    ...steps.reduce(withoutYesOf, marks),
+    steps: { ...marks.steps, ...Object.fromEntries(steps.map((step) => [step, true])) }
+  }
+}
 
 /** The yes taken back: what it marked is not known again, but for what the person said since then. */
 export function withoutAllTaken({ all, asked, ...marks }: LevelingMarks): LevelingMarks {
@@ -205,10 +230,13 @@ const isOption = (step: string, option: unknown): boolean =>
 
 /** Field by field; null when it is not one of ours. */
 export function marksIn(raw: unknown): LevelingMarks | null {
-  const { version, steps, options, points, asked, all, matched, matchedAt, byMatch } = looseIn(raw)
-  const read = looseIn(matchedAt)
+  const { version, steps, options, points, asked, notAll, all, matched, matchedAt, byMatch } =
+    looseIn(raw)
   const found = listIn(byMatch).filter(isStepId)
-  const same = MATCHED_NUMBERS.filter((number) => listIn(matched).includes(number))
+  const same = MATCHED_NUMBERS.flatMap((number) => {
+    const { level, at } = looseIn(looseIn(matched)[number])
+    return Number.isFinite(at) ? [[number, { level: levelIn(level), at: Number(at) }] as const] : []
+  })
   const yes = { level: levelIn(looseIn(all).level), steps: listIn(looseIn(all).steps) }
   const counts = optionsIn(points).filter(
     (one): one is [string, number] => isStepId(one[0]) && countIn(one[1]) > 0
@@ -226,9 +254,9 @@ export function marksIn(raw: unknown): LevelingMarks | null {
         ),
         ...(counts.length > 0 && { points: Object.fromEntries(counts) }),
         ...(asked === true && { asked }),
-        ...(same.length > 0 && { matched: same }),
-        ...(typeof read.at === 'number' &&
-          Number.isFinite(read.at) && { matchedAt: { level: levelIn(read.level), at: read.at } }),
+        ...(countIn(notAll) > 0 && { notAll: countIn(notAll) }),
+        ...(same.length > 0 && { matched: Object.fromEntries(same) }),
+        ...(Number.isFinite(matchedAt) && { matchedAt: Number(matchedAt) }),
         ...(found.length > 0 && { byMatch: found }),
         ...(yes.level !== null && { all: { level: yes.level, steps: yes.steps.filter(isStepId) } })
       }

@@ -44,7 +44,7 @@
     gap: var(--poe2-space-2);
     max-width: calc(var(--poe2-unit) * 56);
   }
-  .point-clicked .point-choice > :last-child {
+  .point-clicked .point-choice > :is(:last-child, .socket-news) {
     display: flex;
     flex-wrap: wrap;
     gap: var(--poe2-space-2) var(--poe2-space-3);

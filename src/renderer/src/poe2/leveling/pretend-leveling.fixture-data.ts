@@ -313,6 +313,7 @@ export function pretendLeveling(told: PretendLeveling): Poe2LevelingApi {
     readCampaign: async () => ({ answer: null, whose: '', isNew: false }),
     sayCampaign: async () => true,
     matchGame: async () => false,
+    tookRest: async () => false,
     onChanged: () => () => {}
   }
 }

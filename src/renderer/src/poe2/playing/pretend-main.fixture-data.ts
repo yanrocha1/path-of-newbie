@@ -242,6 +242,7 @@ const QUIET: Main = {
     readCampaign: async () => ({ answer: null, whose: '', isNew: false }),
     sayCampaign: async () => true,
     matchGame: async () => false,
+    tookRest: async () => false,
     onChanged: never
   },
   poe2Prices: { get: async () => ({ is: 'off' }), onChanged: never },

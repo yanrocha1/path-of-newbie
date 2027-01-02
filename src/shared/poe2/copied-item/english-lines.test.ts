@@ -25,6 +25,11 @@ it('tells at once a line that is in none of the sentences of the game', () => {
   for (const text of [HERALD, HERALD_IN_BAG, AROUND, UNIQUE, TIMELESS, detailed]) {
     expect(unknownIn(text)).toEqual([])
   }
+  // Of the item, or of who sells it, and not of what it does.
+  for (const aside of ['Note: ~price 1 exalted', 'Twice Corrupted', 'Unmodifiable']) {
+    expect(unknownIn(`${HERALD}\n--------\n${aside}`)).toEqual([])
+    expect(unknownIn(`${WITH_ODD_LINE}\n--------\n${aside}`)).toHaveLength(1)
+  }
 })
 
 it('reads in Portuguese the limit and the radius of a jewel', () => {

@@ -681,7 +681,7 @@ it('takes one yes for all the bonuses up to the level, and never asks again', ()
   // The one they said they do not have stays so.
   expect(plan.left.filter((id) => id.startsWith('bonus/'))).toEqual(['bonus/a3-pontos-1'])
   const no = withAllTaken(said, 66, false)
-  expect(no).toEqual({ ...said, asked: true })
+  expect(no).toEqual({ ...said, asked: true, notAll: 7 })
   expect(planOf(build, 66, no, withPoints(87))).not.toHaveProperty('asks')
   expect(marksIn(JSON.parse(JSON.stringify(yes)))).toEqual(yes)
 })

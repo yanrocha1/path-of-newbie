@@ -118,7 +118,12 @@ it('asks the engine for nothing more when all is already the same', async () => 
 })
 
 it('finds the choice of defence by the energy shield, and the bonus of mana they lack', async () => {
-  const { unfit, bonuses } = await pretend().found({ energyShield: 3600, mana: 648 })
+  const typed = { energyShield: 3600, mana: 648 }
+  const { say, found } = pretend()
+  const first = await say(typed)
+  const question = first?.is === 'ask' ? first.question : null
+  expect(question?.why).toBe('missed')
+  const { unfit, bonuses } = await found(typed, [question!.options[0]!.key])
   expect(unfit).toEqual([])
   expect(bonuses).toMatchObject({ [DEFENCE]: 'one-defence', 'a4-mana': false })
 })
@@ -208,8 +213,10 @@ it('keeps nothing when a number that was already the same would no longer be', a
 
 it('leaves out what they do not know', async () => {
   const { found, sayAttributes } = pretend()
-  const { fits, unfit, bonuses } = await found({ fire: null, mana: null, str: null, int: 155 })
+  const { fits, unfit, bonuses } = await found({ fire: null, mana: null, str: null })
   expect([fits.includes('fire'), fits.includes('mana'), unfit]).toEqual([false, false, []])
   expect('a3-fogo' in bonuses || 'a4-mana' in bonuses).toBe(false)
-  expect(sayAttributes).toHaveBeenCalledWith({ str: 50, dex: 90, int: 155 }, 'ana', 1)
+  // The ones it has for the others were never read in the game: another one alone is not kept.
+  expect((await found({ str: null, dex: null, int: 155 })).unfit).toEqual(['int'])
+  expect(sayAttributes).not.toHaveBeenCalled()
 })

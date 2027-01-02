@@ -66,7 +66,7 @@ function isMatchRequest(raw: unknown): raw is MatchRequest {
 export function registerPoe2Leveling(
   store: Poe2BuildStore,
   live: {
-    readonly desk: Pick<LiveDesk, 'state'>
+    readonly desk: Pick<LiveDesk, 'state' | 'who'>
     readonly onState: (listener: () => void) => void
     readonly bonusesMarked: () => void
     readonly matchGame: ReturnType<typeof matchGame>
@@ -185,11 +185,25 @@ export function registerPoe2Leveling(
         return answer ?? false
       }
       const { found, ...told } = answer
-      if (found.fits.length > 0 && !(await bonuses.keep(found))) {
+      // One that did not fit is no longer a number they confirmed.
+      if (found.fits.length + found.unfit.length > 0 && !(await bonuses.keep(found))) {
         return false
       }
       marked()
       return told
+    })
+  })
+  handle(POE2_LEVELING_CHANNELS.tookRest, async (of) => {
+    if (typeof of !== 'string' || of.length > LONGEST_CHARACTER) {
+      return refused()
+    }
+    return withoutPlaces(async () => {
+      const who = live.desk.who()
+      if (who.is !== 'character' || who.key !== of || !(await bonuses.tookRest())) {
+        return false
+      }
+      marked()
+      return true
     })
   })
   return desk

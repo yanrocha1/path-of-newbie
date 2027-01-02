@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { isUnidentified, jewelItem, type CopiedItemCard } from '../../../../shared/poe2/copied-item'
 import { sameOne } from '../../../../shared/poe2/copied-item/same-one'
-import { jewelSlot, socketOf, type JewelSlot, type OwnPieces } from '../../../../shared/poe2/live'
+import { jewelSlot, socketOf, type OwnPieces } from '../../../../shared/poe2/live'
 import {
   JEWEL_ASKS,
   mayHaveMore,
@@ -10,7 +10,7 @@ import {
 } from '../../../../shared/poe2/live/jewel-place'
 import { TREE_NOW } from '../../../../shared/poe2/live/way-ahead'
 import type { Poe2CompactTree } from '../../../../shared/poe2/tree'
-import type { PlayingJewels, SocketNews } from '../../../../shared/poe2/windows/playing-jewels'
+import type { SocketNews } from '../../../../shared/poe2/windows/playing-jewels'
 import type { SocketAct } from '../../../../shared/poe2/windows/playing-acts'
 import { treeIn } from '../../../../shared/poe2/build/build-view'
 import { useBuild } from '../build/current-build'
@@ -20,6 +20,17 @@ import { useTreeView } from '../tree/tree-view'
 import { useCopiedItem } from '../copied-item/copied-item-store'
 import { openTab } from '../shell/shell-place'
 import { treeOf } from '../tree/use-tree-data'
+import {
+  asksOf,
+  nextOf,
+  NO_QUESTION,
+  questionOf,
+  withQuestion,
+  type Asking,
+  type Jewel,
+  type Question,
+  type Questions
+} from './jewel-questions'
 import { useLive } from './live-store'
 import { takeJewelOut, undoLast, useOwnPieces, wearCopied } from './own-pieces-store'
 
@@ -30,20 +41,12 @@ const NEWS_MS = 12_000
 /** Copied twice in a row, it is still the same jewel and not a second one. */
 const TWICE_MS = 2_500
 
-type Jewel = { readonly id: string; readonly text: string; readonly name: string }
-
-type Choosing = Jewel & {
-  readonly asks: NonNullable<PlayingJewels['asks']>
-  /** Where it goes as the sockets are now. Those filled since it was asked are never among them. */
-  readonly again: () => Extract<JewelPlace, { is: 'ask' }> | null
-}
-type State = {
+type State = Questions & {
   readonly open: { readonly socket: number; readonly waits: 'empty' | 'swap' | null } | null
-  readonly choosing: Choosing | null
   readonly recent: Jewel | null
   readonly news: { readonly is: SocketNews; readonly name: string; readonly of: string } | null
 }
-const NOTHING: State = { open: null, choosing: null, recent: null, news: null }
+const NOTHING: State = { ...NO_QUESTION, open: null, recent: null, news: null }
 
 /** The socket the person opened, the jewel that looks for one, and what came of it. */
 export const useJewels = create<State>(() => NOTHING)
@@ -60,13 +63,18 @@ function tell(is: SocketNews, { name, id }: Pick<Jewel, 'name' | 'id'>): void {
 }
 
 function open(socket: number, waits: 'empty' | 'swap' | null): void {
-  useJewels.setState({ open: { socket, waits }, choosing: null })
+  useJewels.setState({ ...NO_QUESTION, open: { socket, waits } })
   after('wait', WAIT_MS, closeSocket)
 }
 
+/** The next jewel that waits is asked about then. */
 export function closeSocket(): void {
   clearTimeout(timers.wait)
-  useJewels.setState({ open: null, choosing: null })
+  const next = nextOf(useJewels.getState().later)
+  useJewels.setState({ ...next, open: null })
+  if (next.choosing) {
+    after('wait', WAIT_MS, closeSocket)
+  }
 }
 
 /** Only those the character has: one the tree does not have yet is never offered. */
@@ -103,17 +111,24 @@ async function put(jewel: Jewel, socket: number, waits: 'empty' | 'swap' | null)
     tell('failed', jewel)
     return
   }
-  const { open: now } = useJewels.getState()
+  const { open: now, choosing } = useJewels.getState()
   tell('placed', jewel)
+  if (!now) {
+    // By now the question may be of another jewel, and it stays.
+    if (choosing?.id === jewel.id) {
+      closeSocket()
+    }
+    return
+  }
   // One after another, without beginning again at each socket.
   const next =
     waits === 'empty'
       ? (await socketsNow()).find((one) => one !== socket && textIn(one) === undefined)
       : undefined
-  if (now && now.socket !== socket) {
+  if (now.socket !== socket) {
     return
   }
-  if (next === undefined || !now) {
+  if (next === undefined) {
     closeSocket()
   } else {
     open(next, 'empty')
@@ -196,8 +211,8 @@ const wornKey = ({ worn, jewels }: OwnPieces): string => JSON.stringify([worn, j
 /** Another character has other sockets. */
 useOwnPieces.subscribe(({ pieces }, { pieces: before }) => {
   if (pieces.character !== before.character && pieces.whose !== 'unsure') {
+    useJewels.setState({ ...NO_QUESTION, news: null })
     closeSocket()
-    useJewels.setState({ news: null })
   }
   const { choosing } = useJewels.getState()
   if (choosing && JSON.stringify(pieces.jewels) !== JSON.stringify(before.jewels)) {
@@ -222,40 +237,21 @@ function showSockets(): void {
   openTab(isTheirs ? 'playing' : 'tree')
 }
 
-const asksOf = ({ why, among }: Extract<JewelPlace, { is: 'ask' }>): Choosing['asks'] => ({
-  why,
-  among: among.map((slot) => socketOf(slot)!)
-})
-
 /** Another jewel went in or out while the person chooses: what they were asked is answered, or is now
  *  another question. */
-function askAgain(choosing: Choosing): void {
+function askAgain(choosing: Question): void {
   const place = choosing.again()
-  useJewels.setState({ choosing: place && { ...choosing, asks: asksOf(place) } })
-  if (!place) {
-    clearTimeout(timers.wait)
+  if (place) {
+    useJewels.setState({ choosing: { ...choosing, asks: asksOf(place) } })
+  } else {
+    closeSocket()
   }
 }
 
-function ask(
-  jewel: Jewel,
-  place: Extract<JewelPlace, { is: 'ask' }>,
-  placeNow: () => JewelPlace
-): void {
+function ask(jewel: Jewel, place: Asking, placeNow: () => JewelPlace): void {
   const jewels = (): OwnPieces['jewels'] => useOwnPieces.getState().pieces.jewels
-  const had = jewels()
-  const again = (): ReturnType<Choosing['again']> => {
-    const isNew = (slot: JewelSlot): boolean =>
-      jewels().some((one) => one.slot === slot && !had.some((was) => was.text === one.text))
-    const now = placeNow()
-    // A socket left empty asks too: only their click puts it in, for they were about to choose.
-    const next =
-      now.is === 'put' ? ({ is: 'ask', why: 'which-socket', among: [now.slot] } as const) : now
-    const among = next.is === 'ask' ? next.among.filter((slot) => !isNew(slot)) : []
-    return next.is === 'ask' && among.length > 0 ? { ...next, among } : null
-  }
-  const choosing = { ...jewel, asks: asksOf(place), again }
-  useJewels.setState({ open: null, choosing, news: null })
+  const asked = withQuestion(useJewels.getState(), questionOf(jewel, place, placeNow, jewels))
+  useJewels.setState({ ...asked, open: null, news: null })
   after('wait', WAIT_MS, closeSocket)
   showSockets()
 }

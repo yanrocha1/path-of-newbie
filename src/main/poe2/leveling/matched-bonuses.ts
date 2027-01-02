@@ -2,12 +2,12 @@ import {
   saidBonuses,
   withMatched,
   type Matched,
-  type MatchedAt,
   type SaidBonuses
 } from '../../../shared/poe2/leveling/match-game'
 import {
   bonusStep,
   NO_MARKS,
+  withRestTaken,
   type LevelingMarks
 } from '../../../shared/poe2/leveling/leveling-saved'
 import type { LiveState } from '../../../shared/poe2/live'
@@ -33,7 +33,7 @@ function withNewest(marks: LevelingMarks, from: LevelingMarks): LevelingMarks {
     options: { ...only(from.options, isBonus), ...only(marks.options, (step) => !isOld(step)) },
     ...(byMatch && { byMatch: byMatch.filter(isBonus) }),
     ...(matched && { matched }),
-    ...(matchedAt && { matchedAt })
+    ...(matchedAt !== undefined && { matchedAt })
   }
 }
 
@@ -66,6 +66,26 @@ export function matchedBonuses(of: {
     )
     return read.flatMap(({ folder, marks: mine }) => (mine ? [{ folder, marks: mine }] : []))
   }
+  /** False while it is not known which build they play. */
+  async function changeAll(
+    alterAt: (level: number | null) => (mine: LevelingMarks) => LevelingMarks
+  ): Promise<boolean> {
+    const { kept, whose, told } = await now()
+    if (!kept) {
+      return false
+    }
+    const alter = alterAt(told.level)
+    await marks.change(folderOf(kept.id), (file) => withMarksOf(file, whose, told, alter))
+    for (const { folder } of whose === null ? [] : await elsewhere(whose, kept.id)) {
+      await marks
+        .change(folder, (file) => withMarksOf(file, whose, told, alter))
+        .catch((error: NodeJS.ErrnoException) =>
+          // It takes the newest one when it is played.
+          console.error('[poe2] another build did not get the bonuses', error.code ?? error.name)
+        )
+    }
+    return true
+  }
   return {
     /** What they said of each bonus, in this build and then in the others. */
     said: async (): Promise<SaidBonuses> => {
@@ -81,25 +101,12 @@ export function matchedBonuses(of: {
         byMatch: all.at(-1)!.byMatch
       }
     },
-    /** False while it is not known which build they play. */
-    keep: async (found: Matched): Promise<boolean> => {
-      const { kept, whose, told } = await now()
-      if (!kept) {
-        return false
-      }
-      const at: MatchedAt = { level: told.level, at: Date.now() }
-      const alter = (mine: LevelingMarks): LevelingMarks => withMatched(mine, found, at)
-      await marks.change(folderOf(kept.id), (file) => withMarksOf(file, whose, told, alter))
-      for (const { folder } of whose === null ? [] : await elsewhere(whose, kept.id)) {
-        await marks
-          .change(folder, (file) => withMarksOf(file, whose, told, alter))
-          .catch((error: NodeJS.ErrnoException) =>
-            // It takes the newest one when it is played.
-            console.error('[poe2] another build did not get the bonuses', error.code ?? error.name)
-          )
-      }
-      return true
+    keep: (found: Matched): Promise<boolean> => {
+      const at = Date.now()
+      return changeAll((level) => (mine) => withMatched(mine, found, { level, at }))
     },
+    /** They have all that comes after the campaign. */
+    tookRest: (): Promise<boolean> => changeAll(() => withRestTaken),
     /** True when the build they play now took a newer answer, given in another. */
     carry: async (): Promise<boolean> => {
       const { kept, whose, told } = await now()
@@ -107,8 +114,7 @@ export function matchedBonuses(of: {
         return false
       }
       const mine = marksOfPerson(await marks.read(folderOf(kept.id)), whose, told)
-      const at = (one: LevelingMarks | null): number =>
-        one?.matched ? (one.matchedAt?.at ?? 0) : -1
+      const at = (one: LevelingMarks | null): number => one?.matchedAt ?? -1
       const [newest] = (await elsewhere(whose, kept.id))
         .map((one) => one.marks)
         .toSorted((a, b) => at(b) - at(a))

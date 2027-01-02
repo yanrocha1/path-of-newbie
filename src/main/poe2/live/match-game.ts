@@ -1,5 +1,5 @@
 import type { Poe2Attributes, Poe2CalculatedStats } from '../../../shared/poe2/engine'
-import { NOBODY, whereOf } from '../../../shared/poe2/leveling'
+import { MATCHED_NUMBERS, NOBODY, whereOf, type MatchedNumber } from '../../../shared/poe2/leveling'
 import {
   ATTRIBUTE_NUMBERS,
   cappedIn,
@@ -35,6 +35,9 @@ const isSame = (number: SaidNumber, said: SaidGame, shown: SaidGame): boolean =>
   const room = number === 'mana' || number === 'energyShield' ? ROUNDING : 0
   return mine !== null && other !== null && Math.abs(mine - other) <= room
 }
+
+const isMatchedNumber = (number: SaidNumber): number is MatchedNumber =>
+  MATCHED_NUMBERS.some((one) => one === number)
 
 const attributesIn = ({ str, dex, int }: SaidGame): Poe2Attributes | null =>
   str === null || dex === null || int === null ? null : { str, dex, int }
@@ -74,12 +77,15 @@ export const matchGame =
       return { is: 'moved', now: shown }
     }
     const capped = cappedIn(typed, now.stats)
+    // The three are kept together: with one they do not know, none is taken for read in the game.
+    const isPartial = attributesIn(typed) === null
+    const aside = isPartial
+      ? ATTRIBUTE_NUMBERS.filter((one) => typed[one] !== null && !isSame(one, typed, shown))
+      : []
     const said: SaidGame = {
       ...typed,
       ...Object.fromEntries(capped.map((number) => [number, null])),
-      // One they do not know stays as the app has it.
-      ...(ATTRIBUTE_NUMBERS.some((number) => typed[number] !== null) &&
-        Object.fromEntries(ATTRIBUTE_NUMBERS.map((one) => [one, typed[one] ?? shown[one]])))
+      ...(isPartial && { str: null, dex: null, int: null })
     }
     const attributes = attributesIn(said)
     const fixed = now.attributes?.fixed ?? null
@@ -111,7 +117,7 @@ export const matchGame =
     }
     let { bonuses } = added
     const fits = [...added.fits]
-    const unfit: SaidNumber[] = [...added.unfit]
+    const unfit: SaidNumber[] = [...aside, ...added.unfit]
 
     // Mana and damage lean on the attributes: they go first.
     const start = read ? await measure({}) : now.stats
@@ -163,17 +169,24 @@ export const matchGame =
         (isSame(number, said, shown) || fits.some((fit) => fit === number))
     )
     if (broken.length > 0) {
-      const still = SAID_NUMBERS.filter(
+      const still: readonly SaidNumber[] = SAID_NUMBERS.filter(
         (number) =>
-          said[number] !== null && (broken.includes(number) || !isSame(number, said, shown))
+          aside.some((one) => one === number) ||
+          (said[number] !== null && (broken.includes(number) || !isSame(number, said, shown)))
       )
-      const found = { bonuses: {}, fits: [], unfit: [] }
+      const found = { bonuses: {}, fits: [], unfit: still.filter(isMatchedNumber) }
       return { is: 'matched', unfit: still, capped, now: shown, found }
     }
     if (read && !(await person.sayAttributes(read.said, character, weaponSet))) {
       return null
     }
     return isTheirs()
-      ? { is: 'matched', unfit, capped, now: after, found: { bonuses, fits, unfit: [] } }
+      ? {
+          is: 'matched',
+          unfit,
+          capped,
+          now: after,
+          found: { bonuses, fits, unfit: unfit.filter(isMatchedNumber) }
+        }
       : null
   }

@@ -224,6 +224,16 @@ const GRAND = (n: number): string =>
   ).replace('Ruby\r\n', 'Ruby\r\nLimited to: 2\r\n')
 const outOfFull = fullOf(HERALD.replace('Doom Star', 'Storm Bliss'))
 const outOfLimit = fullOf(GRAND(4), [GRAND(2), SHIELD, GRAND(3)])
+/** The first has its socket, and the second is asked about at once. */
+const oneThenAnother: Scene = {
+  holds: THREE,
+  copied: AROUND,
+  done: async ([first]) => {
+    await placeJewel(cardOf('before', HERALD.replace('Doom Star', 'Storm Bliss')))
+    await placeJewel(cardOf('copied', AROUND))
+    await actOnSocket('playing-socket', first!)
+  }
+}
 const placed: Scene = {
   done: async ([first]) => {
     await actOnSocket('playing-socket', first!)
@@ -252,6 +262,9 @@ export const choosing = at(chooses)
 export const choosingOut = at(outOfFull)
 export const choosingOutEnglish = at({ ...outOfFull, story: english })
 export const choosingLimit = at(outOfLimit)
+export const choosingNext = at(oneThenAnother)
+export const choosingNextEnglish = at({ ...oneThenAnother, story: english })
+export const secondChoosingNext = at({ ...oneThenAnother, view: 'second' })
 export const secondChoosingOut = at({ ...outOfFull, view: 'second' })
 export const inPlace = at(placed)
 export const hint = at(hovered)

@@ -79,7 +79,7 @@ beforeEach(() => {
   const character = { level: 40, taken: [9, 1, 2, 3], source: 'game-log', at: '' } as const
   useLive.setState({ state: { ...LIVE_OFF, on: true, character } })
   closeSocket()
-  useJewels.setState({ recent: null, news: null })
+  useJewels.setState({ choosing: null, later: [], recent: null, news: null })
 })
 afterEach(() => vi.useRealTimers())
 
@@ -196,6 +196,66 @@ it('asks again when another jewel goes in meanwhile, and never offers to put it 
   expect(useJewels.getState().choosing?.asks).toEqual({ why: 'full-sockets', among: [1, 3] })
   await put(1, 'Fifth')
   expect(useJewels.getState().choosing).toBeNull()
+})
+
+const asked = (): unknown => {
+  const { choosing } = useJewels.getState()
+  return choosing && [choosing.name, choosing.asks.among]
+}
+
+it('asks of two jewels copied in a row, one at a time', async () => {
+  const around = (name: string): string => jewel(name, 'Radius: Large')
+  const why = { is: 'not-kept', why: 'which-socket' } as const
+  await copy(around('First'), why)
+  await copy(around('Second'), why)
+  await copy(around('Third'), why)
+  // The same one again is no other question, and the newest copy of it is what goes in.
+  await copy(`${around('Second')}\r\nCorrupted`, why)
+  expect(asked()).toEqual(['First', [1, 2, 3]])
+  await actOnSocket('playing-socket', 2)
+  // What came of the first is still said, with its Undo.
+  expect(useJewels.getState().news).toMatchObject({ is: 'placed', name: 'First' })
+  expect(asked()).toEqual(['Second', [1, 3]])
+  await actOnSocket('playing-socket', 3)
+  expect(useOwnPieces.getState().pieces.jewels.at(-1)?.text).toContain('Corrupted')
+  expect(asked()).toEqual(['Third', [1]])
+  actOnJewels({ name: 'playing-socket-close' })
+  expect(asked()).toBeNull()
+  expect(inSockets()).toEqual({ 'Jewel 2': 'First', 'Jewel 3': 'Second' })
+})
+
+it('still asks of the second when the first took the only socket, and forgets both with another character', async () => {
+  const character = { level: 40, taken: [9, 1], source: 'game-log', at: '' } as const
+  useLive.setState({ state: { ...LIVE_OFF, on: true, character } })
+  const { pieces } = useOwnPieces.getState()
+  useOwnPieces.setState({
+    pieces: { ...pieces, jewels: [{ slot: jewelSlot(1), text: jewel('Old') }] }
+  })
+  await placeJewel(card('a', jewel('First')))
+  await placeJewel(card('b', jewel('Second')))
+  await actOnSocket('playing-socket', 1)
+  expect(inSockets()).toEqual({ 'Jewel 1': 'First' })
+  expect(asked()).toEqual(['Second', [1]])
+  await placeJewel(card('c', jewel('Third')))
+  useOwnPieces.setState({ pieces: { ...NO_PIECES, whose: 'character', character: 'bia' } })
+  expect(asked()).toBeNull()
+  expect(useJewels.getState().later).toEqual([])
+})
+
+it('goes to the next question when the person leaves one or lets it end', async () => {
+  const around = (name: string): string => jewel(name, 'Radius: Large')
+  for (const name of ['First', 'Second', 'Third']) {
+    await placeJewel(card(name, around(name)))
+  }
+  actOnJewels({ name: 'playing-socket-close' })
+  expect(asked()).toEqual(['Second', [1, 2, 3]])
+  await vi.advanceTimersByTimeAsync(5 * 60_000)
+  expect(asked()).toEqual(['Third', [1, 2, 3]])
+  // One that has nowhere to ask about goes straight in, and the question stays.
+  await placeJewel(card('d', jewel('Plain')))
+  expect(asked()).toEqual(['Third', [2, 3]])
+  await vi.advanceTimersByTimeAsync(5 * 60_000)
+  expect(asked()).toBeNull()
 })
 
 it('says what an Undo could not put back, for another piece is there by now', async () => {

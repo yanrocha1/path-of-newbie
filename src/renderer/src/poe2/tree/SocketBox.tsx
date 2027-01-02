@@ -195,10 +195,22 @@ export function SocketNews(
   if (choosing === undefined && !news) {
     return <>{props.children}</>
   }
+  const happened = news ? (
+    <>
+      {sayJewelNews(news, texts)}
+      {news.is === 'placed' || news.is === 'out' ? (
+        <button type="button" onClick={() => act({ name: 'playing-unwear' })}>
+          {t('undo')}
+        </button>
+      ) : null}
+    </>
+  ) : null
   return (
     <div className="point-clicked" role="status">
       {choosing !== undefined ? (
-        <p className={leaving.length > 0 ? 'point-choice' : undefined}>
+        <p className={leaving.length > 0 || news ? 'point-choice' : undefined}>
+          {/* Of the jewel before this one, which still has its way back. */}
+          {happened ? <span className="socket-news">{happened}</span> : null}
           <span>
             {sayChoosing(jewels, texts)}
             {hasTwins ? ` ${t('jewelPickOnTree')}` : null}
@@ -218,16 +230,9 @@ export function SocketNews(
             </button>
           </span>
         </p>
-      ) : news ? (
-        <p>
-          {sayJewelNews(news, texts)}
-          {news.is === 'placed' || news.is === 'out' ? (
-            <button type="button" onClick={() => act({ name: 'playing-unwear' })}>
-              {t('undo')}
-            </button>
-          ) : null}
-        </p>
-      ) : null}
+      ) : (
+        <p>{happened}</p>
+      )}
     </div>
   )
 }

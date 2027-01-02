@@ -85,7 +85,7 @@ export type WrittenReport = {
   summary: string
   extras: string | null
   /** What of it also goes apart, to put the same reports together: only words that are in the text. */
-  said: { version: string | null; error: string | null; screen: string }
+  said: { version: string | null; error: string | null; screen: string | null }
 }
 
 /** The report in plain text. Everything not written by us passes through the redactor. */
@@ -140,30 +140,34 @@ export async function writeReport(
     clean.push(minimal)
     return `[${when}] ${minimal}`
   })
+  const screen = request.includeFacts ? `${words.screen}: ${words.screens[request.screen]}` : null
   const summary = [
     `${words.title} · Path of Newbie\n${localMinute(facts.now)}`,
     `${words.kind}: ${words.kinds[request.kind]}`,
     section(words.happened[request.kind], answer(request.happened)),
-    section(
-      words.about,
-      [
-        ...(request.includeFacts
-          ? [`${words.version}: ${facts.version}`, `${words.system}: ${facts.system}`]
-          : []),
-        `${words.screen}: ${words.screens[request.screen]}`,
-        ...(isForSending || !request.includeFacts
-          ? []
-          : [
-              words.memory(
-                gigabytes(facts.memoryBytes.total),
-                gigabytes(facts.memoryBytes.free),
-                gigabytes(facts.memoryBytes.app)
-              ),
-              `${words.language}: ${words.languageName}`,
-              `${words.ai}: ${REPORT_AIS[request.ai]}`
-            ])
-      ].join('\n')
-    ),
+    ...(screen === null
+      ? []
+      : [
+          section(
+            words.about,
+            [
+              `${words.version}: ${facts.version}`,
+              `${words.system}: ${facts.system}`,
+              screen,
+              ...(isForSending
+                ? []
+                : [
+                    words.memory(
+                      gigabytes(facts.memoryBytes.total),
+                      gigabytes(facts.memoryBytes.free),
+                      gigabytes(facts.memoryBytes.app)
+                    ),
+                    `${words.language}: ${words.languageName}`,
+                    `${words.ai}: ${REPORT_AIS[request.ai]}`
+                  ])
+            ].join('\n')
+          )
+        ]),
     ...(request.includeFacts ? [section(words.errors, errors || words.noErrors)] : [])
   ].join('\n\n')
   const extras: string[] = []
@@ -189,7 +193,7 @@ export async function writeReport(
     said: {
       version: request.includeFacts ? facts.version : null,
       error: errorIn(clean[0]),
-      screen: `${words.screen}: ${words.screens[request.screen]}`
+      screen
     }
   }
 }

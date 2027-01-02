@@ -1,17 +1,13 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
-import { REPORT_LIMITS, REPORT_SCREENS, type Poe2ReportKind } from '../../../../shared/poe2/report'
-import {
-  REPORT_KIND_NAMES,
-  REPORT_SCREEN_NAMES
-} from '../../../../shared/poe2/report/report-screens'
+import { REPORT_LIMITS, type Poe2ReportKind } from '../../../../shared/poe2/report'
+import { REPORT_KIND_NAMES } from '../../../../shared/poe2/report/report-screens'
 import { filesInPaste } from '../chat/compose/attached-files'
 import { takesFiles, useDragging } from '../chat/compose/dropped-files'
 import { useVoice } from '../chat/voice/use-voice'
 import { VoiceBar } from '../chat/voice/VoiceBar'
 import { useText, type Localized } from '../i18n/use-text'
-import { Button } from '../system/Button'
+import { Button, IconButton } from '../system/Button'
 import { Choice } from '../system/Choice'
-import { Pick } from '../system/Pick'
 import { photographApp } from './photograph-app'
 import { changeDraft, useReportDraft } from './report-draft'
 import { usablePhoto } from './report-photo'
@@ -20,7 +16,6 @@ import { ReportAlong } from './ReportAlong'
 import { ReportPhotos } from './ReportPhotos'
 import { seeReport } from './report-steps'
 import { REPORT_ASKS, REPORT_TEXT } from './report-words'
-import { openScreen } from './request-report'
 
 type ReportFormProps = {
   canSend: boolean
@@ -30,10 +25,9 @@ type ReportFormProps = {
 }
 
 const KINDS: readonly Poe2ReportKind[] = ['broken', 'number', 'idea']
-const SCREENS = REPORT_SCREENS.filter((screen) => screen !== 'did-not-open')
 
 export function ReportForm({ canSend, onNotice, mine }: ReportFormProps): React.JSX.Element {
-  const { l } = useText()
+  const { t, l } = useText()
   const draft = useReportDraft()
   const picker = useRef<HTMLInputElement>(null)
   const field = useRef<HTMLTextAreaElement>(null)
@@ -91,28 +85,20 @@ export function ReportForm({ canSend, onNotice, mine }: ReportFormProps): React.
       }}
     >
       <fieldset disabled={draft.isBusy}>
-        <div className="about">
-          <Choice
-            label={l(REPORT_TEXT.kind)}
-            options={KINDS.map((value) => ({ value, name: l(REPORT_KIND_NAMES[value]) }))}
-            value={draft.kind}
-            onChange={(kind) => changeDraft({ kind })}
-          />
-          <span>
-            <span aria-hidden>{l(REPORT_TEXT.screen)}:</span>
-            <Pick
-              label={l(REPORT_TEXT.screen)}
-              value={draft.screen ?? openScreen()}
-              options={SCREENS.map((value) => ({ value, name: l(REPORT_SCREEN_NAMES[value]) }))}
-              onChange={(screen) => changeDraft({ screen })}
-            />
-          </span>
-        </div>
+        <Choice
+          label={l(REPORT_TEXT.kind)}
+          options={KINDS.map((value) => ({ value, name: l(REPORT_KIND_NAMES[value]) }))}
+          value={draft.kind}
+          onChange={(kind) => changeDraft({ kind })}
+        />
         <div className="poe2-compose">
-          <div className="compose-box" data-dropping={isOver ? '' : undefined}>
+          <div
+            className="compose-box"
+            data-dropping={isOver ? '' : undefined}
+            data-recording={voice.step.kind === 'recording' || undefined}
+          >
             <textarea
               ref={field}
-              rows={3}
               aria-label={l(REPORT_ASKS[draft.kind])}
               placeholder={l(isOver ? REPORT_TEXT.dropHere : REPORT_ASKS[draft.kind])}
               maxLength={REPORT_LIMITS.text}
@@ -120,24 +106,40 @@ export function ReportForm({ canSend, onNotice, mine }: ReportFormProps): React.
               onChange={(event) => changeDraft({ happened: event.target.value })}
             />
             <ReportPhotos />
+            {voice.step.kind === 'recording' ? (
+              <p className="recording" role="status">
+                {t('voiceRecording')}
+              </p>
+            ) : null}
             <VoiceBar voice={voice} />
-          </div>
-        </div>
-        {voice.step.kind === 'off' ? (
-          <div className="buttons">
-            <Button
-              disabled={isFull}
-              waiting={isShooting}
-              onClick={(event) => void shoot(event.currentTarget)}
-            >
-              {l(REPORT_TEXT.shoot)}
-            </Button>
-            <Button disabled={isFull} onClick={() => picker.current?.click()}>
-              {l(REPORT_TEXT.addPhoto)}
-            </Button>
-            <Button className="speak" onClick={voice.start}>
-              {l(REPORT_TEXT.speak)}
-            </Button>
+            {voice.step.kind === 'off' ? (
+              <div className="tools">
+                <IconButton
+                  symbol="camera"
+                  name={l(REPORT_TEXT.shoot)}
+                  tip="top"
+                  className="shoot"
+                  disabled={isFull}
+                  waiting={isShooting}
+                  onClick={(event) => void shoot(event.currentTarget)}
+                />
+                <IconButton
+                  symbol="picture"
+                  name={l(REPORT_TEXT.addPhoto)}
+                  tip="top"
+                  className="add"
+                  disabled={isFull}
+                  onClick={() => picker.current?.click()}
+                />
+                <IconButton
+                  symbol="microphone"
+                  name={t('voiceSpeak')}
+                  tip="top"
+                  className="speak"
+                  onClick={voice.start}
+                />
+              </div>
+            ) : null}
             <input
               ref={picker}
               type="file"
@@ -152,7 +154,7 @@ export function ReportForm({ canSend, onNotice, mine }: ReportFormProps): React.
               }}
             />
           </div>
-        ) : null}
+        </div>
         {draft.photos.length > 0 ? <p className="care">{l(REPORT_TEXT.imageCare)}</p> : null}
         <ReportAlong
           see={

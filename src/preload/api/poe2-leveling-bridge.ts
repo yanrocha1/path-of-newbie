@@ -11,6 +11,8 @@ export const poe2LevelingApi = {
   readCampaign: () => ipcRenderer.invoke(POE2_LEVELING_CHANNELS.readCampaign),
   sayCampaign: (answer, whose) =>
     ipcRenderer.invoke(POE2_LEVELING_CHANNELS.sayCampaign, answer, whose),
+  matchGame: (request, of, set) =>
+    ipcRenderer.invoke(POE2_LEVELING_CHANNELS.matchGame, request, of, set),
   onChanged: (callback) => {
     const listener = (): void => callback()
     ipcRenderer.on(POE2_LEVELING_CHANNELS.changed, listener)

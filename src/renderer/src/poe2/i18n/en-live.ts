@@ -131,10 +131,37 @@ export const enLive: Record<keyof typeof ptLive, string> = {
   livePiecesSome: 'Counting your level, your points and {n} items of yours.',
   liveSeeInGame: 'Resistances and Spirit: check in the game.',
   liveSeeResistances: 'Resistances: check in the game.',
-  liveMayBeHigher:
-    'Resistances and Spirit may be higher in the game: in Leveling, mark the campaign bonuses you already took.',
+  liveMayBeHigher: 'Resistances and Spirit may be higher in the game.',
+  liveWithBonuses: 'Includes the campaign bonuses.',
+  liveEmptySocket: '1 socket with no jewel in the app',
+  liveEmptySockets: '{n} sockets with no jewel in the app',
+  matchGame: 'Match the game',
+  matchWhere:
+    'Open the character panel in the game, C key, and change here only what is different. For the resistances, use the number in parentheses.',
+  matchKeep: 'Match',
+  matchEmpty: 'An empty box is left out.',
+  matchWriteOne: 'Write at least one number.',
+  matchWholeOnly: 'The game only shows whole numbers.',
+  matchOnlyNumber: 'Write only the number.',
+  matchMoved:
+    'Your numbers changed in the app. The ones you did not touch are already the new ones: check again and press Match.',
+  matchCapped: 'In the game, use the number in parentheses: {what}.',
+  matchWhich: 'More than one combination gives these numbers. Which one is yours?',
+  matchMarked: 'To match the game, something you marked would have to change. Which is right?',
+  matchLeave: 'Leave it as I marked',
+  matchNone: 'None of these',
+  matchTook: 'I took {what} ({when})',
+  matchDidNotTake: 'I did not take {what} ({when})',
+  matchChose: 'I chose {what} ({when})',
+  matchDidNotChoose: 'I did not choose {what} ({when})',
+  matchInAct: 'act {n}',
+  matchAfter: 'after the campaign',
+  matchUnfit:
+    'Still different from the game: {what}. No campaign bonus explains it: it should be an item, a jewel or an effect the app does not know.',
   liveCountsSome:
     'Of the build’s skills, only those your level allows. Of the campaign’s bonuses, only those the app knows you took.',
+  liveCountsUsual:
+    'Of the build’s skills, only those your level allows. With the campaign bonuses that are the same for everyone.',
   liveCountsAll:
     'Of the build’s skills, only those your level allows. With your bonuses from the campaign.',
   liveNeedsPieces: 'Your numbers show with your items. In the game, copy each one with Ctrl+C.',

@@ -30,6 +30,8 @@ Tela aberta: Árvore
 
 Onde aparece [***], o app cortou algo pessoal.`
 
+const TOLD_ENGLISH =
+  'I opened the tree and the window went black. Only closing the app brought it back.'
 const TOLD: Record<Poe2ReportKind, string> = {
   broken: 'Abri a árvore e a janela ficou preta. Só voltou quando fechei o app.',
   number: 'A vida do anel está errada: no jogo é 667, e aqui aparece 612.',
@@ -179,7 +181,8 @@ function report(story: Story) {
       }
       if (photos > 0 || outcome || story.sees || story.told) {
         const photo = await pretendPhoto()
-        changeDraft({ kind, happened: TOLD[kind], photos: Array<File>(photos).fill(photo) })
+        const happened = language === 'en' ? TOLD_ENGLISH : TOLD[kind]
+        changeDraft({ kind, happened, photos: Array<File>(photos).fill(photo) })
       }
       await press('.po-bar > button:nth-last-child(2)')
       if (story.speaks) {
@@ -242,3 +245,6 @@ export const onlyFile = report({ canSend: false })
 export const onlyFileSeen = report({ canSend: false, sees: true })
 export const speaking = report({ speaks: 'ready' })
 export const voiceToDownload = report({ speaks: 'absent' })
+export const writingEnglish = report({ language: 'en', told: true, copied: true, mine: MINE })
+export const threePhotosEnglish = report({ language: 'en', photos: 3 })
+export const speakingEnglish = report({ language: 'en', speaks: 'ready' })

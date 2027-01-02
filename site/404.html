@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Page not found · Path of Newbie</title>
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#0b0a0a" />
+    <meta name="color-scheme" content="dark" />
+    <!-- Cloudflare Pages shows this page at any address that does not exist, however deep. So the address of the site
+         goes here, and the rest of the page starts from it. It changes if the site moves. -->
+    <base href="/" />
+    <link rel="icon" href="images/icon-16.png" sizes="16x16" type="image/png" />
+    <link rel="icon" href="images/icon-32.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="images/icon-48.png" sizes="48x48" type="image/png" />
+    <link rel="apple-touch-icon" href="images/icon-180.png" />
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      .lost {
+        min-height: 100svh;
+      }
+      .lost > .brand {
+        position: absolute;
+        z-index: 1;
+        top: 32px;
+        left: var(--side);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: var(--text);
+        font: 400 1.5rem/1 var(--serif);
+        text-decoration: none;
+      }
+      .lost h1 {
+        font-size: clamp(2.5rem, 5vw, 4.5rem);
+        line-height: 1.05;
+      }
+      .lost .install-words p {
+        margin: 20px 0 28px;
+      }
+      .lost [lang] + [lang] {
+        margin-top: 56px;
+      }
+      .only-en [lang='pt-BR'],
+      .only-pt [lang='en'] {
+        display: none;
+      }
+      .only-en [lang],
+      .only-pt [lang] {
+        margin-top: 0 !important;
+      }
+    </style>
+    <script>
+      // Without JavaScript both languages show.
+      var wanted = navigator.language || 'en'
+      try {
+        wanted = localStorage.getItem('pon-language') || wanted
+      } catch {
+        // Storage can be blocked. The browser's language is enough.
+      }
+      var inPortuguese = /^pt/i.test(wanted)
+      document.documentElement.classList.add(inPortuguese ? 'only-pt' : 'only-en')
+      if (inPortuguese) {
+        document.documentElement.lang = 'pt-BR'
+        document.title = 'Página não encontrada · Path of Newbie'
+      }
+    </script>
+  </head>
+  <body>
+    <main class="install lost">
+      <a class="brand" href="./" aria-label="Path of Newbie">
+        <img src="images/mascot.webp" alt="" width="48" height="48" />
+        <span>Path <i>of</i> Newbie</span>
+      </a>
+      <div class="camp" aria-hidden="true">
+        <div class="world">
+          <picture class="far">
+            <source
+              media="(max-width: 699px)"
+              type="image/avif"
+              srcset="images/art/camp-far-small.avif"
+            />
+            <source media="(max-width: 699px)" srcset="images/art/camp-far-small.webp" />
+            <source type="image/avif" srcset="images/art/camp-far.avif" />
+            <img src="images/art/camp-far.webp" width="1672" height="941" alt="" />
+          </picture>
+          <i class="firelight"></i>
+          <div class="sitting">
+            <picture>
+              <source type="image/avif" srcset="images/art/camp-exile.avif" />
+              <img src="images/art/camp-exile.webp" width="720" height="744" alt="" />
+            </picture>
+            <i class="lantern"></i>
+          </div>
+        </div>
+      </div>
+      <div class="install-words">
+        <div lang="en">
+          <h1>This path <i>leads nowhere</i></h1>
+          <p>The page you opened does not exist, or it moved.</p>
+          <a class="button" href="index.html?lang=en">Back to the start</a>
+        </div>
+        <div lang="pt-BR">
+          <h1>Este caminho <i>não leva a lugar nenhum</i></h1>
+          <p>A página que você abriu não existe ou mudou de lugar.</p>
+          <a class="button" href="pt.html">Voltar ao começo</a>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

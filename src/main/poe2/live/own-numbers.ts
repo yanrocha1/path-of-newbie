@@ -2,6 +2,7 @@ import type { Poe2CalculatedStats, Poe2PhaseSelection } from '../../../shared/po
 import type { ClassNameId } from '../../../shared/poe2/class-names'
 import { shownNumbers } from '../../../shared/poe2/engine/shown-numbers'
 import {
+  jewelSlot,
   onBody,
   type OwnNumbers,
   type OwnSlot,
@@ -119,7 +120,11 @@ export function ownNumbers(
     }
     const game = await gameData()
     const progress = progressAt(own.level)
-    const { left } = own.rewards ?? NO_REWARDS_KNOWN
+    const { left, assumed } = own.rewards ?? NO_REWARDS_KNOWN
+    const emptySockets = own.taken.filter(
+      (id) =>
+        own.points.byId.get(id)?.isSocket && !own.pieces.some(({ slot }) => slot === jewelSlot(id))
+    ).length
     const measured = await service.borrowShown<OwnNumbers>(async (engine, saved, isAwaited) => {
       // While this waited for its turn the person took another point.
       if (mine !== asked[weaponSet]) {
@@ -200,6 +205,8 @@ export function ownNumbers(
         withoutAscendancy,
         progress,
         ...(LEANS.some((number) => left[number]) && { rewardsUnknown: true as const }),
+        ...(assumed && { bonusesAssumed: true as const }),
+        ...(emptySockets > 0 && { emptySockets }),
         attributes
       }
     })

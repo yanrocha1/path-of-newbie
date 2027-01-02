@@ -45,7 +45,8 @@ describe('a player who copies more than the site allows', () => {
     expectWithin()
     expect(player.site.seen.searches.length).toBeGreaterThan(700)
     expect(player.seen.longestSaid).toBeLessThan(2 * MINUTE)
-    expect(longestSilence(player)).toBeLessThan(3 * MINUTE)
+    // Once in the day, when the longest window fills: the second searches are in line too.
+    expect(longestSilence(player)).toBeLessThan(4 * MINUTE)
   })
 
   it('counts what is asked outside the app', async () => {

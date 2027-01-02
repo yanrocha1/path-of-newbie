@@ -9,7 +9,7 @@ import type { AdjustedAd } from '../trade/adjusted-ads'
 import type { AdjustChoice, AdjustChosen, AdjustedWorth, AdjustLine } from '../trade/adjust-lines'
 import type { TradeQuery } from '../trade/trade-link'
 import type { ItemWording } from './item-wording'
-import type { CopiedWorth } from '../trade/copied-worth'
+import type { CopiedWorth, WhyFailed } from '../trade/copied-worth'
 import type { PieceTriage } from '../upgrades'
 import type { CopiedAbout } from './about-item'
 import type { CopiedAlone } from './item-alone'
@@ -228,7 +228,7 @@ export type CopiedCloser =
 export type CopiedAdjusting =
   | { readonly is: 'looking' | 'league' }
   /** `until`: before it the app would not ask again. Without it the person may try at once. In ms. */
-  | { readonly is: 'failed'; readonly until?: number }
+  | { readonly is: 'failed'; readonly until?: number; readonly why?: WhyFailed }
   /** `queued`: its turn comes by itself, in seconds. The others ask for another press. In ms. */
   | { readonly is: 'queued' | 'wait' | 'stopped'; readonly until: number }
 

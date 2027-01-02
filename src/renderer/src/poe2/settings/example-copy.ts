@@ -8,7 +8,7 @@ import type {
 } from '../../../../shared/poe2/copied-item'
 import {
   CURRENT_TRADE_LEAGUE,
-  leastWith,
+  rangeWith,
   type AdjustedAd,
   type AdjustLine
 } from '../../../../shared/poe2/trade'
@@ -99,7 +99,7 @@ export const ads = (keys: readonly string[], less = 0): readonly AdjustedAd[] =>
                   : // Never under what was asked for: the site would not have given it.
                     Math.max(
                       HAS[at]![of]! - ((at * 5 + of * 3) % (less + 1)),
-                      less > 0 ? leastWith(HAS[0]![of]!, 10) : HAS[0]![of]!
+                      less > 0 ? rangeWith(HAS[0]![of]!, 10).min : HAS[0]![of]!
                     )
               ]
             ]
@@ -133,7 +133,12 @@ export const range = (low: number, high: number) =>
 export const choseOf = (keys: readonly string[], slack: 0 | 10 | 20 = 0): AdjustedFound['chose'] =>
   linesIn('pt')
     .filter(({ key }) => keys.includes(key))
-    .map(({ key, says, value }) => ({ key, says, min: value && leastWith(value, slack) }))
+    .map(({ key, says, value }) => ({
+      key,
+      says,
+      min: value && rangeWith(value, slack).min,
+      ...(value && slack > 0 && { max: rangeWith(value, slack).max })
+    }))
 
 /** Of the search the value came from. */
 export const FOUND: ForSale = {

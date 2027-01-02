@@ -532,18 +532,18 @@ A completa tem duas colunas no mesmo couro do cartão: à esquerda, as linhas do
 - **Cada anúncio cabe em até duas linhas** (`copied-item/AdsForSale.tsx`): preço, há quanto tempo, nível do item e só o que muda do item da pessoa. O pior vem primeiro, em vermelho; o melhor, em verde. "Igual ao seu" só quando todas as linhas do item foram buscadas e lidas e o anúncio não tem outras. Senão, "Igual nas linhas buscadas". O que o anúncio tem a mais vem depois, em "Também tem:". Clicar abre todas as linhas buscadas e as que ele tem a mais.
 - **O valor fica no alto,** com as palavras do cartão simples, e não muda com a busca da pessoa. Embaixo de quantos há à venda, a lista diz de que busca é.
 - **Linha da base** diz "Da base do item", porque o item pode ter outra com as mesmas palavras. Item com runas diz no fim da lista que elas ficam de fora.
-- **Os dez cabem em 1920 sem rolar,** e pelo menos sete em 1440. `tests/poe2-room/whole-list.spec.ts`
+- **Os dez cabem em 1920 sem rolar,** e pelo menos sete em 1440. Das linhas do item, na completa, também pelo menos sete em 1440. `tests/poe2-room/whole-list.spec.ts`
 - **Jogo de pouca altura** (até 820, como 1093 × 614 e 1366 × 768): o topo, a margem e o Buscar cedem espaço às linhas do item. Nenhuma letra diminui e nenhum alvo tem menos de 28. Em 1093 cabem sete linhas na completa e seis na média. Mais alto que isso, nada muda. Vale pela altura da janela, e não do monitor, porque a prévia em Ajustes é reduzida.
 - **Barra de tarefas:** o Windows encolhe a nossa janela no tanto que ela ocupa, mesmo com o jogo na tela toda. A busca é desenhada no tamanho que a janela tem, com a barra embaixo, em cima ou ao lado: Buscar e fechar sempre inteiros, e o resto rola. O lado do inventário é contado pelo jogo inteiro. Sem barra, nada muda. `tests/poe2-room/whole-fits.spec.ts` (na página de prova, `&bar=bottom`, `top`, `left` ou `right`).
 - **Menos de 540 de altura,** como 1366 × 768 com a letra do Windows a 130%: na média, as linhas e os anúncios dividem o que sobra, cada um com a sua rolagem.
 - **Nenhum anúncio com o preço do valor:** uma frase curta embaixo de "à venda" diz por quê, como "O preço é mais alto que os 10 mais baratos.". Com "a partir de" ela diz "É uma estimativa por baixo. Pode valer mais.", e com "até", "É uma estimativa por cima. Pode valer menos.". Estas duas cabem sempre em uma linha.
-- **Sem resposta do site:** o aviso conta quanto falta, e o Buscar fica apagado até lá. Depois diz "Já dá para buscar de novo.".
+- **Sem resposta do site:** o aviso diz que a conexão caiu e quando dá para buscar de novo. O Buscar só fica apagado para a mesma escolha de linhas que falhou; com outras linhas, ou se o que falhou foi o valor do app, continua aceso.
 - **Lugar:** do outro lado do item copiado, fora de vida, mana e efeitos (`src/shared/poe2/windows/whole.ts`).
 
 A média vai de cima a baixo, encostada no inventário do jogo e sem cobrir o baú:
 
 - **Lugar pela altura do jogo,** porque os painéis dele crescem com a altura: 666 de largura cada um em 1080. A coluna tem de 380 a 440. Quando os dois painéis deixam menos que isso, como em 1440 × 900, ela encolhe até 320. A pessoa empurra pelo topo ou com ← e →, e o app guarda o lugar.
-- **De cima a baixo:** item, valor, quantos à venda e de que busca, margem, linhas, Buscar e anúncios. Cada linha tem a caixa, o texto e o mínimo; aberta, mostra também o máximo. O texto da linha nunca é cortado: sem espaço, quebra em duas fileiras.
+- **De cima a baixo:** item, valor, quantos à venda e de que busca, margem, linhas, Buscar e anúncios. Cada linha tem a caixa, o nome sem o número (inteiro quando a frase precisa dele, como em "por 4 segundos"), o número do item em letra apagada (na completa, com "seu:" antes), o mínimo e o máximo. A dica de "Máximo" diz que ele esconde os itens melhores. O texto da linha nunca é cortado: sem espaço, quebra em duas fileiras.
 - **Quatro anúncios sempre à vista:** com muitas linhas, quem rola são elas. Os dez cabem em 1920. O nível do item só aparece no anúncio aberto.
 - **Em volta escurece menos** que na completa: ver o inventário e o baú é o motivo de escolher a coluna.
 

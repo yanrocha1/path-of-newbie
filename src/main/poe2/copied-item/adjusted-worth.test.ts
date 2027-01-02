@@ -30,6 +30,7 @@ const CHOSE = [{ ...CHOICE[0]!, says: ['+55 to maximum Life'] }]
 
 /** Each question waits here until the test answers it. */
 let looked: ((worth: CopiedWorth) => void)[]
+let asking: AbortSignal
 let adjusted: {
   choice: unknown
   signal: AbortSignal
@@ -53,7 +54,11 @@ beforeEach(() => {
     build: async () => null,
     inEnglish: async (text) => ({ text, missed: [] }),
     asksWorth: () => true,
-    worthOf: (_text, _signal, tell) => new Promise(() => looked.push(tell)),
+    worthOf: (_text, signal, tell) =>
+      new Promise(() => {
+        asking = signal
+        looked.push(tell)
+      }),
     adjustedOf: (_text, choice, signal, say) =>
       new Promise((answer) => adjusted.push({ choice, signal, say, answer })),
     changed: () => {}
@@ -88,6 +93,18 @@ it('is kept beside the value of the app, one press at a time, and goes without a
   expect(shown()).toMatchObject({ worth: { low: 1 } })
   expect(shown().adjusted).toBeUndefined()
   expect([looked.length, adjusted.length]).toEqual([1, 2])
+})
+
+it('leaves the value of the app getting better beside it', async () => {
+  await copy('Ring')
+  looked[0]!({ ...range(3), atLeast: true, trust: 'low', why: 'one-search' })
+  const pressed = press()
+  adjusted[0]!.answer({ worth: range(5), chose: CHOSE, total: 0, ads: [] })
+  await pressed
+  desk.dropAdjusted(shown().id)
+  expect(asking.aborted).toBe(false)
+  looked[0]!(range(6))
+  expect(shown()).toMatchObject({ worth: { low: 6 } })
 })
 
 it('is never over the game nor among the last values', async () => {

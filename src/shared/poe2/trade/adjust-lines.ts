@@ -32,6 +32,8 @@ export type AdjustLine = {
   readonly min: number | null
   /** The most asked for, when the person said one. */
   readonly max?: number
+  /** The person chose these two numbers before. */
+  readonly isChosen?: true
   readonly counted: boolean
   /** Of a line with two numbers, the site compares the middle of them. */
   readonly isMiddle?: true
@@ -237,18 +239,21 @@ export async function adjustableOf(
     item,
     hasUnread:
       missed.some((line) => !line.includes('(rune)')) || lines.some((line) => line.isUnread),
-    lines: [...lines, ...implicits, ...cannotAsk(unread, true), ...cannotAsk(others)].map(
-      (line) => {
-        if (line.cannot) {
-          // Every unique of that name has the same ones, but for those its own search stumbled on.
-          const isOfName = item.rarity === 'Unique' && !stumbled.has(line.says[0]!)
-          const { isUnread: _same, ...rest } = line
-          return isOfName && !of.unsaid?.includes(line.says[0]!) ? rest : line
-        }
-        const least = askedIn(counted, line)
-        return least ? { ...line, counted: true, min: least.min ?? line.min } : line
+    lines: [...lines, ...implicits, ...cannotAsk(unread, true), ...cannotAsk(others)].map((own) => {
+      // Every unique of that name has the same ones, but for those its own search stumbled on.
+      const isOfName =
+        own.isUnread &&
+        item.rarity === 'Unique' &&
+        !stumbled.has(own.says[0]!) &&
+        !of.unsaid?.includes(own.says[0]!)
+      const { isUnread: _same, ...rest } = own
+      const line: Line = isOfName ? rest : own
+      if (line.cannot) {
+        return line
       }
-    )
+      const least = askedIn(counted, line)
+      return least ? { ...line, counted: true, min: least.min ?? line.min } : line
+    })
   }
 }
 
@@ -260,11 +265,30 @@ export const shownLines = ({ lines }: Adjustable): readonly AdjustLine[] =>
 export const SLACKS = [0, 10, 20] as const
 export type Slack = (typeof SLACKS)[number]
 
-/** Never less than that part of it: of 3 levels, a tenth less is still 3. */
-export function leastWith(value: number, slack: Slack): number {
-  const least = (value * (100 - slack)) / 100
-  const digits = Number.isInteger(value) ? 1 : 100
-  return Math.ceil(least * digits - 1e-6) / digits
+/** Below this, half a point more or less is still told apart. */
+const WHOLE_FROM = 10
+const digitsOf = (value: number): number =>
+  Number.isInteger(value) || value >= WHOLE_FROM ? 1 : Number.isInteger(value * 10) ? 10 : 100
+
+/** From that much less to that much more, rounded inwards so that none is further from the item than that,
+ *  and the item itself is always within. Of 3 levels a tenth is nothing, and it is still 3. */
+export function rangeWith(
+  value: number,
+  slack: Slack
+): { readonly min: number; readonly max: number } {
+  if (value < 0) {
+    const { min, max } = rangeWith(-value, slack)
+    return { min: -max, max: -min }
+  }
+  const step = (value * slack) / 100
+  if (Number.isInteger(value) && step < 1) {
+    return { min: value, max: value }
+  }
+  const digits = digitsOf(value)
+  return {
+    min: Math.min(value, Math.ceil((value - step) * digits - 1e-6) / digits),
+    max: Math.max(value, Math.floor((value + step) * digits + 1e-6) / digits)
+  }
 }
 
 /** Marked as the person chose them last. */
@@ -275,6 +299,12 @@ export const asChosen = (
   lines.map((line) => {
     const own = chose.find(({ key }) => key === line.key)
     return own
-      ? { ...line, min: own.min, ...(own.max !== undefined && { max: own.max }), counted: true }
+      ? {
+          ...line,
+          min: own.min,
+          ...(own.max !== undefined && { max: own.max }),
+          isChosen: true,
+          counted: true
+        }
       : { ...line, counted: false }
   })

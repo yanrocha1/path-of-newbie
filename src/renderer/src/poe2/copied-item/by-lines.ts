@@ -1,6 +1,6 @@
 import type { CopiedAdjusting, CopiedItemCard } from '../../../../shared/poe2/copied-item'
 import {
-  leastWith,
+  rangeWith,
   SLACKS,
   type AdjustChoice,
   type AdjustLine,
@@ -9,24 +9,60 @@ import {
 import type { Poe2Texts } from '../i18n/texts'
 import { isTooBig, MOST, readNumber, sayLeft, writeNumber } from './adjust-words'
 
-/** A line as the person has it on the screen. */
+/** A line as the person has it on the screen. An empty number is no limit. */
 export type Row = {
   readonly line: AdjustLine
   readonly isOn: boolean
   readonly least: string
-  /** Empty while there is none. */
   readonly most: string
+  /** The last one chosen for all of them. */
+  readonly slack: Slack
+  /** The person wrote one of the two: both stay, whatever the slack. */
+  readonly isOwn?: true
 }
 
-export const rowsOf = (lines: readonly AdjustLine[], texts: Poe2Texts): readonly Row[] =>
-  lines.map((line) => ({
+/** What the search opens with. */
+const FIRST_SLACK: Slack = 10
+
+const numbersWith = (
+  { value }: AdjustLine,
+  slack: Slack,
+  texts: Poe2Texts
+): Pick<Row, 'least' | 'most'> => {
+  if (value === null) {
+    return { least: '', most: '' }
+  }
+  const { min, max } = rangeWith(value, slack)
+  return { least: writeNumber(min, texts), most: writeNumber(max, texts) }
+}
+
+const isWith = ({ value, min, max }: AdjustLine, slack: Slack): boolean => {
+  const range = value === null ? null : rangeWith(value, slack)
+  return range === null || (range.min === min && range.max === max)
+}
+
+/** Ready to search: around what the item has, or as the person left them the last time. */
+export function rowsOf(lines: readonly AdjustLine[], texts: Poe2Texts): readonly Row[] {
+  const chosen = lines.filter(({ isChosen }) => isChosen)
+  const slack =
+    [FIRST_SLACK, ...SLACKS].find((one) => chosen.every((line) => isWith(line, one))) ?? FIRST_SLACK
+  return lines.map((line) => ({
     line,
     isOn: line.counted,
-    least: line.min === null ? '' : writeNumber(line.min, texts),
-    most: line.max === undefined ? '' : writeNumber(line.max, texts)
+    slack,
+    ...(line.isChosen && !isWith(line, slack)
+      ? {
+          least: line.min === null ? '' : writeNumber(line.min, texts),
+          most: line.max === undefined ? '' : writeNumber(line.max, texts),
+          isOwn: true
+        }
+      : numbersWith(line, slack, texts))
   }))
+}
 
 const hasNumber = ({ line }: Row): boolean => !line.cannot && line.value !== null
+const numberOf = ({ line }: Row, text: string, texts: Poe2Texts): number | null =>
+  readNumber(text, texts, (line.value ?? 0) < 0)
 
 /** What is wrong with the numbers of a line; null also for one that does not count. */
 export function wrongIn(row: Row, texts: Poe2Texts): 'number' | 'big' | 'order' | null {
@@ -37,11 +73,11 @@ export function wrongIn(row: Row, texts: Poe2Texts): 'number' | 'big' | 'order' 
   if (isTooBig(least, texts) || isTooBig(most, texts)) {
     return 'big'
   }
-  const [min, max] = [readNumber(least, texts), readNumber(most, texts)]
-  if (min === null || (max === null && most.trim() !== '')) {
+  const [min, max] = [numberOf(row, least, texts), numberOf(row, most, texts)]
+  if ((min === null && least.trim() !== '') || (max === null && most.trim() !== '')) {
     return 'number'
   }
-  return max !== null && max < min ? 'order' : null
+  return min !== null && max !== null && max < min ? 'order' : null
 }
 
 export function sayWrong(rows: readonly Row[], texts: Poe2Texts): string | null {
@@ -63,31 +99,21 @@ export const choiceOf = (rows: readonly Row[], texts: Poe2Texts): readonly Adjus
   rows
     .filter(({ isOn }) => isOn)
     .map((row) => {
-      const max = hasNumber(row) ? readNumber(row.most, texts) : null
+      const max = hasNumber(row) ? numberOf(row, row.most, texts) : null
       return {
         key: row.line.key,
-        min: hasNumber(row) ? readNumber(row.least, texts) : null,
+        min: hasNumber(row) ? numberOf(row, row.least, texts) : null,
         ...(max !== null && { max })
       }
     })
 
-/** The same slack for all of them, also for the ones that do not count now. */
+/** The same slack for all of them, also for the ones that do not count now. What the person wrote stays. */
 export const withSlack = (rows: readonly Row[], slack: Slack, texts: Poe2Texts): readonly Row[] =>
   rows.map((row) =>
-    hasNumber(row) ? { ...row, least: writeNumber(leastWith(row.line.value!, slack), texts) } : row
+    row.isOwn ? { ...row, slack } : { ...row, slack, ...numbersWith(row.line, slack, texts) }
   )
 
-/** The ones the numbers on the screen may be of: a small number is the same in more than one. */
-export const slacksOf = (rows: readonly Row[], texts: Poe2Texts): readonly Slack[] => {
-  const counted = rows.filter((row) => row.isOn && hasNumber(row))
-  return counted.length === 0
-    ? []
-    : SLACKS.filter((slack) =>
-        counted.every(
-          ({ line, least }) => readNumber(least, texts) === leastWith(line.value!, slack)
-        )
-      )
-}
+export const slackOf = (rows: readonly Row[]): Slack => rows[0]?.slack ?? FIRST_SLACK
 
 /** The same of the search of the app's own value; undefined once it answered. */
 export function nowOf({ worth, asksWorth }: CopiedItemCard): CopiedAdjusting | undefined {
@@ -95,13 +121,18 @@ export function nowOf({ worth, asksWorth }: CopiedItemCard): CopiedAdjusting | u
     case undefined:
       return asksWorth ? { is: 'looking' } : undefined
     case 'looking':
-    case 'queued':
       return { is: 'looking' }
+    case 'queued':
+      return worth.until === undefined ? { is: 'looking' } : { is: 'queued', until: worth.until }
     case 'wait':
     case 'stopped':
       return { is: worth.is, until: worth.until }
     case 'failed':
-      return { is: 'failed', ...(worth.until !== undefined && { until: worth.until }) }
+      return {
+        is: 'failed',
+        ...(worth.until !== undefined && { until: worth.until }),
+        ...(worth.why && { why: worth.why })
+      }
     case 'league':
       return { is: 'league' }
     default:
@@ -122,6 +153,12 @@ export function sayNow(
     case 'looking':
       return t('adjustLooking')
     case 'failed':
+      if (now.why && now.why !== 'lost') {
+        return t('adjustBadSearch')
+      }
+      if (now.why === 'lost') {
+        return left > 0 ? t('adjustLostFor', { left: sayLeft(left, texts) }) : t('adjustLost')
+      }
       return now.until === undefined
         ? t('adjustFailed')
         : left > 0

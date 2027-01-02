@@ -74,7 +74,7 @@ function Scene(props: {
       ? placeColumn(game, 0, seen)
       : placeWhole({ x: innerWidth * 0.8, y: innerHeight * 0.65 }, game, seen)
   const card = { ...SEARCHED_CARD, worth: range(4, 5), ...of }
-  const chose = (card.adjusted?.found ?? card.forSale)?.chose
+  const chose = card.adjusted?.found?.chose
   const given = lines ?? linesIn(language)
   return (
     <div className="poe2">
@@ -137,7 +137,7 @@ const scene = (
 
 const UNASKED = { worth: undefined, forSale: undefined }
 /** Nobody answered: the internet, or the site, is down. */
-const unanswered = () => ({ is: 'failed', until: Date.now() + 45_000 }) as const
+const unanswered = () => ({ is: 'failed', why: 'lost', until: Date.now() + 5_000 }) as const
 const FAILED = { worth: { ...unanswered(), search }, forSale: undefined } as const
 const STOPPED = {
   worth: { is: 'stopped', until: Date.now() + 95_000, search },
@@ -174,6 +174,13 @@ export const failedMine = scene({ forSale: FOUND, adjusted: { now: unanswered() 
 export const better = scene({
   adjusted: { found: { ...LESS, worth: { ...range(3, 3), why: 'only-worse' } } }
 })
+/** The second search is still in line. */
+const HALF = {
+  worth: { ...range(3, 3), atLeast: true, trust: 'low', why: 'one-search' },
+  forSale: FOUND
+} as const
+export const half = scene(HALF)
+export const halfEnglish = scene(HALF, { language: 'en' })
 export const off = scene(UNASKED, { is: { unsought: 'off' } })
 export const empty = scene(undefined, { is: { card: null } })
 
@@ -187,6 +194,7 @@ export const columnWaiting = scene({ worth: { is: 'looking', search }, forSale: 
 export const columnRefused = scene({ ...STOPPED }, column)
 export const columnFailed = scene(FAILED, column)
 export const columnFailedMine = scene({ forSale: FOUND, adjusted: { now: unanswered() } }, column)
+export const columnHalf = scene(HALF, column)
 export const columnOff = scene(UNASKED, { ...column, is: { unsought: 'off' } })
 
 /** A weapon with runes and more: as many lines as an item gets. */
@@ -198,7 +206,9 @@ const MORE = [
   ['+3,2% à Chance de Acerto Crítico', 3.2],
   ['+240 de Precisão', 240],
   ['Ganha 12 de Vida por Inimigo Abatido', 12],
-  ['Causa Atordoamento com 22% mais facilidade', 22]
+  ['Causa Atordoamento com 22% mais facilidade', 22],
+  ['+2 ao Nível de Todas as Habilidades Corpo a Corpo', 2],
+  ['-12% à Resistência a Raio', -12]
 ] as const
 const MANY = [
   ...linesIn('pt'),
@@ -225,6 +235,14 @@ const FOUND_MANY = {
   }))
 }
 export const columnMany = scene({ forSale: FOUND_MANY }, { ...column, lines: MANY })
+export const foundMany = scene({ forSale: FOUND_MANY }, { lines: MANY })
+const queue = (seconds: number): Partial<CopiedItemCard> => ({
+  worth: { is: 'queued', search, until: Date.now() + seconds * 1000 },
+  forSale: undefined
+})
+export const columnInLine = scene(queue(9), column)
+export const columnInLineEnglish = scene(queue(56), { ...column, language: 'en' })
+export const inLine = scene(queue(9))
 
 /** The value came from a search that asks for some of the lines, and not all of these have them all. */
 export const foundLess = scene({

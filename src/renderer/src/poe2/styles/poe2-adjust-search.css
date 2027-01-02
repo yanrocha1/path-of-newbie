@@ -47,15 +47,34 @@
 /* Over the two numbers of each line. */
 .poe2 .search-by-lines .search-by-lines-heads {
   display: flex;
+  align-items: center;
   justify-content: flex-end;
   gap: var(--poe2-space-1);
   margin: var(--poe2-space-2) 0 var(--poe2-space-0);
   color: var(--poe2-muted);
   font: var(--poe2-letter-1);
 }
-.poe2 .search-by-lines-heads > span {
-  width: 5.2em;
+.poe2 .search-by-lines-heads > * {
+  display: block;
+  flex: none;
+  white-space: nowrap;
+  width: 4.6em;
+  padding: 0;
+  color: inherit;
+  font: inherit;
   text-align: center;
+}
+/* What a most does is in its hint. As high as any target, and no higher for the row. */
+.poe2 .search-by-lines-heads > button {
+  height: 28px;
+  margin-block: calc(var(--poe2-space-1) * -1);
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  cursor: help;
+}
+.poe2 .search-by-lines-own {
+  color: var(--poe2-muted);
+  white-space: nowrap;
 }
 /* What is for sale, the cheapest first. */
 .poe2 .ads-for-sale {
@@ -191,6 +210,7 @@
 .poe2 .search-by-lines .po-field {
   flex: none;
   width: 4.6em;
+  font: var(--poe2-letter-1);
 }
 .poe2 .search-by-lines .po-field-box {
   padding: 0 var(--poe2-space-1);
@@ -242,13 +262,6 @@
 }
 .poe2 .copied-adjust .ad-asks > .ad-level {
   flex: none;
-}
-.poe2 .copied-adjust .search-by-lines .po-choice {
-  grid-template-columns: 1fr 1fr;
-  grid-auto-flow: row;
-}
-.poe2 .copied-adjust .search-by-lines .po-choice > :first-child {
-  grid-column: 1 / -1;
 }
 /* While the search is adjusted its button has the place of the others. */
 .poe2 .copied-item:has(> .copied-adjust-foot) > footer {

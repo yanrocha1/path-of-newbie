@@ -4,10 +4,14 @@ import { closerSearch, type TradeQuery, type ValueSearch } from '../../../shared
 import type { TradeTurns } from './trade-turns'
 
 export const KEEP_ITEM_MS = 10 * 60_000
-export const AFTER_FAILURE_MS = 60_000
-/** After no answer: when the same may be asked again, never sooner than the limits of the site allow. */
-export const triedAgainAt = ({ now, freeAt }: Pick<TradeTurns, 'now' | 'freeAt'>): number =>
-  Math.max(now() + AFTER_FAILURE_MS, freeAt('search'))
+/** An answer that cannot be read would be the same right after; a connection that dropped may be back. */
+const AFTER_FAILURE_MS = 60_000
+const AFTER_LOST_MS = 5_000
+/** After no answer: when the same may be asked again. One that dropped waits in line like any other. */
+export const triedAgainAt = (
+  { now, freeAt }: Pick<TradeTurns, 'now' | 'freeAt'>,
+  isDown = false
+): number => (isDown ? now() + AFTER_LOST_MS : Math.max(now() + AFTER_FAILURE_MS, freeAt('search')))
 export const KEEP_BASE_MS = 30 * 60_000
 export const keepMs = ({ byBase }: ValueSearch): number => (byBase ? KEEP_BASE_MS : KEEP_ITEM_MS)
 

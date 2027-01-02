@@ -17,11 +17,12 @@ const LIMITS = {
   search: '5:10:60,15:60:300,30:300:1800,600:21600:3600',
   fetch: '12:4:60,40:60:300,1000:21600:3600'
 }
+/** As the real site said them to the person who reported the wait. */
+export const TOLD_LIMITS = { ...LIMITS, search: '5:10:60,15:60:300,30:300:1800,300:21600:3600' }
 const STATS = readTradeStats(
   '{ ["id"] = "explicit.stat_1", ["text"] = "# to maximum Life" }, { ["id"] = "explicit.stat_2", ["text"] = "# to maximum Mana" }'
 )
 const LISTED = read(ad(1, 'exalted'), ad(1.1, 'exalted'), ad(1.2, 'exalted'), ad(1.3, 'exalted'))
-const FOUND = found(4, 37)
 
 /** Time that only passes when everybody is waiting for it. The PC says it with an error that can change. */
 export function pretendTime() {
@@ -66,7 +67,7 @@ export function pretendTime() {
 export type PretendTime = ReturnType<typeof pretendTime>
 
 /** Counts every question by the real time, whoever asked, and refuses for a while who goes over. */
-export function countingSite(time: PretendTime) {
+export function countingSite(time: PretendTime, limits = LIMITS, total = 37) {
   const policyOf = (text: string) => {
     const at: number[] = []
     const windows = text.split(',').map((one) => {
@@ -75,7 +76,7 @@ export function countingSite(time: PretendTime) {
     })
     return { windows, at }
   }
-  const policies = { search: policyOf(LIMITS.search), fetch: policyOf(LIMITS.fetch) }
+  const policies = { search: policyOf(limits.search), fetch: policyOf(limits.fetch) }
   const searches: number[] = []
   const seen = { refused: 0, fullest: 0, searches, reads: 0 }
   function take(name: keyof typeof LIMITS, isApp: boolean): Response {
@@ -92,7 +93,7 @@ export function countingSite(time: PretendTime) {
       return { text: `${hits}:${one.seconds}:${held}`, held }
     })
     const held = Math.max(...state.map((one) => one.held))
-    const headers = limitHeaders(name, state.map(({ text }) => text).join(','), LIMITS[name])
+    const headers = limitHeaders(name, state.map(({ text }) => text).join(','), limits[name])
     if (isApp) {
       seen.refused += held > 0 ? 1 : 0
       if (name === 'search') {
@@ -103,7 +104,7 @@ export function countingSite(time: PretendTime) {
     }
     return held > 0
       ? new Response('{}', { status: 429, headers: { ...headers, 'Retry-After': String(held) } })
-      : Response.json((name === 'search' ? FOUND : LISTED).body, { headers })
+      : Response.json((name === 'search' ? found(4, total) : LISTED).body, { headers })
   }
   return {
     seen,
@@ -170,6 +171,11 @@ export async function pretendPlayer() {
       const worths: CopiedWorth[] = []
       void desk
         .of(text, signal, (worth) => {
+          // On the screen from here on, even while its second search is still in line.
+          if (worth.is === 'range' && worths.every(({ is }) => is !== 'range')) {
+            seen.answered += 1
+            seen.answers.push(time.real())
+          }
           worths.push(worth)
           if (worth.is === 'wait' || worth.is === 'stopped') {
             seen.longestSaid = Math.max(seen.longestSaid, worth.until - time.now())
@@ -177,12 +183,7 @@ export async function pretendPlayer() {
         })
         .then(() => {
           const worth = worths.at(-1)
-          if (worth?.is === 'range') {
-            seen.answered += 1
-            seen.answers.push(time.real())
-            return desk.closer(text, worth, signal)
-          }
-          return null
+          return worth?.is === 'range' ? desk.closer(text, worth, signal) : null
         })
     },
     /** What was kept is all that the next one knows. */

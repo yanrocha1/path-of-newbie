@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { AdjustedFound, CopiedItemCard } from '../../../../shared/poe2/copied-item'
@@ -110,13 +110,21 @@ const button = (): HTMLElement => screen.getByRole('button', { name: texts.t('ad
 const listed = (): HTMLElement[] =>
   within(screen.getByRole('region', { name: texts.t('adsTitle') })).getAllByRole('listitem')
 
-it('begins with every line the site takes, from the number of the item and without a most', () => {
+it('begins with every line the site takes, around the number of the item', () => {
   open()
   for (const name of [/Vida/, /Fogo/, /Nível/]) {
     expect(box(name).checked).toBe(true)
   }
-  expect(field(/^Mínimo.*Vida/).value).toBe('80')
-  expect(field(/^Máximo.*Vida/).value).toBe('')
+  expect(screen.getByRole<HTMLInputElement>('radio', { name: '±10%' }).checked).toBe(true)
+  const inFields = (name: string): string[] =>
+    ['Mínimo', 'Máximo'].map((end) => field(new RegExp(`^${end}.*${name}`)).value)
+  expect(['Vida', 'Fogo', 'Nível'].map(inFields)).toEqual([
+    ['72', '88'],
+    ['36', '44'],
+    ['3', '3']
+  ])
+  // The number left the name, and what the item has is still there.
+  expect(screen.getByText('Fogo').textContent).toBe('Fogo seu: 40%')
   // The one it does not take is there, out, and says why.
   const odd = box(/inventada/)
   expect([odd.checked, odd.disabled]).toEqual([false, true])
@@ -125,20 +133,22 @@ it('begins with every line the site takes, from the number of the item and witho
 
 it('asks the site only on the press of the button, with what is on the screen', () => {
   const onSearch = open()
-  fireEvent.click(screen.getByRole('radio', { name: texts.t('adjustSlackTen') }))
-  expect(field(/^Mínimo.*Vida/).value).toBe('72')
-  expect(field(/^Mínimo.*Fogo/).value).toBe('36')
-  // Of 3 levels, a tenth less is still 3.
-  expect(field(/^Mínimo.*Nível/).value).toBe('3')
-  fireEvent.click(box(/Fogo/))
-  fireEvent.change(field(/^Máximo.*Vida/), { target: { value: '95' } })
+  fireEvent.change(field(/^Mínimo.*Vida/), { target: { value: '75' } })
+  fireEvent.change(field(/^Máximo.*Vida/), { target: { value: '' } })
+  fireEvent.click(screen.getByRole('radio', { name: '±20%' }))
+  // What the person wrote stays, also what they left without a limit.
+  expect(field(/^Mínimo.*Vida/).value).toBe('75')
+  expect(field(/^Máximo.*Vida/).value).toBe('')
+  expect(field(/^Mínimo.*Fogo/).value).toBe('32')
+  expect(field(/^Máximo.*Fogo/).value).toBe('48')
+  fireEvent.click(box(/Nível/))
   expect(onSearch).not.toHaveBeenCalled()
   fireEvent.click(button())
   expect(onSearch.mock.calls).toEqual([
     [
       [
-        { key: 'life', min: 72, max: 95 },
-        { key: 'level', min: 3 }
+        { key: 'life', min: 75 },
+        { key: 'fire', min: 32, max: 48 }
       ]
     ]
   ])
@@ -146,37 +156,38 @@ it('asks the site only on the press of the button, with what is on the screen', 
 
 it('says how long the site wants, and the button asks nothing before', () => {
   const onSearch = open({ now: { is: 'stopped', until: Date.now() + 90_000 } })
-  expect(screen.getByText(/O site recusou a busca\. Falta 2 min/)).toBeDefined()
+  expect(
+    screen.getByText(/O site recusou a busca\. Dá para tentar de novo em 2 minutos/)
+  ).toBeDefined()
   fireEvent.click(button())
   expect(onSearch).not.toHaveBeenCalled()
 })
 
-it.each([
-  ['their search', { adjusted: { now: { is: 'failed', until: 0 } } }],
-  ['the value', { worth: { is: 'failed', until: 0, search }, forSale: undefined }]
-] as const)('without an answer to %s, says when to try again and is shut until then', (_, card) => {
-  vi.useFakeTimers()
-  try {
-    const until = Date.now() + 45_000
-    const onSearch = open(
-      undefined,
-      undefined,
-      'adjusted' in card
-        ? { adjusted: { now: { ...card.adjusted.now, until } } }
-        : { ...card, worth: { ...card.worth, until } }
-    )
-    expect(
-      screen.getByText('Não deu para buscar no site. Falta 45 s para tentar de novo.')
-    ).toBeDefined()
-    fireEvent.click(button())
-    expect(onSearch).not.toHaveBeenCalled()
-    act(() => vi.advanceTimersByTime(46_000))
-    expect(screen.getByText('Já dá para buscar de novo.')).toBeDefined()
-    fireEvent.click(button())
-    expect(onSearch).toHaveBeenCalledTimes(1)
-  } finally {
-    vi.useRealTimers()
-  }
+it('the connection that dropped for the value never shuts a search with these lines', () => {
+  const until = Date.now() + 5_000
+  const onSearch = open(undefined, undefined, {
+    worth: { is: 'failed', why: 'lost', until, search },
+    forSale: undefined
+  })
+  expect(screen.getByText('A conexão com o site caiu. Pode buscar de novo.')).toBeDefined()
+  fireEvent.click(button())
+  expect(onSearch).toHaveBeenCalledTimes(1)
+})
+
+it('a search of theirs that failed is shut for its seconds, and one with other lines is not', () => {
+  const until = Date.now() + 45_000
+  const onSearch = open({ now: { is: 'failed', until } })
+  fireEvent.click(button())
+  expect(onSearch).toHaveBeenCalledTimes(1)
+  // The same one, which just failed.
+  expect(
+    screen.getByText('Não deu para buscar no site. Tente de novo em 45 segundos.')
+  ).toBeDefined()
+  fireEvent.click(button())
+  expect(onSearch).toHaveBeenCalledTimes(1)
+  fireEvent.click(box(/Fogo/))
+  fireEvent.click(button())
+  expect(onSearch).toHaveBeenCalledTimes(2)
 })
 
 it('asks nothing while the person does not want the site', () => {

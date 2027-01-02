@@ -43,7 +43,7 @@ export function createAdjustedValue(desk: {
   readonly answerOf: (query: TradeQuery) => Answer | null
 }) {
   const { outside, turns, refused, about, answerOf } = desk
-  const { now, wait } = turns
+  const { now } = turns
   /** What the site said, and nothing of the item: another one may make the same search. */
   const { keep, known } = createKeptWorth<Answer | Extract<CopiedAdjusting, { is: 'failed' }>>(now)
   /** What is read is not kept for the curve. */
@@ -139,20 +139,19 @@ export function createAdjustedValue(desk: {
         return null
       }
       const key = `adjusted ${keyOf(of)}`
-      return turns.inTurn('copied', async () => {
+      return turns.inTurn('person', async () => {
         const again = known(key)
         if (again) {
           return 'is' in again ? again : foundOf(again, of, adjustable, chose, text)
+        }
+        if (turns.isBad(of.query)) {
+          return { is: 'failed', why: 'bad-search' }
         }
         const held = turns.held()
         if (held) {
           return held
         }
-        const until = turns.freeAt('search')
-        if (until > now()) {
-          say({ is: 'queued', until })
-          await wait(until - now())
-        }
+        await turns.untilFree(signal, (until) => say({ is: 'queued', until }))
         if (signal.aborted) {
           return null
         }
@@ -166,8 +165,15 @@ export function createAdjustedValue(desk: {
           return foundOf(first, of, adjustable, chose, text)
         }
         if (first.is === 'failed') {
-          const until = triedAgainAt(turns)
-          const failed = { is: 'failed', until } as const
+          if (first.badSearch) {
+            return { is: 'failed', why: 'bad-search' }
+          }
+          const until = triedAgainAt(turns, first.isDown)
+          const failed = {
+            is: 'failed',
+            until,
+            ...(first.isDown && { why: 'lost' as const })
+          } as const
           keep(key, failed, until - now())
           return failed
         }

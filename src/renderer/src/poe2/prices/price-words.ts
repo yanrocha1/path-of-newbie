@@ -15,7 +15,8 @@ import {
   type Guess,
   type Trust,
   reasonSaid,
-  type ReasonSaid
+  type ReasonSaid,
+  type WhyFailed
 } from '../../../../shared/poe2/trade'
 import type { AskingPrices } from '../../../../shared/poe2/copied-item'
 import type { Paid } from '../../../../shared/poe2/shopping/paid-for'
@@ -175,11 +176,17 @@ const WHY: Record<ReasonSaid, TextKey> = {
   'near-best': 'whyNearBest',
   'few-alike': 'whyFewAlike',
   'only-worse': 'whyOnlyWorse',
+  'one-search': 'whyOneSearch',
   'under-many': 'whyUnderMany',
   'not-same': 'whyNotSame',
   'some-spread': 'whySomeSpread',
   'many-near': 'whyManyNear',
   'older-app': 'whyOlderApp'
+}
+const FAILED: Record<WhyFailed, TextKey> = {
+  lost: 'worthLost',
+  'bad-search': 'worthBadSearch',
+  'try-without': 'worthTryWithout'
 }
 function sayWhy(
   { why, sellers, total, ofBase, ofPart }: Extract<CopiedWorth, { is: 'range' }>,
@@ -283,7 +290,7 @@ export function sayWorth(worth: CopiedWorth, texts: Poe2Texts, now = Date.now())
     case 'league':
       return without(t('worthLeague'))
     case 'failed':
-      return waiting(worth.guess, t('worthFailed'))
+      return waiting(worth.guess, t(worth.why ? FAILED[worth.why] : 'worthFailed'))
   }
 }
 

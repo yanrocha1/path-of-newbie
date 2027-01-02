@@ -11,6 +11,11 @@ import { implicitNames, readLine, type TradeStats } from './trade-stats'
 const SPECIAL = 100
 const WEAK = { nothing: -20, little: -10 } as const
 
+const middleOf = (line: string): number => {
+  const { numbers } = readLine(line)
+  return numbers.reduce((sum, one) => sum + one, 0) / (numbers.length || 1)
+}
+
 /** Each line of the item once, with what the site would be asked of it. */
 export function linesFrom(
   own: readonly string[],
@@ -59,10 +64,34 @@ export function linesFrom(
       }
     ]
   })
+  const below = compared.flatMap(({ keys: [shape = '', ...ids], says = [], worth }): Line[] => {
+    const value = says.reduce((sum, line) => sum + middleOf(line), 0)
+    return ids.length > 0 && value < 0
+      ? [
+          {
+            key: isImplicit ? keyOfImplicit(shape) : `line ${shape}`,
+            says,
+            value: Math.round(value * 100) / 100,
+            min: null,
+            counted: false,
+            ids,
+            weight: worth,
+            // The app's own search goes without it.
+            isUnread: true,
+            ...(isImplicit && { isImplicit })
+          }
+        ]
+      : []
+  })
   const order = own.map(withoutRange)
-  const unknown = [...unsaid, ...compared.flatMap(({ says = [] }) => says)]
+  const isBelow = (line: string): boolean => below.some(({ says }) => says.includes(line))
+  const unknown = [...unsaid, ...compared.flatMap(({ says = [] }) => says)].filter(
+    (line) => !isBelow(line)
+  )
   return [
-    ...known.toSorted((a, b) => order.indexOf(a.says[0]!) - order.indexOf(b.says[0]!)),
+    ...[...known, ...below].toSorted(
+      (a, b) => order.indexOf(a.says[0]!) - order.indexOf(b.says[0]!)
+    ),
     ...(isImplicit ? [] : cannotAsk(unknown, true))
   ]
 }

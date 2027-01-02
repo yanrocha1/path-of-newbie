@@ -28,6 +28,8 @@ export const TRUST_REASONS = [
   'near-best',
   /** All that came are worse than the item, so it is worth that much at least. */
   'only-worse',
+  /** The second search, which may raise it, did not come. */
+  'one-search',
   /** They agree at the start, and the ones after it ask more. */
   'some-spread',
   /** Nothing like it came until one of its mods was let go. */

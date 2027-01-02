@@ -448,7 +448,7 @@ describe('what the site may answer', () => {
 
   it('near its limit: stops before it, and what the reading said counts too', async () => {
     for (const of of ['search', 'fetch'] as const) {
-      const reply = { ...site.replies[of], headers: limitHeaders(of, '3:10:0,9:60:0,9:300:0') }
+      const reply = { ...site.replies[of], headers: limitHeaders(of, '3:10:0,13:60:0,27:300:0') }
       const before = site.replies[of]
       site.replies[of] = reply
       await copy(open(), ring(of === 'search' ? 100 : 60))
@@ -500,10 +500,11 @@ it('of many copied in a row looks for the last, and says it is waiting', async (
     return copy(desk, ring(20 + at * 10), one.signal)
   })
   const told = (await Promise.all(copies)).map((one) => one.map(({ is }) => is))
-  expect(told.at(-1)).toEqual(['queued', 'looking', 'range'])
+  // The second time it is told until when.
+  expect(told.at(-1)).toEqual(['queued', 'queued', 'looking', 'range'])
   expect(site.asked).toHaveLength(2)
   expect(JSON.stringify(site.asked[0]!.body)).toContain('"min":93')
-  expect(waited).toEqual([5000])
+  expect(waited).toEqual([2000])
 })
 
 it('without the internet says it failed', async () => {

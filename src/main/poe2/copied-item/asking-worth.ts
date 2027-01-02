@@ -90,11 +90,18 @@ export function askingWorth(desk: {
   readonly show: (card: CopiedItemCard) => void
 }) {
   let asking: AbortController | null = null
+  /** Of the search the person made: the app's own value may still be getting better beside it. */
+  let adjusting: AbortController | null = null
   /** The item whose whole search the person opened. */
   let seen: string | null = null
+  const stopAdjusting = (): void => {
+    adjusting?.abort()
+    adjusting = null
+  }
   const stop = (): void => {
     asking?.abort()
     asking = null
+    stopAdjusting()
   }
   const inItsLanguage = async <Found extends ForSale>(
     found: Found,
@@ -132,7 +139,12 @@ export function askingWorth(desk: {
           (worth) => {
             const card = desk.card()
             if (!signal.aborted && card?.id === id) {
-              desk.show({ ...card, worth: inItsWords(worth, card.wording) })
+              // What is for sale is of the search the value came from.
+              const { forSale: _ofBefore, ...rest } = card
+              desk.show({ ...rest, worth: inItsWords(worth, card.wording) })
+              if (worth.is === 'range') {
+                void this.list(id)
+              }
             }
           },
           missed
@@ -229,8 +241,8 @@ export function askingWorth(desk: {
         return
       }
       const { id } = card
-      stop()
-      const { signal } = (asking = new AbortController())
+      stopAdjusting()
+      const { signal } = (adjusting = new AbortController())
       const tell = (next: (before: CopiedAdjusted) => CopiedAdjusted): void => {
         const one = desk.card()
         if (one?.id === id && !signal.aborted) {
@@ -257,7 +269,7 @@ export function askingWorth(desk: {
     dropAdjusted(id: string): void {
       const card = desk.card()
       if (card?.id === id && card.adjusted) {
-        stop()
+        stopAdjusting()
         const { adjusted: _gone, ...rest } = card
         desk.show(rest)
       }

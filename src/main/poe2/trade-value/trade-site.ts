@@ -34,6 +34,8 @@ export type Answer<T> =
       readonly is: 'failed'
       readonly headers: Headers | null
       readonly ofSite: boolean
+      /** The connection dropped, or the site is down: the same may be asked once more. */
+      readonly isDown?: true
       /** The site knows no such search: asked again as it is, the answer would be the same. */
       readonly badSearch?: boolean
     }
@@ -102,10 +104,14 @@ async function ask<T>(
       }
     })
   } catch {
-    return { is: 'failed', headers: null, ofSite: false }
+    return { is: 'failed', headers: null, ofSite: false, isDown: true }
   }
   // What the headers say of the limits counts even when the rest never comes.
-  const text = await textOf(response).catch(() => null)
+  let isCut = false
+  const text = await textOf(response).catch(() => {
+    isCut = true
+    return null
+  })
   const { status, headers } = response
   if (status === 429 || (status === 503 && headers.has('retry-after'))) {
     return { is: 'too-many', headers }
@@ -123,7 +129,9 @@ async function ask<T>(
       : { is: 'failed', headers, ofSite: true, badSearch: status === 400 }
   }
   const value = status === 200 ? read(raw) : null
-  return value === null ? { is: 'failed', headers, ofSite: true } : { is: 'ok', value, headers }
+  return value === null
+    ? { is: 'failed', headers, ofSite: true, ...((isCut || status >= 500) && { isDown: true }) }
+    : { is: 'ok', value, headers }
 }
 
 function readFound(raw: unknown): Found | null {

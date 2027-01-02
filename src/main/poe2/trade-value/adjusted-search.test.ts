@@ -511,6 +511,22 @@ describe('a search with the lines the person chose', () => {
     expect(searches()).toHaveLength(2)
   })
 
+  it.each<[Omit<AdjustChoice, 'key'>, object | undefined]>([
+    [
+      { min: 72, max: 88 },
+      { min: 72, max: 88 }
+    ],
+    [{ min: null, max: 88 }, { max: 88 }],
+    [{ min: 72 }, { min: 72 }],
+    [{ min: null }, undefined]
+  ])('with %j asks for that and no other limit', async (limits, value) => {
+    await press(open(), RING, [{ key: 'line # to maximum life', ...limits }])
+    expect(searches()[0]!.stats).toEqual([
+      { ...line('explicit.stat_3299347043'), filters: [expect.anything()] }
+    ])
+    expect(searches()[0]!.stats[0]!.filters[0]!.value).toEqual(value)
+  })
+
   it('has the ads from the cheapest up, whatever the coin, and never who sells them', async () => {
     site.replies.fetch = read(
       ad(1, 'divine', true, 'InventedSeller#1'),
@@ -583,7 +599,7 @@ describe('a search with the lines the person chose', () => {
     expect(site.asked).toHaveLength(2)
     // The next one waits its turn like any other, and says until when.
     const { said } = await press(desk, RING, [{ key: 'line # to maximum life', min: 41 }])
-    expect(said[0]).toEqual({ is: 'queued', until: START + 5000 })
+    expect(said[0]).toEqual({ is: 'queued', until: START + 2000 })
     expect(site.asked).toHaveLength(4)
     for (const { headers } of site.asked) {
       expect(headers).not.toHaveProperty('cookie')
@@ -670,7 +686,7 @@ describe('a search with the lines the person chose', () => {
     clock += 60_000
     expect((await press(desk, ITEMS.tablet, await asCounted(desk, ITEMS.tablet))).came).toEqual({
       is: 'failed',
-      until: clock + 60_000
+      why: 'bad-search'
     })
     expect(kept).toEqual([])
     site.replies.search = found(4, 150)
@@ -694,15 +710,17 @@ describe('a search with the lines the person chose', () => {
       return fetch(...given)
     })
     const choice = await asCounted(desk, RING)
-    const until = clock + 60_000
-    expect((await press(desk, RING, choice)).came).toEqual({ is: 'failed', until })
+    // Once more by itself, two seconds later.
+    const until = clock + 2_000 + 5_000
+    const failed = { is: 'failed', why: 'lost', until }
+    expect((await press(desk, RING, choice)).came).toEqual(failed)
     isOn = true
     clock = until - 1
-    expect((await press(desk, RING, choice)).came).toEqual({ is: 'failed', until })
-    expect(asked).toBe(1)
+    expect((await press(desk, RING, choice)).came).toEqual(failed)
+    expect(asked).toBe(2)
     clock = until
     expect((await press(desk, RING, choice)).came).toMatchObject({ worth: { low: 5 } })
-    expect(asked).toBe(3)
+    expect(asked).toBe(4)
   })
 
   it('knows what is more than the item has', async () => {

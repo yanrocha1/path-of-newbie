@@ -24,6 +24,7 @@ import { useNotFollowing } from '../live/played'
 import { useOwnMeasuring } from '../live/own-numbers-store'
 import { actOnJewels, useJewelsView } from '../live/own-jewels'
 import { useOwnPieces } from '../live/own-pieces-store'
+import { useMatchGame } from '../live/MatchGame'
 import { usePieceCheck } from '../live/PieceCheck'
 import { usePiecesOwner } from '../live/WhosePieces'
 import { showPanel } from '../shell/shell-place'
@@ -81,6 +82,7 @@ export function usePlaying(): {
   const coming = useComing(texts, words, path?.phases ?? null)
   const wearer = usePiecesOwner()
   const checkPieces = usePieceCheck()
+  const matchGame = useMatchGame(weaponSet)
   // The game is followed then: the title already says what is left for it to tell the level.
   const unsaid = useUnsaid({ level: path?.begins !== true })
   const plan = usePlannerPlan()
@@ -235,11 +237,11 @@ export function usePlaying(): {
       return
     }
     if (asked.name === 'playing-open') {
-      if (asked.place !== 'pieces') {
+      if (asked.place !== 'pieces' && asked.place !== 'match-game') {
         return openPlace(asked.place)
       }
       showPanel()
-      return checkPieces()
+      return asked.place === 'pieces' ? checkPieces() : matchGame?.()
     }
     if (asked.name === 'playing-gear') {
       return showGearOf(asked.whose)

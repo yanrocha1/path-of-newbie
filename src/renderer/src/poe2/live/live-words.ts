@@ -84,19 +84,42 @@ export function ownNumbersNote(
  *  counted may no longer be what the person has. */
 export function unknownNote(
   { t }: Pick<Poe2Texts, 't'>,
-  {
-    progress,
-    rewardsUnknown,
-    stats
-  }: Pick<Extract<OwnNumbers, { status: 'calculated' }>, 'progress' | 'rewardsUnknown' | 'stats'>,
+  { progress, stats }: Pick<Extract<OwnNumbers, { status: 'calculated' }>, 'progress' | 'stats'>,
   saysSpirit = false
 ): string | null {
   return progress === 'unknown'
     ? t(saysSpirit || stats.resources.spirit !== null ? 'liveSeeResistances' : 'liveSeeInGame')
+    : null
+}
+
+type Calculated = Extract<OwnNumbers, { status: 'calculated' }>
+
+/** The elemental resistances are known, so there is something to put beside those of the game. */
+export const canMatchGame = ({ progress }: Pick<Calculated, 'progress'>): boolean =>
+  progress === 'end'
+
+/** What of the campaign is in the numbers with nobody having said it, or may be missing. It always
+ *  stands in sight, beside where to make them those of the game. */
+export function bonusesNote(
+  { t }: Pick<Poe2Texts, 't'>,
+  {
+    progress,
+    bonusesAssumed,
+    rewardsUnknown
+  }: Pick<Calculated, 'progress' | 'bonusesAssumed' | 'rewardsUnknown'>
+): string | null {
+  return bonusesAssumed
+    ? t('liveWithBonuses')
     : progress === 'end' && rewardsUnknown
       ? t('liveMayBeHigher')
       : null
 }
+
+/** The jewels of these are in no number. */
+export const socketsNote = (
+  { t }: Pick<Poe2Texts, 't'>,
+  { emptySockets: n = 0 }: Pick<Calculated, 'emptySockets'>
+): string | null => (n === 0 ? null : t(n === 1 ? 'liveEmptySocket' : 'liveEmptySockets', { n }))
 
 /** Why the app no longer sees what the person does in the game, or null while it does. */
 export function troubleWords({ t }: Pick<Poe2Texts, 't'>, state: LiveState): string | null {

@@ -13,6 +13,7 @@ import { isPercentStat } from '../screens/screen-parts'
 import { Ember } from '../shell/Ember'
 import { Icon } from '../shell/Icon'
 import { ownNumbersNote, unknownNote } from './live-words'
+import { OwnBonuses } from './MatchGame'
 import { useOwnMeasuring } from './own-numbers-store'
 import { useOwnPieces } from './own-pieces-store'
 import { usePieceCheck } from './PieceCheck'
@@ -61,7 +62,13 @@ export function OwnNumbersPart(): React.JSX.Element | null {
           title: t('liveNow'),
           lines: [
             ...(isKnown ? [ownNumbersNote({ t }, known)] : []),
-            t(known.rewardsUnknown ? 'liveCountsSome' : 'liveCountsAll'),
+            t(
+              known.bonusesAssumed
+                ? 'liveCountsUsual'
+                : known.rewardsUnknown
+                  ? 'liveCountsSome'
+                  : 'liveCountsAll'
+            ),
             sayDamageFact(numberFacts(known.stats), { t, n }, words) ?? ''
           ].filter(Boolean)
         },
@@ -129,6 +136,7 @@ export function OwnNumbersPart(): React.JSX.Element | null {
             ))}
           </dl>
           {unsaid ? <p className="muted">{unsaid}</p> : null}
+          <OwnBonuses />
           {isUnsure ? <p>{t('piecesUnsure')}</p> : <PiecesOwner words="piecesOf" />}
           {known.unread.length > 0 ? (
             <p>{t('liveUnread', { places: placesIn(t, known.unread) })}</p>

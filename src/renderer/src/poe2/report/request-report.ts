@@ -40,7 +40,7 @@ export async function requestReport(
   return window.api.poe2Report.preview({
     kind: draft.kind,
     happened: draft.happened,
-    screen: draft.screen ?? openScreen(),
+    screen: openScreen(),
     language,
     ai,
     errors: errors.map((error) => shortenedForReport(error)).slice(-REPORT_LIMITS.errors),

@@ -1,3 +1,5 @@
+import type { WeaponSet } from '../live/said-rooms'
+import type { MatchAnswer, MatchRequest } from './match-game'
 import type { LevelingPlan, LevelingText } from './leveling-types'
 
 export const POE2_LEVELING_CHANNELS = {
@@ -8,6 +10,7 @@ export const POE2_LEVELING_CHANNELS = {
   useOwn: 'poe2-leveling:use-own',
   readCampaign: 'poe2-leveling:read-campaign',
   sayCampaign: 'poe2-leveling:say-campaign',
+  matchGame: 'poe2-leveling:match-game',
   /** Main to window: the plan is another one now. */
   changed: 'poe2-leveling:changed'
 } as const
@@ -40,6 +43,10 @@ export type Poe2LevelingApi = {
   /** On the disk before it answers. False when the screens are of another one now. A null `whose` is
    *  the one answer an older version had for every character, and it goes over nothing. */
   sayCampaign: (answer: Exclude<SaidCampaign, null>, whose: string | null) => Promise<boolean>
+  /** The numbers the game shows of the character they play (`OwnPieces.character`), with these weapons:
+   *  the bonuses of the campaign that explain them are marked, in every build of theirs. False when
+   *  nothing was kept. */
+  matchGame: (request: MatchRequest, of: string, weaponSet: WeaponSet) => Promise<MatchAnswer>
   /** Another build, path, level or act, a mark, or what the AI wrote: ask again with `get`. */
   onChanged: (callback: () => void) => () => void
 }

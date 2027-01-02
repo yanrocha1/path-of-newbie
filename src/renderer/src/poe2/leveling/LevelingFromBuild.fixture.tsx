@@ -137,6 +137,7 @@ function apiOf({ build, level, done = [], ai = false, isUncertain }: Story): Poe
     },
     readCampaign: async () => ({ answer: null, whose: '', isNew: false }),
     sayCampaign: async () => true,
+    matchGame: async () => false,
     onChanged: () => () => {}
   }
 }

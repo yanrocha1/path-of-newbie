@@ -11,6 +11,7 @@ export const PLAYING_PLACES = [
   'tree',
   'leveling',
   'pieces',
+  'match-game',
   'values',
   'copied-setting',
   'follow-game'

@@ -6,6 +6,7 @@ import { useCalculatedWith } from '../build/other-weapons'
 import { useIsChecked } from '../check-up/check-light'
 import { useGameWords } from '../game-tip/use-game-words'
 import { useText, type TextKey } from '../i18n/use-text'
+import { OwnBonuses } from '../live/MatchGame'
 import { usePoe2Preferences } from '../preferences/preferences-store'
 import { Icon } from '../shell/Icon'
 import { BuildNumber } from './BuildNumber'
@@ -45,6 +46,7 @@ export function Vitals(props: {
     <section className="bd-numbers" data-goal={(isGoal && hasOwn) || undefined}>
       <NumbersTitle from={from} numbers={numbers} />
       <Numbers from={from} numbers={numbers} today={isGoal && hasOwn ? today : null} />
+      {isGoal ? null : <OwnBonuses weaponSet={from.weaponSet} />}
     </section>
   )
 }

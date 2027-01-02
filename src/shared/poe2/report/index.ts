@@ -82,7 +82,7 @@ export type Poe2ReportRequest = {
   ai: Poe2ReportAi
   /** What this window saw fail, oldest first. */
   errors: string[]
-  /** The app's version, Windows's and the errors. The screen always goes. */
+  /** The app's version, Windows's, the screen it was opened from and the errors. */
   includeFacts: boolean
   /** The item as the game copied it; null unless the person ticked it. */
   item: string | null

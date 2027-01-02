@@ -5,7 +5,7 @@ import { useShopPlace } from '../shopping/shop-place'
 import { useFollowOffer } from './follow-offer'
 
 /** Where a button of the panel leads. */
-export function openPlace(place: Exclude<PlayingPlace, 'pieces'>): void {
+export function openPlace(place: Exclude<PlayingPlace, 'pieces' | 'match-game'>): void {
   if (place === 'copied-setting') {
     turnCopyOn()
     return

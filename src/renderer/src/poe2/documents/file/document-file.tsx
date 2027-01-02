@@ -75,7 +75,7 @@ body{margin:0;background:var(--poe2-background);color:var(--poe2-text);font:16px
 b{font-weight:550}
 ${sheet}
 .doc-name{text-decoration:none}
-.doc .doc-made{padding:16px var(--doc-edge) 32px;color:var(--poe2-quiet);font-size:14px}
+.doc .doc-made{padding:var(--poe2-space-4) var(--doc-edge) var(--poe2-space-5);color:var(--poe2-quiet);font-size:14px}
 .doc-beside{max-height:none!important;overflow:visible!important}
 ${MENU_RULES}
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}}

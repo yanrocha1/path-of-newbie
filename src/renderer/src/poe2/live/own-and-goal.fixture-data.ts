@@ -162,7 +162,7 @@ const statsOf = (
   }
 }
 const ON_THEM = ['Whirling Assault', 9310] as const
-const OWN_NUMBERS: OwnNumbers = {
+export const OWN_NUMBERS = {
   status: 'calculated',
   stats: statsOf({ spec: 5, itemSet: 1, skillSet: 5 }, 1384, 962, [41, 75, 58, -9], ON_THEM),
   ownPieces: WORN.length,
@@ -170,7 +170,7 @@ const OWN_NUMBERS: OwnNumbers = {
   withoutAscendancy: false,
   attributes: { free: 9, fixed: { str: 24, dex: 31, int: 103 }, said: false },
   progress: 'end'
-}
+} as const satisfies OwnNumbers
 
 const SECOND_NUMBERS: OwnNumbers = {
   ...OWN_NUMBERS,

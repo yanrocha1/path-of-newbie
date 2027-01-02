@@ -1,4 +1,8 @@
-import { personRewards, type PersonRewards } from '../../../shared/poe2/leveling/person-rewards'
+import {
+  personRewards,
+  type PersonRewards,
+  type ToldOfPerson
+} from '../../../shared/poe2/leveling/person-rewards'
 import type { LiveState } from '../../../shared/poe2/live'
 import { marksOfPerson, toldBy, whoseMarks, type MarksFile } from '../leveling/marks-by-person'
 import type { Played } from './played'
@@ -8,7 +12,7 @@ import type { Played } from './played'
 export type RewardsOf = (
   played: Pick<Played, 'kept' | 'who' | 'rival'>,
   /** Of another of their characters than the one in play. */
-  other?: Pick<LiveState, 'campaign' | 'character'>
+  other?: ToldOfPerson
 ) => Promise<() => PersonRewards>
 
 export function rewardsKnown(
@@ -27,7 +31,8 @@ export function rewardsKnown(
       const now = other ?? state()
       const told = toldBy(now, rival)
       const level = told.level ?? (who.is === 'build' ? who.character.level : null)
-      return personRewards(now, marksOfPerson(file, whoseMarks({ who }), { ...told, level }))
+      const marks = marksOfPerson(file, whoseMarks({ who }), { ...told, level })
+      return personRewards({ campaign: now.campaign, character: { level } }, marks)
     }
   }
 }

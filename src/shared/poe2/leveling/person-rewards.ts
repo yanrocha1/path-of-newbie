@@ -4,8 +4,9 @@ import type { LiveState } from '../live'
 import { ENDGAME_LEVEL } from './act-levels'
 import { bonusesKnown } from './bonuses-known'
 import { CAMPAIGN, type CampaignReward } from './campaign-table'
-import { bonusStep, NO_MARKS, type LevelingMarks } from './leveling-saved'
-import { NOBODY } from './person-now'
+import { bonusStep, NO_MARKS, saidNotAll, type LevelingMarks } from './leveling-saved'
+import { ENDGAME_ACT } from './leveling-types'
+import { NOBODY, whereOf } from './person-now'
 
 /** A bonus the person took, as the tree of Path of Building has it. */
 export type TakenReward = {
@@ -19,6 +20,8 @@ export type PersonRewards = {
   readonly left: RewardsLeft
   /** What each of those gives, and from which level somebody takes it. */
   readonly from?: readonly { readonly level: number; readonly gives: RewardsLeft }[]
+  /** Some of `has` was told by nobody: whoever is past its act has it, unless they say they do not. */
+  readonly assumed?: true
 }
 
 /** Who plays well takes a bonus this many levels before the table. */
@@ -38,7 +41,7 @@ export function leftAt({ left, from = [] }: PersonRewards, level: number | null)
 }
 
 /** What each choice is in the tree of the game 1.0, and what it gives that a person may lack. */
-const CHOICES: Readonly<
+export const CHOICES: Readonly<
   Record<string, { readonly effectId: number; readonly gives?: RewardsLeft }>
 > = {
   'a2-charm/charges': { effectId: 59392 },
@@ -65,6 +68,11 @@ function mayGive({ id, gives, options }: CampaignReward): RewardsLeft {
   return { spirit, fire, cold, lightning, charms, mana: manaPercent, ...chosen }
 }
 
+/** What the game told of who is asked about. */
+export type ToldOfPerson = Pick<LiveState, 'campaign'> & {
+  readonly character: Pick<NonNullable<LiveState['character']>, 'level'> | null
+}
+
 /** What the bonuses they have give of each attribute. */
 export const attributesOfRewards = (has: readonly TakenReward[]): Poe2Attributes => {
   const gives = has.flatMap(
@@ -75,19 +83,41 @@ export const attributesOfRewards = (has: readonly TakenReward[]): Poe2Attributes
   return { str: sumOf('str'), dex: sumOf('dex'), int: sumOf('int') }
 }
 
+/** The numbers people see that a bonus of the campaign moves. */
+const SEEN = ['fire', 'cold', 'lightning', 'spirit'] as const satisfies readonly RewardedNumber[]
+
 /** The bonuses of the campaign as the app knows them of this person: what they marked, and then what
- *  the game wrote. One with a choice nobody told is not known. */
+ *  the game wrote. Those that are the same for everybody count once their act is behind, which the game
+ *  tells, unless they answered that they did not take them all. One with a choice nobody told is not
+ *  known. */
 export function personRewards(
-  { campaign, character }: Pick<LiveState, 'campaign' | 'character'>,
+  { campaign, character }: ToldOfPerson,
   marks: LevelingMarks | null
 ): PersonRewards {
   const said = marks ?? NO_MARKS
-  const { told, absent } = bonusesKnown(said, {
+  const person = {
     ...NOBODY,
     level: character?.level ?? null,
+    act: campaign?.act ?? null,
+    actNow: campaign?.actNow ?? null,
     rewards: new Set(campaign?.rewards),
     absent: new Set(campaign?.absent)
-  })
+  }
+  const { told, absent } = bonusesKnown(said, person)
+  const { now, nowFrom } = whereOf(person, null)
+  const isBehind = ({ act, options }: CampaignReward): boolean =>
+    nowFrom === 'game' &&
+    options.length === 0 &&
+    act !== ENDGAME_ACT &&
+    act < now &&
+    !saidNotAll(said)
+  /** They read these in the game: nothing more was missing in them. Since then, only what comes after
+   *  the campaign may have come. */
+  const matched = new Set<string>(said.matched)
+  const isSince = (person.level ?? 0) > (said.matchedAt?.level ?? Infinity)
+  const isRead = ({ act }: CampaignReward, number: string): boolean =>
+    matched.has(number) && !(isSince && act === ENDGAME_ACT)
+  let isAssumed = false
   const has: TakenReward[] = []
   const left: Partial<Record<RewardedNumber, number>> = {}
   const from: NonNullable<PersonRewards['from']>[number][] = []
@@ -101,7 +131,15 @@ export function personRewards(
       has.push({ node, effectId })
       continue
     }
-    const gives = Object.entries(mayGive(one)).filter(([, amount]) => amount > 0)
+    const most = mayGive(one)
+    if (!told.has(id) && isBehind(one)) {
+      has.push({ node, effectId: null })
+      isAssumed ||= SEEN.some((number) => (most[number] ?? 0) > 0)
+      continue
+    }
+    const gives = Object.entries(most).filter(
+      ([number, amount]) => amount > 0 && !isRead(one, number)
+    )
     for (const [number, amount] of gives as [RewardedNumber, number][]) {
       left[number] = (left[number] ?? 0) + amount
     }
@@ -109,7 +147,7 @@ export function personRewards(
       from.push({ level: one.level ?? ENDGAME_LEVEL, gives: Object.fromEntries(gives) })
     }
   }
-  return { has, left, from }
+  return { has, left, from, ...(isAssumed && { assumed: true as const }) }
 }
 
 /** Of somebody the app knows nothing of. */

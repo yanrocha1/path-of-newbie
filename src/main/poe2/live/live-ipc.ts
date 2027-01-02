@@ -40,6 +40,7 @@ import { ownAttributes } from './own-attributes'
 import { ownNumbers } from './own-numbers'
 import { withJewelHands } from './jewel-hands'
 import { ownPieces } from './own-pieces'
+import { matchGame } from './match-game'
 import { missedBuild, playedKey, playedReader } from './played'
 import { tellUsedBuild } from './tell-used-build'
 import { registerNumbers } from './numbers-ipc'
@@ -95,6 +96,7 @@ export function registerPoe2Live(
   readonly onState: (listener: () => void) => void
   /** They may have marked other bonuses of the campaign than those counted so far. */
   readonly bonusesMarked: () => void
+  readonly matchGame: ReturnType<typeof matchGame>
   /** The person had what the app knows of them erased; false when something stayed. */
   readonly forget: () => Promise<boolean>
 } {
@@ -195,7 +197,7 @@ export function registerPoe2Live(
   const { marks } = levelingFiles()
   const rewardsOf = rewardsKnown(desk.state, (build) => marks.read(store.shelf.folderOf(build)))
   const known = { desk, played, rewardsOf }
-  const { numbers, lastNumbers, numbersWith, sayAttributes, ownOf } = personNow({
+  const person = personNow({
     ...known,
     pieces: counted.texts,
     buildId: () => buildId,
@@ -206,9 +208,10 @@ export function registerPoe2Live(
     last,
     attributes
   })
+  const { numbers, ownOf } = person
   const shots = characterShots({ folder, desk, played, pieces: counted.texts, numbers, last })
   shots.forgetWhenOff(ready)
-  registerNumbers({ ready, numbers, lastNumbers, numbersWith, sayAttributes })
+  registerNumbers({ ready, ...person })
   tellLiveFrom(
     liveTelling({
       state: desk.state,
@@ -297,6 +300,7 @@ export function registerPoe2Live(
     onPieces: (listener) => void onPieces.add(listener),
     along: personAlong(played, pieces),
     onState: (listener) => void onState.add(listener),
+    matchGame: matchGame({ ...known, person }),
     bonusesMarked: bonusesWatch({ rewardsOf, played, told }),
     forget,
     session: session.live,

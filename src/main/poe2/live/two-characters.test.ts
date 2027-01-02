@@ -41,6 +41,8 @@ const xmlOf = (className: string, ascendancy: string, level: number): string =>
 const encodePob = (xml: string): string =>
   deflateSync(Buffer.from(xml)).toString('base64').replaceAll('+', '-').replaceAll('/', '_')
 const LICH = xmlOf('Witch', 'Lich', 90)
+/** What the campaign gives everybody, which who is in the maps has. */
+const FIXED = '34570,46213,17386,49308,49123,14354,9654,48343,55625'
 const LICH_TWO = xmlOf('Witch', 'Lich', 91)
 const MONK = xmlOf('Monk', 'Invoker', 12)
 
@@ -169,7 +171,7 @@ it('judges for the character in play with its own build, though another one is o
   expect(found.build?.character.className).toBe('Witch')
   expect(found.reading?.status).toBe('calculated')
   // With the points the character has, and not all of the guide's.
-  expect(loaded).toEqual([LICH.replace('1,101,102', '1,101')])
+  expect(loaded).toEqual([LICH.replace('1,101,102', `1,101,${FIXED}`)])
   // The screens stay as they were.
   expect((await store.getCurrent())?.character.className).toBe('Monk')
 })
@@ -358,7 +360,7 @@ describe('a Lich standing still after a Mercenary of level 2', () => {
     // The pretend engine measures nothing: what counts is whom it was given.
     await numbers().catch(() => null)
     expect(atLevels[0]).toBe(92)
-    expect(loaded[0]).toMatch(/ascendClassName="Lich".*nodes="1,101"/)
+    expect(loaded[0]).toMatch(new RegExp(`ascendClassName="Lich".*nodes="1,101,${FIXED}"`))
     // Opening the game, and who levels up beside the person, show nobody else.
     log.opened().entered().level('Eva', 'Huntress', 30)
     await written()

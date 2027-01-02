@@ -9,7 +9,7 @@ import { pretendLeveling } from '../leveling/pretend-leveling.fixture-data'
 import { pretendAlso } from './pretend-main.fixture-data'
 import { showSets } from './weapon-sets.fixture-data'
 
-const sets = (story: Story, view?: 'second' | 'mini'): ReturnType<typeof defineFixture> =>
+const sets = (story: Story, view?: 'second'): ReturnType<typeof defineFixture> =>
   defineFixture({
     setup: () => void showSets(story),
     interact: async () => {
@@ -18,7 +18,7 @@ const sets = (story: Story, view?: 'second' | 'mini'): ReturnType<typeof defineF
       await showSets(story)
       await pause()
     },
-    render: () => <Full>{view ? <Fed view={view} chat={QUIET} card={null} /> : <Poe2Shell />}</Full>
+    render: () => <Full>{view ? <Fed chat={QUIET} card={null} /> : <Poe2Shell />}</Full>
   })
 
 export const tree = sets({ tab: 'tree' })
@@ -31,7 +31,6 @@ export const playingTalking = sets({ tab: 'playing', chatting: true })
 /** With one more common point, the next one pays for one in each set. */
 export const playingPair = sets({ tab: 'playing', level: 43 })
 export const second = sets({ level: 43 }, 'second')
-export const mini = sets({ level: 43 }, 'mini')
 
 /** No point to spend: the campaign has the title, and the next point waits in the tree. */
 const plan = pretendLeveling({ act: 3, done: 5 })

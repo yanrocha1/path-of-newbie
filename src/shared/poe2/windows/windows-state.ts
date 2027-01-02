@@ -1,12 +1,11 @@
 import type { WindowsReport } from './glance'
 import type { SentQuestion } from './question'
 import type { PlayingAct } from './playing-acts'
-import { readCorner, type PanelCorner, type PanelSettings } from './panel'
-import { DEFAULT_MINI_SHORTCUT, readShortcut } from './shortcut'
+import { readOpacity, type PanelSettings } from './panel'
+import { readShortcut } from './shortcut'
 import { COPY_OPENS, type CopyOpens, type WholeSettings } from './whole'
 
-/** Between the app's own window and the two small ones it opens: the second screen and the mini
- *  window that stays over the game. */
+/** Between the app's own window and the ones it opens: the second screen and those over the game. */
 export const POE2_WINDOWS_CHANNELS = {
   // The app's window asks.
   get: 'poe2Windows:get',
@@ -48,19 +47,6 @@ export const POE2_WINDOWS_HANDLED: readonly string[] = [
   POE2_WINDOWS_CHANNELS.tree
 ]
 
-/** Below this it can no longer be read, nor found again. */
-export const LEAST_OPACITY = 40
-
-export type MiniSettings = {
-  /** Off: no shortcut is taken and no window exists. */
-  on: boolean
-  shortcut: string
-  /** In percent. */
-  opacity: number
-  /** Whether it opens already letting the mouse through to what is behind it. */
-  clicksPass: boolean
-}
-
 /** Where the answer to a copied item shows over the game. */
 export const OVER_PLACES = ['item', 'corner'] as const
 export type OverPlace = (typeof OVER_PLACES)[number]
@@ -72,51 +58,35 @@ export type OverSettings = {
 export const DEFAULT_OVER: OverSettings = { on: true, place: 'item' }
 
 export type Poe2WindowsState = {
-  mini: MiniSettings
   over: OverSettings
   /** The game is in exclusive full screen, where the answer does not show over it. */
   overHidden: boolean
   panel: PanelSettings
   panelShown: boolean
-  /** Who has the panel's shortcut, when it is not the panel. */
-  panelKeyOf: 'mini' | 'other' | null
+  /** Another program already has its shortcut. */
+  panelKeyTaken: boolean
   whole: WholeSettings
   /** The same, of the whole search. */
-  wholeKeyOf: 'mini' | 'panel' | 'other' | null
-  miniShown: boolean
+  wholeKeyOf: 'panel' | 'other' | null
   secondOpen: boolean
-  /** Another program already has the shortcut. */
-  shortcutTaken: boolean
-  /** The small window keeps words that were not sent. */
+  /** The second screen keeps words that were not sent. */
   unsent: boolean
   /** The conversation they were written in, when that is known. */
   unsentFrom: string | null
 }
 
-export const DEFAULT_MINI: MiniSettings = {
-  on: false,
-  shortcut: DEFAULT_MINI_SHORTCUT,
-  opacity: 90,
-  clicksPass: false
-}
-
 export type Poe2WindowsChange =
-  | { name: 'mini'; value: boolean }
-  | { name: 'miniShown'; value: boolean }
   | { name: 'second'; value: boolean }
-  | { name: 'clicksPass'; value: boolean }
-  /** The small window goes back to its first place and size. */
-  | { name: 'miniPlace'; value: true }
   /** While the person presses the new keys, the old ones must not act. */
   | { name: 'choosingShortcut'; value: boolean }
-  | { name: 'shortcut'; value: string }
-  | { name: 'opacity'; value: number }
   /** The answer to a copied item, over the game by itself. */
   | { name: 'over'; value: boolean }
   | { name: 'overPlace'; value: OverPlace }
   | { name: 'panel'; value: boolean }
   | { name: 'panelShortcut'; value: string }
-  | { name: 'panelCorner'; value: PanelCorner }
+  | { name: 'panelOpacity'; value: number }
+  /** Back to its first place and size. */
+  | { name: 'panelPlace'; value: true }
   /** What a copy in the game opens. */
   | { name: 'copyOpens'; value: CopyOpens }
   | { name: 'wholeShortcut'; value: string }
@@ -126,20 +96,11 @@ export type Poe2WindowsChange =
   | { name: 'language'; value: 'pt' | 'en' }
 
 const SWITCHES = [
-  'mini',
-  'miniShown',
   'second',
-  'clicksPass',
   'choosingShortcut',
   'over',
   'panel'
 ] as const
-
-export function readOpacity(value: unknown): number | null {
-  return typeof value === 'number' && Number.isFinite(value)
-    ? Math.min(100, Math.max(LEAST_OPACITY, Math.round(value)))
-    : null
-}
 
 const refused = (what: string): Error => new Error(`Blocked by Path of Newbie: ${what}`)
 
@@ -150,14 +111,14 @@ export function readWindowsChange(raw: unknown): Poe2WindowsChange {
   if (known && typeof value === 'boolean') {
     return { name: known, value }
   }
-  if (name === 'miniPlace' && value === true) {
+  if (name === 'panelPlace' && value === true) {
     return { name, value }
   }
   if (name === 'overHidden' && value === false) {
     return { name, value }
   }
   if (
-    (name === 'shortcut' || name === 'panelShortcut' || name === 'wholeShortcut') &&
+    (name === 'panelShortcut' || name === 'wholeShortcut') &&
     typeof value === 'string'
   ) {
     const read = readShortcut(value)
@@ -165,7 +126,7 @@ export function readWindowsChange(raw: unknown): Poe2WindowsChange {
       return { name, value: read.accelerator }
     }
   }
-  if (name === 'opacity') {
+  if (name === 'panelOpacity') {
     const opacity = readOpacity(value)
     if (opacity !== null) {
       return { name, value: opacity }
@@ -175,10 +136,6 @@ export function readWindowsChange(raw: unknown): Poe2WindowsChange {
   if (place) {
     return { name: 'overPlace', value: place }
   }
-  const corner = name === 'panelCorner' ? readCorner(value) : undefined
-  if (corner) {
-    return { name: 'panelCorner', value: corner }
-  }
   const opens = name === 'copyOpens' ? COPY_OPENS.find((one) => one === value) : undefined
   if (opens) {
     return { name: 'copyOpens', value: opens }
@@ -187,17 +144,6 @@ export function readWindowsChange(raw: unknown): Poe2WindowsChange {
     return { name, value }
   }
   throw refused('unknown window change')
-}
-
-export function readMiniSettings(raw: unknown): MiniSettings {
-  const saved = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
-  const shortcut = typeof saved.shortcut === 'string' ? readShortcut(saved.shortcut) : null
-  return {
-    on: saved.on === true,
-    shortcut: shortcut?.ok ? shortcut.accelerator : DEFAULT_MINI.shortcut,
-    opacity: readOpacity(saved.opacity) ?? DEFAULT_MINI.opacity,
-    clicksPass: saved.clicksPass === true
-  }
 }
 
 /** On until the person turns it off. */

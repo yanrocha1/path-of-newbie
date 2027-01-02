@@ -7,10 +7,11 @@ import { isShortcutOfApp } from '../windows/shortcut-of-app'
 import { ShortcutField } from '../windows/ShortcutField'
 import { changeWindows, useWindows } from '../windows/windows-store'
 import { CopyVersions } from './CopyVersions'
-import { PHOTO_OF_GAME } from './PanelSetting'
+
+/** The game's own key for a screenshot, which the search would take from it. */
+const PHOTO_OF_GAME = 'F8'
 
 const TAKEN = {
-  mini: 'winShortcutOfMini',
   panel: 'winShortcutOfPanel',
   other: 'winShortcutTaken'
 } as const satisfies Record<string, TextKey>
@@ -24,7 +25,7 @@ export function WholeSetting(): React.JSX.Element | null {
   if (!state) {
     return null
   }
-  const { mini, panel, whole, wholeKeyOf } = state
+  const { panel, whole, wholeKeyOf } = state
   const change = (next: Poe2WindowsChange): void =>
     void changeWindows(next).then((changed) => setFailed(!changed))
   const said = problem ?? (wholeKeyOf && { text: TAKEN[wholeKeyOf] })
@@ -51,15 +52,13 @@ export function WholeSetting(): React.JSX.Element | null {
           of="wholeShortcut"
           shortcut={whole.shortcut}
           usedBy={(keys) =>
-            mini.on && keys === mini.shortcut
-              ? 'winShortcutOfMini'
-              : panel.on && keys === panel.shortcut
-                ? 'winShortcutOfPanel'
-                : keys === PHOTO_OF_GAME
-                  ? 'panelShortcutPhoto'
-                  : isShortcutOfApp(keys)
-                    ? 'winShortcutOfApp'
-                    : null
+            panel.on && keys === panel.shortcut
+              ? 'winShortcutOfPanel'
+              : keys === PHOTO_OF_GAME
+                ? 'panelShortcutPhoto'
+                : isShortcutOfApp(keys)
+                  ? 'winShortcutOfApp'
+                  : null
           }
           onProblem={(text, keys) => setProblem(text && { text, ...(keys && { keys }) })}
         />

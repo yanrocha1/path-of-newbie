@@ -32,6 +32,7 @@ import { enReadyToPlay } from './en-ready-to-play'
 import { enSessionHelp } from './en-session-help'
 import { enShopping } from './en-shopping'
 import { enTree } from './en-tree'
+import { enPanel } from './en-panel'
 import { enWindows } from './en-windows'
 import { enSystem } from './en-system'
 import { enWishes } from './en-wishes'
@@ -73,6 +74,7 @@ export const en: Poe2Text = {
   ...enShopping,
   ...enTree,
   ...enWindows,
+  ...enPanel,
   ...enSystem,
   ...enWishes,
   example: 'example',

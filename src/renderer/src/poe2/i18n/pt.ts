@@ -32,6 +32,7 @@ import { ptReadyToPlay } from './pt-ready-to-play'
 import { ptSessionHelp } from './pt-session-help'
 import { ptShopping } from './pt-shopping'
 import { ptTree } from './pt-tree'
+import { ptPanel } from './pt-panel'
 import { ptWindows } from './pt-windows'
 import { ptSystem } from './pt-system'
 import { ptWishes } from './pt-wishes'
@@ -72,6 +73,7 @@ export const pt = {
   ...ptShopping,
   ...ptTree,
   ...ptWindows,
+  ...ptPanel,
   ...ptSystem,
   ...ptWishes,
   example: 'exemplo',

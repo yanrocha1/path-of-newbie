@@ -112,7 +112,7 @@ function at(told: Told): ReturnType<typeof defineFixture> {
       }
     },
     render: () => (
-      <Full>{told.isSecond ? <Fed view="second" chat={QUIET} card={null} /> : <Poe2Shell />}</Full>
+      <Full>{told.isSecond ? <Fed chat={QUIET} card={null} /> : <Poe2Shell />}</Full>
     )
   })
 }

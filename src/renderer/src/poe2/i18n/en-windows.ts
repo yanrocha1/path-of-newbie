@@ -133,34 +133,5 @@ export const enWindows: Record<keyof typeof ptWindows, string> = {
   wholeUntold: 'Open the app to read the price notice. After that, the search works here.',
   wholeCloses: 'Close (Esc or {keys})',
 
-  panelOn: 'Panel over the game',
-  panelOnText:
-    'Press {keys} in the game to open or close it. It only shows: the mouse and the keyboard stay in the game, and nothing is searched on the trade site.',
-  panelShortcut: 'Panel shortcut',
-  panelShortcutText:
-    'It only works with the game in front. In other programs, {keys} keeps doing what it always does.',
-  panelWhere: 'Panel corner',
-  panelWhereText: 'In all of them, life, mana and the minimap stay in sight.',
-  panelLeftTop: 'Top left',
-  panelRightTop: 'Right, under the minimap',
-  panelLeftBottom: 'Left, above life',
-  panelRightBottom: 'Right, above mana',
-  winShortcutOfPanel: '{keys} already opens the panel over the game. Choose another.',
-  winShortcutOfMini: '{keys} already belongs to the floating window. Choose another.',
-  winShortcutOfApp: 'The app already uses {keys} for something else. Choose another.',
-  panelCopy: 'Copy an item in the game with Ctrl+C.',
-  panelCopyOff: 'Turn on “Rate copied items” in Settings.',
-  panelNoValue: 'I do not know the price of this item yet.',
-  panelValueOff: 'Price not looked up: it is off in Settings.',
-  panelValueUntold: 'Price not looked up. Open the app to read the price notice.',
-  panelNotAdjusted: 'the app’s price, not your own',
-  panelShortcutPhoto: 'In the game, {keys} takes a screenshot. Choose another.',
-  panelRates: 'Rates: {when} · 1 Divine ≈ {chaos} Chaos',
-  panelNoRates: 'No recent rates for Divine and Chaos.',
-  panelBefore: 'Copied before',
-  panelDearest: 'most expensive first',
-  panelNext: 'Next point on the tree',
-  panelNoBuild: 'Import your build in the app to see the next point.',
-  panelSayInApp: 'Answer in the app, on the Playing tab.',
-  panelCloses: '{keys} closes'
+  winShortcutOfApp: 'The app already uses {keys} for something else. Choose another.'
 }

@@ -1,25 +1,27 @@
 import type { CopiedItemCard, LastValue } from '../copied-item'
-import type { PlayingNextSet } from './playing-sets'
 import { DEFAULT_PANEL_SHORTCUT, readShortcut } from './shortcut'
 
-export const PANEL_CORNERS = ['left-top', 'right-top', 'left-bottom', 'right-bottom'] as const
-export type PanelCorner = (typeof PANEL_CORNERS)[number]
-
-/** The panel over the game, that only the person opens. */
+/** The one window over the game, that only the person opens. */
 export type PanelSettings = {
-  /** Off: no shortcut is taken. */
+  /** Off: no shortcut is taken and no window exists. */
   on: boolean
   shortcut: string
-  corner: PanelCorner
+  /** In percent. */
+  opacity: number
 }
 export const DEFAULT_PANEL: PanelSettings = {
   on: true,
   shortcut: DEFAULT_PANEL_SHORTCUT,
-  corner: 'left-top'
+  opacity: 100
 }
 
-export const readCorner = (raw: unknown): PanelCorner | undefined =>
-  PANEL_CORNERS.find((one) => one === raw)
+/** Below this it can no longer be read, nor found again. */
+export const LEAST_OPACITY = 40
+export function readOpacity(value: unknown): number | null {
+  return typeof value === 'number' && Number.isFinite(value)
+    ? Math.min(100, Math.max(LEAST_OPACITY, Math.round(value)))
+    : null
+}
 
 export function readPanelSettings(raw: unknown): PanelSettings {
   const saved = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
@@ -27,39 +29,18 @@ export function readPanelSettings(raw: unknown): PanelSettings {
   return {
     on: saved.on !== false,
     shortcut: shortcut?.ok ? shortcut.accelerator : DEFAULT_PANEL.shortcut,
-    corner: readCorner(saved.corner) ?? DEFAULT_PANEL.corner
+    opacity: readOpacity(saved.opacity) ?? DEFAULT_PANEL.opacity
   }
 }
 
 /** What one coin is worth in exalted, from the file of the day. */
 export type PanelRates = { readonly divine: number; readonly chaos: number; readonly at: number }
 
-export type PanelNext =
-  /** The app has not said it since the panel opened. */
-  | { readonly is: 'waiting' }
-  | { readonly is: 'no-build' }
-  /** How many points the person has, or who plays, is not known. */
-  | { readonly is: 'who' | 'how-many' }
-  | { readonly is: 'all-taken' }
-  | {
-      readonly is: 'point'
-      readonly name: string
-      /** What it gives, or why the count may be wrong. */
-      readonly line: string | null
-      readonly isDoubt: boolean
-      readonly sets?: PlayingNextSet
-    }
-
 /** Why an item has no value: the person turned the search off, or was not told of it yet. */
 export type PanelUnsought = 'off' | 'untold'
 
+/** What main alone knows of it: the items and the prices. The rest comes in the app's snapshot. */
 export type PanelView = {
-  readonly corner: PanelCorner
-  /** From the edge of the window to where the panel begins. */
-  readonly inset: { readonly x: number; readonly y: number }
-  readonly height: number
-  readonly scale: number
-  readonly shortcut: string
   /** The app looks at what is copied. */
   readonly copies: boolean
   /** The item copied last; `at` is null while it has no value kept. */
@@ -74,8 +55,7 @@ export type PanelView = {
   /** The person has a value of their own for it in the app; here is the app's. */
   readonly isAdjusted: boolean
   readonly rates: PanelRates | null
-  /** The ones before it that have a value, as many as there is room for. */
+  /** The ones before it that have a value. */
   readonly before: readonly LastValue[]
   readonly isDearestFirst: boolean
-  readonly next: PanelNext
 }

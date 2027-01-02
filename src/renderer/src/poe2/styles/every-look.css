@@ -40,6 +40,7 @@
 @import '../agent/bot-picker.css';
 @import './poe2-terms.css';
 @import './poe2-settings.css';
+@import '../settings/panel-setting.css';
 @import './poe2-engine-numbers.css';
 @import './poe2-paths.css';
 @import './poe2-game-tip.css';

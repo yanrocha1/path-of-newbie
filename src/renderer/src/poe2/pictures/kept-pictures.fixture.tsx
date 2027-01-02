@@ -180,7 +180,7 @@ function shown(options: Shown): ReturnType<typeof defineFixture> {
             </div>
           </div>
         ) : isSecond ? (
-          <Fed view="second" chat={QUIET} card={null} />
+          <Fed chat={QUIET} card={null} />
         ) : (
           <Poe2Shell />
         )}

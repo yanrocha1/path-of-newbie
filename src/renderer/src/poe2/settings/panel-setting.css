@@ -1,0 +1,13 @@
+.poe2 .panel-setting {
+  display: grid;
+  gap: var(--poe2-space-2);
+}
+.poe2 .panel-setting > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--poe2-space-2);
+}
+.poe2 .panel-setting b {
+  flex: 1;
+}

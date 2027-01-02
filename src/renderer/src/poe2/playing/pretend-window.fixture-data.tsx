@@ -9,7 +9,6 @@ import {
 } from '../../../../shared/poe2/windows/glance'
 import { isPlayingAct } from '../../../../shared/poe2/windows/playing-acts'
 import { useCalculation } from '../build/use-calculation'
-import { MiniView } from '../glance/MiniView'
 import { SecondView } from '../glance/SecondView'
 import { usePoe2Preferences } from '../preferences/preferences-store'
 import { useWindow } from './pretend-app.fixture-data'
@@ -26,9 +25,8 @@ export const QUIET: GlanceChat = {
   problem: null
 }
 
-/** The windows as main feeds them: through what it lets pass. */
+/** The second screen as main feeds it: through what it lets pass. */
 export function Fed(props: {
-  view: 'second' | 'mini'
   chat: GlanceChat
   card: CopiedItemCard | null
 }) {
@@ -66,15 +64,12 @@ export function Fed(props: {
       nextStep: null
     }),
     language,
-    opacity: 95,
-    clicksPass: false,
-    alwaysPass: false,
+    opacity: 100,
     shortcut: 'F8',
-    shortcutTaken: false,
     question: { id: 'question-1', text: '', state: null, elsewhere: null },
     copied: copied ? props.card : null,
     lastCopied: props.card,
     secondChat
   }
-  return props.view === 'second' ? <SecondView {...shown} /> : <MiniView {...shown} />
+  return <SecondView {...shown} />
 }

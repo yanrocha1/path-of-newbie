@@ -1,5 +1,7 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import type { GlanceSnapshot, WindowsReport } from '../../../../shared/poe2/windows/glance'
+import type { PanelReport } from '../../../../shared/poe2/windows/panel-report'
+import type { PlayingView } from '../../../../shared/poe2/windows/playing'
 import type { AskedQuestion, SentQuestion } from '../../../../shared/poe2/windows/question'
 import type { QuestionNews } from '../../../../shared/poe2/windows/windows-state'
 import { stillAnswersTo } from '../accounts/accounts-store'
@@ -8,6 +10,7 @@ import { useAgent } from '../agent/use-agent'
 import { useFollowed } from '../build/followed-build'
 import { phaseName, usePhases } from '../build/PhaseStrip'
 import { useText } from '../i18n/use-text'
+import { usePanelReport } from '../panel/use-panel-report'
 import { usePlaying } from '../playing/use-playing'
 import { usePoe2Preferences } from '../preferences/preferences-store'
 import { splitNextStep } from './next-step'
@@ -49,7 +52,19 @@ const tellOf =
   (news: QuestionNews): void =>
     void window.api.poe2Windows.answerQuestion(id, news)
 
-function Feed(): null {
+/** What only the panel shows; closed, nothing of it is worked out. */
+function PanelFeed(props: {
+  view: PlayingView | null
+  onReport: (report: PanelReport | null) => void
+}): null {
+  const packed = JSON.stringify(usePanelReport(props.view))
+  const tell = useEffectEvent(props.onReport)
+  useEffect(() => tell(JSON.parse(packed) as PanelReport), [packed])
+  useEffect(() => () => tell(null), [])
+  return null
+}
+
+function Feed(): React.JSX.Element | null {
   const language = usePoe2Preferences((state) => state.language)
   const agent = useAgent()
   const { view: playing, act } = usePlaying()
@@ -66,7 +81,11 @@ function Feed(): null {
     [answer, answering]
   )
 
+  const panelShown = useWindows(({ state }) => state?.panelShown === true)
+  const [panel, setPanel] = useState<PanelReport | null>(null)
+
   const snapshot: GlanceSnapshot = {
+    panel,
     language,
     agent: { name: agent.name, face: agent.face },
     playing,
@@ -116,17 +135,17 @@ function Feed(): null {
   }, [])
   const press = useEffectEvent(act)
   useEffect(() => window.api.poe2Windows.onPlaying((asked) => press(asked)), [])
-  return null
+  return panelShown ? <PanelFeed view={playing} onReport={setPanel} /> : null
 }
 
-/** Feeds the second screen, the small window and the panel over the game. With all closed it only listens. */
+/** Feeds the second screen and the panel over the game. With all closed it only listens. */
 export function WindowsFeed(): React.JSX.Element | null {
   const someOpen = useWindows(({ state }) =>
-    Boolean(state?.secondOpen || state?.miniShown || state?.panelShown)
+    Boolean(state?.secondOpen || state?.panelShown)
   )
   const language = usePoe2Preferences((state) => state.language)
   useEffect(() => watchWindows(), [])
-  // The answer over the game shows with neither of the two open, so nothing else tells it.
+  // The answer over the game shows with neither of them open, so nothing else tells it.
   useEffect(() => void changeWindows({ name: 'language', value: language }), [language])
   return someOpen ? <Feed /> : null
 }

@@ -21,7 +21,7 @@ const CHAT: GlanceChat = {
     'Procure um **Ruby Ring**: ele já vem com resistência a dano de fogo.\n\n- Olhe primeiro nos vendedores da cidade.\n- Se nada servir, use a aba O que melhorar.',
   problem: null
 }
-const inWindow = (view: 'second' | 'mini', story: Story, more?: () => void) =>
+const inWindow = (story: Story, more?: () => void) =>
   defineFixture({
     setup: () => {
       prepare(story)
@@ -34,7 +34,6 @@ const inWindow = (view: 'second' | 'mini', story: Story, more?: () => void) =>
     render: () => (
       <Full>
         <Fed
-          view={view}
           chat={story.chat ?? QUIET}
           card={story.card === undefined ? CARD : story.card}
         />
@@ -57,11 +56,9 @@ export const tabEnglish = inApp({ language: 'en' })
 export const tabExample = inApp({ character: 'example', card: null, copiedOn: false })
 export const tabWandered = inApp({ taken: wandered, level: 33 })
 export const tabAllTaken = inApp({ level: 100 })
-export const second = inWindow('second', {})
-export const secondFollowing = inWindow('second', { gameLevel: 30 })
-export const secondTalking = inWindow('second', { secondChat: true, chat: CHAT })
-export const mini = inWindow('mini', { card: null, chat: CHAT })
-export const miniItem = inWindow('mini', { chat: CHAT })
+export const second = inWindow({})
+export const secondFollowing = inWindow({ gameLevel: 30 })
+export const secondTalking = inWindow({ secondChat: true, chat: CHAT })
 
 /** The person marked the points, so the app is sure of them. */
 const sure = (all: readonly number[]): readonly number[] => [
@@ -73,11 +70,11 @@ export const tabFar = inApp({ taken: sure, press: ['Diminuir', 'Diminuir', 'Dimi
 export const tabNear = inApp({ taken: sure, press: ['Aumentar', 'Aumentar'] })
 export const tabNotFollowing = inApp({ canFollow: true })
 export const tabWithoutBuild = inApp({ character: 'none', card: null })
-export const secondSure = inWindow('second', { taken: sure })
+export const secondSure = inWindow({ taken: sure })
 /** The last of the points ahead with a number, and with it those that lead to it. */
 const FIFTH = '.pl-spot[aria-label^="5:"]'
 export const tabClicked = inApp({ taken: sure, click: FIFTH })
-export const secondClicked = inWindow('second', { taken: sure, click: FIFTH })
+export const secondClicked = inWindow({ taken: sure, click: FIFTH })
 /** One near the end of the way: the points it held go with it. */
 export const treeUnclicked = inApp({
   tab: 'tree',
@@ -88,9 +85,7 @@ export const treeUnclicked = inApp({
 
 const levelUp = (): void =>
   tellLevel(ONE_LEVEL, 22, PRETEND_BUILD.sets.trees[4]!.nodes.slice(1, 21))
-export const secondLevel = inWindow('second', { card: null }, levelUp)
-/** Nothing of it goes over the game. */
-export const miniLevel = inWindow('mini', { card: null, chat: CHAT }, levelUp)
+export const secondLevel = inWindow({ card: null }, levelUp)
 
 /** The build of a guide just came, finished, and the game never told of its character. */
 const notSeen = (): void => {
@@ -140,5 +135,4 @@ const notSeenInApp = (story: Story) => {
 export const tabNotSeen = notSeenInApp({})
 export const tabNotSeenEnglish = notSeenInApp({ language: 'en' })
 export const treeNotSeen = notSeenInApp({ tab: 'tree' })
-export const secondNotSeen = inWindow('second', { card: null }, notSeen)
-export const miniNotSeen = inWindow('mini', { card: null }, notSeen)
+export const secondNotSeen = inWindow({ card: null }, notSeen)
